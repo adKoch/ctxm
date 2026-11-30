@@ -25,7 +25,7 @@ cannot (non-UTF-8 names, mode 160000 submodules, symlink blobs) without `git`.
 ## Test environment
 - **Without `git`** (neither the adapter nor `ctxm` needs it at run time: `docs/setup.md`): inside
   `nix develop`, rebuild `PATH` without every directory holding an executable `git`, then
-  `cargo test -p ctxm-library-git --offline`.
+  `scripts/test.sh --crate ctxm-library-git --offline` (inside the shell the script keeps that `PATH`).
 - **Static zlib:** `libz-sys` links statically only if the dev shell has no `pkg-config`, or its `static` feature is on
   (it is, since TSK-012 round 2). Check `target/debug/build/libz-sys-*/output` for `static=z` only, and
   `readelf -d <test binary> | grep NEEDED` for no `libz.so`. To test with pkg-config visible, put a

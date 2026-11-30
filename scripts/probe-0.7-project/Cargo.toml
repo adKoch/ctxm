@@ -1,0 +1,19 @@
+# The crate scripts/probe-0.7-project.sh builds to put the e2e library's project locked by 0.7 on disk.
+# It is no member of the workspace and is never built here: each run copies it, with the workspace's Cargo.lock,
+# to .cache/probe-0.7-project/run.<random>/fixture-crate/, so its lock and its target folder stay out of the tree.
+# The path below leads from that copy. No check compiles it: a renamed name of the fixture shows when the probe runs,
+# as cargo's error.
+[package]
+name = "fixture-on-disk"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "fixture-on-disk"
+path = "main.rs"
+
+[dependencies]
+ctxm-e2e = { path = "../../../../tests/e2e" }
+
+[workspace]

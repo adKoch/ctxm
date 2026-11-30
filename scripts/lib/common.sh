@@ -5,7 +5,9 @@
 #   ensure_budget "$@"
 # Two do not take the last line: check.sh gives each of its steps a budget itself, and install.sh runs outside the
 # dev shell. A script that needs another of the flake's shells has `ensure_named_shell <name> "$@"` in place of the
-# second line, so the shell is entered before the budget is taken.
+# second line, so the shell is entered before the budget is taken. A script that needs a released ctxm built has
+# `build_released_ctxm_before_budget <version>` (lib/released-ctxm.sh) between the second and the last line; called
+# inside another script's budget, that build runs inside it.
 
 set -euo pipefail
 

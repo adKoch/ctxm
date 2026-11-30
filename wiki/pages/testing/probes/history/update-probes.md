@@ -34,4 +34,5 @@ From the TSK-015 review. How the update plan treats files it stops managing:
   The registry is `$HOME/.local/share/ctxm/registry.toml`.
 - git2 `statuses` with `disable_pathspec_match(true)` and a folder pathspec still takes in every file under that
   folder, also when its name holds `*`, `?` or `[`; a sibling `ab` is not matched by `a*` (TSK-043). Probe: `git
-  archive HEAD | tar -x -C <scratch>`, add tests, `cargo test -p ctxm-cli <filter>` there.
+  archive HEAD | tar -x -C <scratch>`, add tests, then the copy's `scripts/test.sh --crate ctxm-cli <filter>`
+  (`../../../development/git-work/recipes.md`, probe from a copy).

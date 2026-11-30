@@ -7,7 +7,8 @@ notices scripts `.cache/notices/`, the browser check `.cache/browser-check/<run>
 the scripts' tests in `.cache/test/` and their scratch copies in `.cache/script-tests/` (removed when they end,
 unless `scripts/test.sh` is stopped in the middle of them), `scripts/lint.sh` and `scripts/format.sh` the copies of
 the Node stand-ins in `.cache/script-standins/<step>-<random>/`, one folder per run (removed when it ends, unless it
-is stopped in the middle).
+is stopped in the middle), the probe tools `.cache/probe-0.7-project/`, `.cache/probe-terminal-colour/` and
+`.cache/released-ctxm/` (Probe tools).
 
 | Script | Does |
 |---|---|
@@ -25,6 +26,8 @@ is stopped in the middle).
 | `scripts/browser-check.sh [driver ...]` | the real-browser check, outside the minimal tier: drives the web UI of `ctxm serve` in the flake's Chromium (the `browser` shell), never a browser of the host's; runs its guards' tests first, then the kill check, then the drivers, each on a fresh fixture (The browser check) |
 | `scripts/audit.sh` | the dependency audit: fails when `Cargo.lock` or `web/package-lock.json` pins a package with a known vulnerability, naming the package, its version and the advisory; a finding the accepted-advisory list accepts is printed as accepted, with its reason, and does not fail it; offline, against the advisory data `flake.lock` pins, with the tools the audit shell names by path; prints the newest advisory's date of each database; not a step of `check.sh` (`docs/audit.md`) |
 | `scripts/update-advisories.sh` | refreshes that advisory data: moves the two advisory inputs of `flake.lock`, and only those, to their newest commits; the only script that fetches advisory data; runs the audit's controls on the new data before it replaces `flake.lock`; prints the newest advisory's date and the number of records before and after (`docs/audit.md`) |
+| `scripts/probe-0.7-project.sh` | a probe, outside the minimal tier: compares the e2e tests' project locked by 0.7 (`tests/e2e/src/legacy_sandbox.rs`) with what ctxm 0.7.0, built by the flake from the tag `v0.7.0`, leaves after the same two applies; prints each identical file, or the differences (exit 1) (Probe tools) |
+| `scripts/probe-terminal-colour.sh [ctxm arguments]` | a probe, outside the minimal tier: shows what the built `ctxm` prints on a terminal, there with `NO_COLOR=1` and with an empty `NO_COLOR`, and through a pipe, control characters made visible; fails (exit 1) when a run with `NO_COLOR=1` or through a pipe shows colour (Probe tools) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
 
 The release binary is built by `nix build`; `scripts/install.sh` calls it and needs only Nix, not the dev shell
@@ -87,6 +90,8 @@ the flake shell it needs (entering a shell, which may download, is not counted).
   `error: scripts/build.sh: the wait for the run ended with no answer (status <n>); the run was stopped, run it again`.
 - A script that needs one of the flake's other shells (`audit`, `browser`) enters it before its budget starts, and
   refuses to be called from inside another script's budget (exit 1): entering may download.
+- `scripts/probe-0.7-project.sh` builds ctxm 0.7.0 before its budget starts, for the same reason, unless it is called
+  inside another script's budget: then the build runs inside that budget (Probe tools).
 - A script within a budget gets no input: its standard input is empty, and a read from the terminal fails instead of
   waiting.
 - The processes a script starts are not the terminal's foreground job, but still write to it and change its settings
@@ -144,6 +149,108 @@ time budget; nothing else is started.
 - `--script` without a file, or with more than one, is refused (exit 1):
   `error: --script takes one test file; run scripts/test.sh --script <file>; no test was run`.
 - Adding a form: `wiki/pages/development/scripts/focused-tests.md`.
+
+## Probe tools
+A probe tool answers one question on the tree as it is, where no saved test can. It is no step of
+`scripts/check.sh`, and it says what it found: exit 0, or 1 with an `error:` line.
+
+- Each needs `scripts/build.sh` to have run, and writes only under `.cache/`: a folder of the run's own,
+  `.cache/<the script's name>/run.<random>/`, removed when the script ends unless its last line names it. A run
+  stopped in the middle (its budget, Ctrl-C) leaves its folder, and a kept one stays: delete them. Outside the
+  checkout only Nix writes, as for every script: its store and its own caches (`~/.cache/nix`).
+- A `ctxm` a probe starts gets an empty home inside that folder and none of the caller's variables, so it reads no
+  config, registry or library of yours.
+- Adding one: `wiki/pages/development/scripts/probe-tools.md`.
+
+### `scripts/probe-0.7-project.sh`
+The e2e tests keep a project as ctxm 0.7 left it, as text: `legacy_sandbox::locked_by_0_7()`
+(`tests/e2e/src/legacy_sandbox.rs`) holds 0.7's lock and registry and builds the managed files. No test holds that
+text to 0.7. This probe does: run it before and after changing the fixture.
+
+- ctxm 0.7.0 is built by the flake from the tag `v0.7.0` of this repository (`nix build` of that revision, with the
+  locks the tag holds). No `ctxm` or `git` of the host's is called.
+- The first build takes about a minute and downloads what the tag's locks pin and the Nix store lacks: the release
+  toolchain and 0.7.0's crates, about 155 MiB when the store holds only the dev shell. It happens before the time
+  budget starts. The build is linked as `.cache/released-ctxm/0.7.0`, so a garbage collection of the store keeps the
+  binary. The link does not keep the tag's locked inputs, which Nix reads to evaluate the tag: after a garbage
+  collection a run may download those again.
+- The fixture is put on disk by a small crate, `scripts/probe-0.7-project/`. Each run copies it into its folder with
+  the workspace's `Cargo.lock` and builds it with `cargo build --offline` into `.cache/probe-0.7-project/target/`,
+  which two runs at once share (cargo locks it): no crate is fetched and no lock is written in the tree. About 25 s
+  the first time, about 550 MB.
+- The fixture's program and 0.7.0 run with none of the caller's variables, each with a home of the run's; libgit2
+  still reads the machine's git config (`/etc/gitconfig`), as in every e2e test.
+- The fixture's home is set aside, and where it stood 0.7.0 runs `apply coding` and `apply nix` on a project holding
+  the user's `coding.md`, with the fixture's library. The registry names the project's path, so it is compared as it
+  is. Then every file of the two homes is compared byte for byte, and every file and folder by its type and
+  permissions.
+
+Identical (exit 0, about 2 s):
+
+```
+identical: .local/share/ctxm/registry.toml
+identical: project/.ctxm/base/coding.md
+identical: project/.ctxm/ctxm.lock
+identical: project/.ctxm/rendered/coding.md
+identical: project/.ctxm/rendered/nix.md
+identical: project/coding.md
+identical: project/nix.md
+legacy_sandbox::locked_by_0_7() is what ctxm 0.7.0 leaves: every file above is the same, byte for byte, and every file and folder has the same mode
+```
+
+- A difference (exit 1) prints `diff`'s lines, the fixture's side first: the contents, then the lists of modes
+  (`<type and permissions> <path>`, as `ls -l` writes them). Then
+  `error: legacy_sandbox::locked_by_0_7() is not what ctxm 0.7.0 leaves (above, the fixture's side first); both homes are kept in .cache/probe-0.7-project/run.<random>/`.
+- Refused (exit 1), with nothing compared:
+  `error: ctxm 0.7.0 cannot be built from the tag v0.7.0 of this repository (nix says why, above); fetch the tag if the checkout lacks it`,
+  `error: the tag v0.7.0 builds "<what it says>", not ctxm 0.7.0; the tag was moved`, and
+  `error: ctxm 0.7.0 did not apply <template> (.cache/probe-0.7-project/run.<random>/apply-<template>.log); nothing was compared`.
+- The user's `coding.md` is the fixture's own (`OWN_CODING_MD`): it is what 0.7.0 is given, not what it wrote, so a
+  change to it alone still compares as identical.
+
+### `scripts/probe-terminal-colour.sh [ctxm arguments]`
+The tests read `ctxm` through a pipe, where it never paints. This probe runs the built `ctxm` four times and prints
+what each run showed, control characters made visible as `cat -v` writes them (ESC is `^[`, a byte above 127 `M-…`):
+
+| Run | Colour |
+|---|---|
+| on a terminal | what the command paints |
+| on a terminal with `NO_COLOR=1` | none may show |
+| on a terminal with an empty `NO_COLOR` | as on a terminal: an empty `NO_COLOR` switches nothing off |
+| through a pipe | none may show |
+
+Without arguments it runs `ctxm status`, refused in a folder ctxm does not manage:
+
+```
+== on a terminal: exit 1, 2 colour sequence(s)
+^[[31merror:^[[0m "<home>" is not managed by ctxm: it has no .ctxm/ctxm.lock
+== on a terminal with NO_COLOR=1: exit 1, 0 colour sequence(s)
+error: "<home>" is not managed by ctxm: it has no .ctxm/ctxm.lock
+== on a terminal with an empty NO_COLOR (colour stays on): exit 1, 2 colour sequence(s)
+^[[31merror:^[[0m "<home>" is not managed by ctxm: it has no .ctxm/ctxm.lock
+== through a pipe: exit 1, 0 colour sequence(s)
+error: "<home>" is not managed by ctxm: it has no .ctxm/ctxm.lock
+```
+
+- Each heading gives the exit code of `ctxm` and the number of colour sequences (`ESC [ … m`) the run showed. On a
+  terminal both streams are the terminal; through a pipe both are one pipe.
+- The probe exits 0 when the two runs that may show no colour show none, whatever `ctxm` answered. Otherwise 1:
+  `error: colour where none may show: on a terminal with NO_COLOR=1; through a pipe` (the runs that did). A command
+  that paints nothing shows 0 everywhere, which says nothing about colour: pick one that paints.
+- Without arguments the terminal run must paint: if it shows no colour, `script` gave no terminal and nothing is
+  judged (exit 1):
+  `error: ctxm status showed no colour on a terminal: script gave it none, or its error is no longer painted; nothing was judged`.
+- The terminal is util-linux's `script`, the dev shell's, by its path in `CTXM_SCRIPT` (`setup.md`); another path is
+  refused (exit 1). `script` is started with no variable but the dev shell's bash as its shell, and every run starts
+  the same command, word by word: an argument with a space, a quote, `;`, `$(…)` or `>` reaches `ctxm` as it was
+  given, on the terminal as through the pipe. No input reaches `ctxm`: a command that asks shows its review, then
+  ends as aborted (exit 3).
+- `script` starts `ctxm` in a session of its own, outside the run's process group: a stop of the probe reaches
+  `ctxm` through `script` (`wiki/pages/development/script-budgets/extending.md`).
+- Each run's home is empty: a command that needs a library or a project shows its refusal.
+- `CTXM_BINARY=<path>` probes that `ctxm` instead of `target/debug/ctxm`; a relative path is read from the
+  repository's root, as the browser check reads it, and a build in another `CARGO_TARGET_DIR` is named this way. A
+  missing one is refused (exit 1).
 
 ## The browser check
 `scripts/browser-check.sh` needs a built `ctxm` (`scripts/build.sh`) and nothing of the host's: it enters the

@@ -36,9 +36,10 @@ script's test is added is in `../../testing/script-tests.md`.
 - A script that has not ended after 20 s fails its case.
 
 ## Showing that a test catches its break
-Copy `scripts/` to the task's folder, take the protecting line out of the copy, and run the test file there:
-`nix develop <worktree> --command node --test scripts/lib/tests/<file>` from the copy's root. The test must fail
-there and pass in the worktree. For a hole a change closes, the copy is `scripts/` of the commit before it.
+Copy `scripts/` to the task's folder, take the protecting line out of the copy, and run the test file by the copy's
+form: `nix develop <worktree> --command <copy>/scripts/test.sh --script scripts/lib/tests/<file>` (a copy older than
+the form: `../git-work/recipes.md`). The test must fail there and pass in the worktree. For a hole a change closes,
+the copy is `scripts/` of the commit before it.
 
 ## Probed, not saved
 A holder killed in the middle of a stop or while suspended; a holder that fails by itself at the budget's end;
