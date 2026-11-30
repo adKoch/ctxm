@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/config.rs, crates/cli/src/config/**, crates/cli/src/replacement.rs, crates/cli/src/commands/config/**]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # `ctxm config library`: what it writes and what it refuses
 
@@ -25,4 +25,7 @@ description is `docs/cli.md` (`ctxm config library`), the lookup order `README.m
 - Other keys and comments stay, also a comment after the value; CRLF is kept only in a file that uses CRLF throughout.
 
 Tests: `crates/cli/src/config/tests.rs` (`tests/staged.rs`: the escaped refusal), `crates/cli/src/replacement/tests.rs`,
-`tests/e2e/tests/cli_library.rs`, `tests/e2e/tests/cli_config_staged_refusals.rs` (planted through `planted_run.rs`).
+`tests/e2e/tests/cli_library.rs`, `tests/e2e/tests/cli_config_staged_refusals.rs` (planted through `planted_run.rs`),
+`tests/e2e/tests/cli_config_files.rs` (read-only, link and hard-link cases through the binary). The two read-only
+tests (`tests/files.rs` and `cli_config_files.rs`) return early and check nothing when run as root, who may write a
+read-only file; their note shows only with `-- --nocapture`.

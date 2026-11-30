@@ -86,20 +86,35 @@ impl KnownOption {
             takes_value: argument.get_action().takes_values(),
         }
     }
+
+    fn flag(long: &str, short: char) -> Self {
+        KnownOption {
+            long: Some(long.to_string()),
+            short: Some(short),
+            takes_value: false,
+        }
+    }
 }
 
-/// The options `command` takes: its own and the root's global ones. Not the `--help` and
-/// `--version` clap adds itself: a line holding one is answered as help or version, never
-/// refused, so the walk never meets them before a refused word.
+/// The options `command` takes: its own, the root's global ones, and the `--help` and
+/// `--version` clap adds itself when it builds the command. Clap answers a line holding one as
+/// help or version, so the walk meets one only after a word it passes though clap refused there:
+/// a bare `-` (`ctxm - --help show x`), an option-like value of `-C` (`ctxm -C --nope --help
+/// show x`) or a global option given twice (`ctxm --porcelain --porcelain --help show x`). There
+/// it passes the flag and enters the next subcommand, as 0.8.0 does.
 fn options_of(root: &Command, command: &Command) -> Vec<KnownOption> {
     let globals = root
         .get_arguments()
         .filter(|argument| argument.is_global_set());
-    command
-        .get_arguments()
-        .chain(globals)
-        .map(KnownOption::of)
-        .collect()
+    let declared = command.get_arguments().chain(globals);
+    let mut options: Vec<KnownOption> = declared.map(KnownOption::of).collect();
+    if !command.is_disable_help_flag_set() {
+        options.push(KnownOption::flag("help", 'h'));
+    }
+    if command.get_version().is_some() && !command.is_disable_version_flag_set() {
+        options.push(KnownOption::flag("version", 'V'));
+    }
+    options
 }
 
 /// Whether `word` (starting with `-`) is an option of `options` as clap takes it, read from its

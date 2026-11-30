@@ -21,9 +21,10 @@ line is `usage-line.md`.
 
 ## One place
 `commands/clashes.rs` is the human form: `group_lines` (a `ClashGroup`'s `warning:` headline, its entries indented),
-`lines` (a plan's groups; none when unread), `unread_note` (the note; naming the project in `update --all`), `left_out_note` (its words, the reason on one
-line and cut by `error::note_reason`, shared with `status`'s `version facts left out` note) and `note_unread`,
-which writes it. `update/turn.rs` carries the project of an `--all` turn to the note. `ctxm status` prints through `group_lines` too. The record is
+`lines` (a plan's groups; none when unread), `unread_note` (the note; naming the project in `update --all`),
+`left_out_note` (its words, the reason on one line and cut by `error::note_reason`, shared with `status`'s
+`version facts left out` note) and `note_unread`, which writes it. `update/turn.rs` carries the project of an
+`--all` turn to the note. `ctxm status` prints through `group_lines` too. The record is
 `porcelain::clash` (one group) and `porcelain::plan_clashes` (a plan's groups, none when unread).
 
 ## Where it prints

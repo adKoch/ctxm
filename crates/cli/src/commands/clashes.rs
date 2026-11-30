@@ -1,7 +1,8 @@
 //! The clash warning as people and scripts read it, wherever a command prints it: `ctxm status`
 //! and the reviews of a plan (REQ-010 d). One `warning:` headline per pair of pins with its
 //! entries indented, or the `clash` record. A plan whose clashes could not be read says so in one
-//! `note:` and prints no group, so "not read" never looks like "no clash".
+//! `note:` and prints no group, so "not read" never looks like "no clash". That note's words
+//! (`left_out_note`) are also `status`'s for version facts it could not read, so both read alike.
 
 use std::path::Path;
 
@@ -37,9 +38,9 @@ pub fn note_unread(clashes: &PlanClashes, output: &Output) {
     }
 }
 
-/// `note: version clashes left out: <why>` when the clashes could not be read. `project` is named in
-/// `update --all`, where the heading naming it is on stdout, so stderr alone could not tell whose
-/// clashes were left out.
+/// `note: version clashes left out: <why>` when the clashes could not be read. `project` is named
+/// in `update --all`, where the heading naming it is on stdout, so stderr alone could not tell
+/// whose clashes were left out.
 pub fn unread_note(clashes: &PlanClashes, project: Option<&str>) -> Option<String> {
     let PlanClashes::Unread(error) = clashes else {
         return None;

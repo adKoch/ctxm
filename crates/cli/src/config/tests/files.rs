@@ -25,7 +25,9 @@ fn may_write_a_read_only_file() -> bool {
     fs::OpenOptions::new().write(true).open(&file).is_ok()
 }
 
-// catches: a read-only config replaced by the rename, where 0.7's write refused it.
+// catches: a read-only config replaced by the rename, where 0.7's write refused it. Under root
+// nothing is refused, so the test returns early and checks nothing; its note shows only with
+// `-- --nocapture`.
 #[test]
 fn a_read_only_config_is_refused_and_left_as_it_was() {
     if may_write_a_read_only_file() {
@@ -93,8 +95,9 @@ fn a_write_through_a_chain_of_links_replaces_the_file_at_its_end() {
     );
 }
 
-// catches: a loop of links replaced by a file, or a link or a staged file changed or left after the
-// refusal (the kernel ends the loop itself, so this cannot catch a missing bound in `content_path`).
+// catches: a loop of links replaced by a file, or a link retargeted or a staged file left after
+// the refusal (the kernel ends the loop itself, so this cannot catch a missing bound in
+// `content_path`).
 #[test]
 fn a_loop_of_links_is_refused_and_kept() {
     let directory = tempfile::tempdir().unwrap();
@@ -105,6 +108,9 @@ fn a_loop_of_links_is_refused_and_kept() {
     assert!(write_library(&link, Path::new("/b")).is_err());
     assert!(is_link(&link));
     assert_eq!(names_beside(&link), ["config.toml", "other.toml"]);
+    assert_eq!(fs::read_link(&link).unwrap(), Path::new("other.toml"));
+    let other = link.with_file_name("other.toml");
+    assert_eq!(fs::read_link(other).unwrap(), Path::new("config.toml"));
 }
 
 /// `count` relative links beside `real`, each to the one before and the first to `real`: the

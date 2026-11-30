@@ -1,6 +1,6 @@
 ---
 covers: [tests/e2e/src/expected_runs.rs, tests/e2e/src/update_pins_sandbox.rs, tests/e2e/src/library_repo.rs, tests/e2e/src/cli_sandbox.rs, tests/e2e/src/apply_sandbox.rs, tests/e2e/src/apply_sandbox/**, tests/e2e/src/managed_project.rs, tests/e2e/src/update_sandbox.rs, tests/e2e/src/unapply_sandbox.rs, tests/e2e/src/update_all_sandbox.rs, tests/e2e/src/json_sandbox.rs, tests/e2e/src/unreleased_at_head.rs]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # CLI sandboxes
 
@@ -44,6 +44,8 @@ The sandboxes the `cli*.rs` tests run the built `ctxm` in: a throwaway home, a l
 - The shared runners are in `expected_runs`: `ok` (empty stdin, exit 0), `agreed` (answers `y`, exit 0), `refused`
   and `refused_naming` (empty stdin, exit 1, nothing changed in the project and library), `refused_despite_yes`
   (answers `y`, exit 1, nothing changed in the home and library). A test file uses them where they fit; a runner
-  several files need goes there. Six keep one for a case of their own: `assert_refused` in `cli_template_folder.rs`,
-  `cli_template_refusals.rs` and `cli_template_release_refusals.rs`, `refused_with` in `cli_update_refusals.rs`,
-  `refused_at` in `cli_pin_commit_refusals.rs`, and `refused_and_unwritten` in `cli_draft_values.rs`.
+  several files need goes there. A file whose case none fits keeps a runner of its own, for example `assert_refused`
+  in `cli_template_folder.rs`, `cli_template_refusals.rs`, `cli_template_release_refusals.rs`,
+  `cli_update_all_refusals.rs`, `cli_config_staged_refusals.rs` and `cli_config_files.rs`, `refused_with` in
+  `cli_update_refusals.rs`, `refused_at` in `cli_pin_commit_refusals.rs`, and `refused_and_unwritten` in
+  `cli_draft_values.rs`.
