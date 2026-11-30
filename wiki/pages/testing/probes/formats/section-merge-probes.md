@@ -21,7 +21,8 @@ not only body-line edits.
   `.ctxm/` after every branch (`../history/update-probes.md`).
 - Probing without touching the worktree: `rsync -a --exclude target --exclude .git --exclude agents ./
   ctxm/tmp/<task-name>/probe/`, add a test module in the copy, then `CARGO_TARGET_DIR=$PWD/../target nix develop
-  <worktree> --command cargo test -p ctxm-core --lib <filter>` (about 25 s the first time). Write results to a file;
+  <worktree> --command <copy>/scripts/test.sh --crate ctxm-core --lib <filter>` (about 25 s the first time; the
+  copy's own form, `../../../development/git-work/recipes.md`). Write results to a file;
   there is no `python3` on the host, so filter in Rust.
 
 ## The restore matrix (TSK-042)

@@ -17,3 +17,4 @@ Pages taken out of `wiki/pages/`: path, reason, and the last commit that has it.
 | `pages/security/audit/README.md` boundary table, `extending.md` "The refresh" | Moved to `pages/security/audit/boundary.md` and `refresh.md`, W1 of release 0.8 | 63588ca8 |
 | `pages/web-ui/checks/browser-drivers/README.md` "Hostile names" and "Driving tricks" | Moved to `pages/web-ui/checks/browser-drivers/driving.md`, W1 of release 0.8 | 63588ca8 |
 | `pages/security/audit/accepted-advisories.md` | Split into the folder `pages/security/audit/accepted-advisories/` (`README.md`, `judging.md`, `must-not-change.md`, `adding.md`), `v0.8-W2-docs-followups`; no text lost | 0a219ab9 |
+| `pages/development/scripts.md` | Split into the folder `pages/development/scripts/` (`README.md`, `when-to-run.md`, `helpers.md`; `focused-tests.md` added with it), `REQ-012-7L-test-entry`; no text lost | 8d25cba5 |

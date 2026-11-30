@@ -17,12 +17,18 @@ shell limits and probe crates are in `worktrees.md`.
 - **Reading a merged file without a checkout:** `git merge-tree --write-tree <main> <task-commit>` prints the merged
   tree id on its first line; `git show <tree>:<path>` shows a file two tasks both edited. If a task inserted a new
   `##` section, read the merged page: paragraphs after the insertion point now sit under the new heading.
-- **Probe from a `git archive` copy inside a worktree:** `nix develop` refuses the copy's untracked `flake.nix`; run
-  `nix develop -c bash -c "cd <copy> && cargo test ..."` from the worktree root instead. Add
-  `CARGO_TARGET_DIR=<worktree>/target` to reuse the build cache (seconds).
+- **Probe from a `git archive` copy inside a worktree:** `nix develop` refuses the copy's untracked `flake.nix`, so
+  start the copy's own script inside the worktree's shell: `nix develop <worktree> -c <copy>/scripts/test.sh --crate
+  <crate> --test <file>` (`../scripts/focused-tests.md`). The crate form asks for the built web UI, which an archive
+  lacks: `ln -s <worktree>/web/dist <copy>/web/dist` first. Put `env CARGO_TARGET_DIR=<worktree>/target` before the
+  script to reuse the build cache (seconds).
   A mutation check on a reviewed commit: `git archive <commit> | tar -x -C <scratchpad>/x`, edit there with `sed` (the
-  host has no python3), then `nix develop <worktree> -c env CARGO_TARGET_DIR=<worktree>/target cargo test -p <crate>
-  --test <file>` from `x` (about a minute). Outside the scripts, `cargo` runs only inside `nix develop -c`.
+  host has no python3), then that run with `x` as the copy (about a minute).
+  A copy without the forms (a commit before 0.8.1, or an archive without `scripts/`) has only the hand run, from
+  the copy: `nix develop <worktree> -c env CARGO_TARGET_DIR=<worktree>/target cargo test -p <crate> --test <file>`,
+  or for a test file of `scripts/`, `nix develop <worktree> -c node --test scripts/lib/tests/<file>`: read its TAP
+  lines, not the exit code alone, for a file that ran no test passes.
+  Outside the scripts, `cargo` runs only inside `nix develop -c`.
 - **A check fails where the diff cannot reach (`check-notices` on a test-only change):** compare the branch base with
   `main`: `git log --oneline <base>..main`, `git merge-base --is-ancestor <fix> <base>`. A base without the fixing
   commit fails in the worktree and passes once merged: report it as non-blocking with that commit (TSK-052).
