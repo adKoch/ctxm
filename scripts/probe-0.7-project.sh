@@ -109,10 +109,10 @@ report_comparison() {
   fi
 }
 
-# Writes <name>.modes beside that home: the type and permissions of each file and folder in it, by its path.
+# Writes <name>.modes beside that home: the type and permissions of each file and folder in it, sorted by its path.
 # Usage: list_modes <name>
 list_modes() {
-  (cd "$RUN_DIR/$1" && find . -mindepth 1 -printf '%M %P\n' | LC_ALL=C sort) >"$RUN_DIR/$1.modes"
+  (cd "$RUN_DIR/$1" && find . -mindepth 1 -printf '%M %P\n' | LC_ALL=C sort --key=2) >"$RUN_DIR/$1.modes"
 }
 
 # diff answers 1 for a difference and 2 when it could not read a side; neither is "identical". It names the files
