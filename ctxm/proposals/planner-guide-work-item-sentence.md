@@ -10,3 +10,7 @@ worker's or a fix item's for `problem-solver`; inspector, reviewer, tester, main
 - "fix item" is defined only in `ctxm/release-planning/CLAUDE.md:9` and `:21`. In a project on agents-base alone the
   guide uses the term without a source, nine lines above "Never plan `problem-solver` up front" (`planner-guide.md:26`),
   so a planner there can wonder when such a line would be in a plan at all.
+
+Also raised by the reviewer, task `AD-REQ-010-A5-update-context-manager` (A6, nit): the counting sentence names "a fix
+item's for `problem-solver`" as a work item while "Choosing the role" says never to plan `problem-solver` up front;
+they agree (fix items come from replans), but the wording could confuse a reader.

@@ -1,0 +1,218 @@
+<title>REQ-010 Planner Sizing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a request document in one reading column; a status strip on top, numbered requirements as a ledger, acceptance as given/when/then rows. */
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --fg: #1c2230;
+  --muted: #5a6478;
+  --line: #dde1e8;
+  --accent: #2f5bd3;
+  --accent-soft: #e8eefc;
+  --wait: #8a5a00;
+  --wait-bg: #fdf3dc;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c; --surface: #1a1f29; --fg: #e4e7ee; --muted: #9aa3b5; --line: #2c3340;
+    --accent: #8aa8ff; --accent-soft: #1d2640; --wait: #f2c66b; --wait-bg: #2e2614;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c; --surface: #1a1f29; --fg: #e4e7ee; --muted: #9aa3b5; --line: #2c3340;
+  --accent: #8aa8ff; --accent-soft: #1d2640; --wait: #f2c66b; --wait-bg: #2e2614;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.page { max-width: 860px; margin: 0 auto; padding-block: 48px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.id { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+h1 { font-size: 34px; line-height: 1.2; margin: 0; text-wrap: balance; }
+h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 700;
+  padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+p, li { max-width: 68ch; margin: 0; }
+section { display: flex; flex-direction: column; gap: 16px; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; font-size: 14px; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.state { display: inline-block; font-size: 13px; font-weight: 700; color: var(--wait); background: var(--wait-bg);
+  border-radius: 999px; padding: 2px 10px; }
+blockquote { margin: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--accent); font-style: italic; color: var(--fg); max-width: 68ch; }
+.quotes { display: flex; flex-direction: column; gap: 10px; }
+.goal { font-size: 19px; font-weight: 600; line-height: 1.5; max-width: 62ch; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fact b { font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.fact span { font-size: 13px; color: var(--muted); }
+ol.reqs { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+ol.reqs > li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); max-width: none; }
+ol.reqs > li:last-child { border-bottom: 0; }
+.n { font-family: var(--font-mono); font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.req-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.req-body strong { font-weight: 700; }
+.reasons { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 2px 0; }
+.reasons dt { font-family: var(--font-mono); font-size: 14px; font-weight: 600; background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 0 6px; align-self: start; }
+.reasons dd { margin: 0; min-width: 0; }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.gwt { display: flex; flex-direction: column; gap: 12px; }
+.case { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; grid-template-columns: 4rem 1fr; gap: 4px 12px; }
+.case .k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); padding-top: 3px; }
+.case .v { min-width: 0; }
+.case .aside { grid-column: 2; font-size: 14px; color: var(--muted); }
+.open { display: flex; flex-direction: column; gap: 12px; }
+.q { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.q .who { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.q .note { font-size: 14px; color: var(--muted); }
+footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 640px) {
+  h1 { font-size: 28px; }
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .meta, .reasons { grid-template-columns: 1fr; }
+  .case { grid-template-columns: 1fr; }
+  .case .aside { grid-column: 1; }
+}
+</style>
+
+<div class="page">
+<header>
+  <div class="id">ai-directives · REQ-010 · called AD-REQ-010 in context-manager</div>
+  <h1>Planner sizing: keep work together by default</h1>
+  <dl class="meta">
+    <dt>Status</dt><dd><span class="state">Draft, waiting for your approval</span></dd>
+    <dt>Depends on</dt><dd>REQ-001 agents-base, REQ-002 coding, REQ-005 release-planning</dd>
+    <dt>Source</dt><dd>ctxm main, chat 2026-11-29; <code>ctxm/discussions/2026-11-29-context-resets.md</code> and the planner proposal page</dd>
+    <dt>File</dt><dd><code>ai-directives/main/requests/REQ-010-planner-sizing/request.md</code></dd>
+  </dl>
+</header>
+
+<section>
+  <h2>Your words</h2>
+  <div class="quotes">
+    <blockquote>Current release with current setup made from templates ran for a long long long time. I am worried that we introduced too many context resets into too many tasks.</blockquote>
+    <blockquote>we should probably fix the planner and make it try to have better instructions on separating items</blockquote>
+    <blockquote>that sounds good let's make a new version of planner with these changes</blockquote>
+  </div>
+</section>
+
+<section>
+  <h2>Goal</h2>
+  <p class="goal">Plans have fewer, larger items. The planner keeps a group's work together by default and splits it only for a reason it names on the item. Each item then pays for its fresh agents (worker, inspector, reviewer) with a whole coherent change, not one step of one.</p>
+  <div class="facts">
+    <div class="fact"><b>47</b><span>work items in 0.8's first plan</span></div>
+    <div class="fact"><b>15</b><span>added by replans</span></div>
+    <div class="fact"><b>≈160</b><span>task names that made commits</span></div>
+    <div class="fact"><b>450 / 769</b><span>commits that were main's bookkeeping</span></div>
+  </div>
+  <p>Milestone 4 alone had 16 work items.</p>
+</section>
+
+<section>
+  <h2>Requirements</h2>
+  <ol class="reqs">
+    <li><span class="n">1</span><div class="req-body"><p><strong>Size, together by default.</strong> An item is one coherent change: one worker session finishes it, and one inspector can read its diff in one sitting. The planner starts from one item per group and domain.</p></div></li>
+    <li><span class="n">2</span><div class="req-body">
+      <p><strong>Split only for a named reason</strong>, written on the item as <code>split: &lt;reason&gt;</code>, one of:</p>
+      <dl class="reasons">
+        <dt>parallel</dt><dd>a worker slot would stand idle and the scopes do not overlap; never more pieces than workers</dd>
+        <dt>size</dt><dd>the work would not fit one worker session or one review</dd>
+        <dt>risk</dt><dd>the piece is <code>boundary: yes</code> or a dependency change, so its extra checks fall on it alone</dd>
+        <dt>pattern</dt><dd>a foundation item the rest follow</dd>
+      </dl>
+      <p>Touching several modules, crates, components or the docs is not a reason. The item names each part it touches.</p>
+    </div></li>
+    <li><span class="n">3</span><div class="req-body"><p><strong>A floor.</strong> A change too small to review alone (text, nits, a tidy-up, a follow-up) rides with the item that touches the same files, or with the group's sweep item.</p></div></li>
+    <li><span class="n">4</span><div class="req-body"><p><strong>Sweep.</strong> A group may end with one sweep item: its small findings and the proposals placed in the group that change no behaviour. Never one item per proposal.</p></div></li>
+    <li><span class="n">5</span><div class="req-body"><p><strong>Replans</strong> widen an unstarted item before they add one. An added item carries <code>split:</code> too.</p></div></li>
+    <li><span class="n">6</span><div class="req-body"><p><strong>Counting.</strong> Each group's heading states its number of work items. A group with more than 6 says why in one line. The planner's report states every split's reason and every group's count.</p></div></li>
+    <li><span class="n">7</span><div class="req-body">
+      <p><strong>Domain templates stop adding reasons to split:</strong></p>
+      <ul>
+        <li><code>coding</code>: an item that crosses domains names each; it splits along them only for a reason in the guide's Size.</li>
+        <li><code>multi-component</code>: drop "Split items along component boundaries". A contract change and every component and test that follows it ship together in one item.</li>
+        <li><code>rust</code>: the rule that two concurrent items never share a crate's non-test files limits what runs at once, never how large an item is. One item may span crates.</li>
+      </ul>
+    </div></li>
+    <li><span class="n">8</span><div class="req-body"><p><strong>The plan format's example</strong> shows no planned <code>problem-solver</code> line (the guide already says never to plan one), and it shows a <code>split:</code> reason.</p></div></li>
+    <li><span class="n">9</span><div class="req-body"><p><strong>Released as a new template version</strong> of every template that changes, so projects take it with <code>ctxm update</code>. context-manager takes it after you see the diff.</p></div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Acceptance</h2>
+  <div class="gwt">
+    <div class="case">
+      <span class="k">Given</span><span class="v">the changed templates applied to a project</span>
+      <span class="k">When</span><span class="v">its planner guide and planner role are read</span>
+      <span class="k">Then</span><span class="v">every sizing rule above is there, no rule tells the planner to split along files, domains or components by itself, and the <code>multi-component</code> rule no longer contradicts itself.</span>
+    </div>
+    <div class="case">
+      <span class="k">Given</span><span class="v">ctxm 0.8's Milestone 4 (context-manager's REQ-010, items 4A to 4R)</span>
+      <span class="k">When</span><span class="v">the planner cuts it again on paper under the new text</span>
+      <span class="k">Then</span><span class="v">it has at most 8 work items, or every item beyond 8 names its reason, and every split carries one of the four allowed reasons.</span>
+      <span class="aside">A dry run: nothing is built, and the paper plan is saved for comparison.</span>
+    </div>
+    <div class="case">
+      <span class="k">Given</span><span class="v">a replan that would add an item</span>
+      <span class="k">When</span><span class="v">an unstarted item in the same scope exists</span>
+      <span class="k">Then</span><span class="v">the replan widens it.</span>
+    </div>
+    <div class="case">
+      <span class="k">Given</span><span class="v">the library's check, <code>scripts/check.sh</code></span>
+      <span class="k">When</span><span class="v">it runs after the change</span>
+      <span class="k">Then</span><span class="v">it passes.</span>
+    </div>
+    <div class="case">
+      <span class="k">Given</span><span class="v">context-manager on the new version</span>
+      <span class="k">When</span><span class="v"><code>ctxm update</code> is planned</span>
+      <span class="k">Then</span><span class="v">the diff touches only the planner's guide and the planner role's sections named above.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Out of scope</h2>
+  <ul>
+    <li>The fix loop (findings back to the worker that made the change), how proposals are placed, and how often main writes its progress file. These are in <code>agents-base/CLAUDE.md</code> and would be a request of their own if you want it.</li>
+    <li>The worker limit (3 at once) and the round limit (3): unchanged.</li>
+    <li>The other domain templates (<code>cli</code>, <code>web-ui</code>, <code>godot</code>, <code>game-code</code>, <code>network-security</code>, <code>agents-metawork</code>, <code>release-planning</code>): no change, since they add no reason to split.</li>
+    <li>Replanning anything already planned or running in any project.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Notes on feel and risk</h2>
+  <ul>
+    <li>The numbers (6 items per group, 8 for the dry run) are starting points to tune after the next release. REQ-009's metrics (rounds, items, tokens per item) give the comparison.</li>
+    <li>Bigger items mean bigger diffs, and a stuck item holds more back. The "one review" limit in requirement 1 is the guard.</li>
+    <li>A larger item may fill a worker's context. <code>split: size</code> exists for this, and the planner judges it.</li>
+    <li>This changes how every project on the templates plans, the games and ctxm alike.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Open for you (from the librarian's doc map)</h2>
+  <p>None of these blocks approval. The map found no wiki page made false and no behaviour touched.</p>
+  <div class="open">
+    <div class="q"><span class="who">Question 1</span><p>No outline covers planning (how items are cut, the plan format, groups, sweeps). Should the library add one under <code>coding</code> or <code>agents-base</code>? Without it, a wiki page on plans has no <code>Must cover</code> to be written from.</p></div>
+    <div class="q"><span class="who">Question 2, optional</span><p>One line each for "sweep" and "split reason" in <code>process-terms.md</code>, written after the update. Or leave those terms to the planner guide.</p></div>
+    <div class="q"><span class="who">Question 3</span><p>Please confirm that the assumed line "code scopes never overlap" in <code>coding.md</code> stays as it is. It reads the same as the <code>rust</code> change in requirement 7, and the librarian found no conflict.</p></div>
+    <div class="q"><span class="who">Question 4</span><p>Which request does Milestone 4 belong to? The acceptance text says REQ-010, while CLAUDE.md says the next request is REQ-011.</p>
+      <p class="note">main checked: the v0.8 plan names Milestone 4's items <code>REQ-010-4*</code>, so the request text is right. The stale line is CLAUDE.md line 156, in the project's own part. Correcting it would be a separate draft for you to see.</p></div>
+  </div>
+</section>
+
+<footer>
+  <span>Doc map: <code>ai-directives/main/requests/REQ-010-planner-sizing/doc-map.md</code> (batch AD-REQ-010-map).</span>
+  <span>Next on approval: the planner turns this set and its doc map into a plan (run AD-REQ-010-plan).</span>
+</footer>
+</div>

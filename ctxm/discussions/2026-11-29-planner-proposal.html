@@ -1,0 +1,303 @@
+<title>Planner Sizing Proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; rule text in mono blocks, "now" and "proposed" side by side, stacked on phones. */
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --fg: #1c2230;
+  --muted: #5a6478;
+  --line: #dde1e8;
+  --accent: #2f5bd3;
+  --now-bg: #fbefee;
+  --now-mark: #a8332b;
+  --new-bg: #eaf5ee;
+  --new-mark: #22703f;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c; --surface: #1a1f29; --fg: #e4e7ee; --muted: #9aa3b5; --line: #2c3340;
+    --accent: #8aa8ff; --now-bg: #2c1b1c; --now-mark: #f09a92; --new-bg: #16281e; --new-mark: #7fd39c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c; --surface: #1a1f29; --fg: #e4e7ee; --muted: #9aa3b5; --line: #2c3340;
+  --accent: #8aa8ff; --now-bg: #2c1b1c; --now-mark: #f09a92; --new-bg: #16281e; --new-mark: #7fd39c;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.page { max-width: 880px; margin: 0 auto; padding-block: 48px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 40px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: 34px; line-height: 1.2; margin: 0; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.3; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; margin: 0; font-family: var(--font-mono); font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
+p, li { max-width: 68ch; margin: 0; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.lede { font-size: 18px; color: var(--muted); }
+ul, ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { font-size: 13px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 2px 10px; color: var(--muted); }
+.thesis { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 20px; font-size: 18px; font-weight: 600; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.file { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
+.why { color: var(--muted); }
+.diff { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.diff.single { grid-template-columns: 1fr; }
+.side { min-width: 0; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.side.now { background: var(--now-bg); }
+.side.new { background: var(--new-bg); }
+.tag { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+.now .tag { color: var(--now-mark); }
+.new .tag { color: var(--new-mark); }
+.side pre { margin: 0; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { font-size: 14px; color: var(--muted); }
+.decide { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 640px) { .diff { grid-template-columns: 1fr; } h1 { font-size: 28px; } }
+</style>
+
+<div class="page">
+<header>
+  <div class="eyebrow">ctxm · template library proposal · 2026-11-29</div>
+  <h1>Planner sizing proposal</h1>
+  <p class="lede">How I would change the planner's template text so plans have fewer, larger items. This is a proposal from main for discussion. Nothing in the library or in this project has changed.</p>
+  <div class="status">
+    <span class="pill">Status: proposal, not approved</span>
+    <span class="pill">Touches: 5 template files in ai-directives</span>
+    <span class="pill">Record: ctxm/discussions/2026-11-29-context-resets.md</span>
+  </div>
+</header>
+
+<section>
+  <h2>What happened in v0.8</h2>
+  <p>From git history since v0.7.0 (2026-11-19) and the v0.8 plan:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Measure</th><th>Value</th><th>What it says</th></tr></thead>
+    <tbody>
+      <tr><td>Work items in the plan (first cut)</td><td class="num">47</td><td>The planner's own split.</td></tr>
+      <tr><td>Work items added by replans and addenda</td><td class="num">15</td><td>Most of them follow-ups, tidy-ups and nits.</td></tr>
+      <tr><td>Task names that made commits</td><td class="num">≈160</td><td>About 100 more than were planned: fix rounds, follow-ups, test runs.</td></tr>
+      <tr><td>Commits, all</td><td class="num">769</td><td>In 10 days.</td></tr>
+      <tr><td>Commits by main (bookkeeping)</td><td class="num">450</td><td>59% of all commits were coordination, not product.</td></tr>
+      <tr><td>Proposals saved</td><td class="num">171</td><td>Each placed one became, at worst, a task of its own.</td></tr>
+      <tr><td>Milestone 4 work items</td><td class="num">16</td><td>One milestone, 16 cold starts for workers alone, before reviews.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Every work item starts at least three fresh agents (worker, inspector, reviewer). Each round of fixes adds two more (problem-solver, then the role that looks again). Each one re-reads CLAUDE.md, the rules, the wiki pages and the plan item before doing anything.</p>
+</section>
+
+<section>
+  <h2>The cause in the planner's text</h2>
+  <p>Every sizing rule the planner gets tells it to split. None tells it when to keep work together, or when an item is too small:</p>
+  <ul>
+    <li><code>agents-base</code>: "An item fits one worker session. Split larger ones along files."</li>
+    <li><code>coding</code>: "Plan by domain; split an item whose work crosses domains along them."</li>
+    <li><code>multi-component</code>: "Split items along component boundaries."</li>
+    <li><code>network-security</code>: "A dependency change is an item of its own."</li>
+    <li><code>rust</code>: "two concurrent items never share a crate's non-test files." This is a rule about what runs at once, but it reads as a reason to cut by crate.</li>
+  </ul>
+  <p>Each template adds its own way to split, and they stack. Two smaller problems: the <code>multi-component</code> rule says to split along components and, in the next sentence, that a contract change and its followers "ship together". The guide's plan format also shows a <code>problem-solver</code> line under each item, while the same guide says never to plan one up front.</p>
+</section>
+
+<section>
+  <div class="thesis">Keep work together by default. Split only for a named reason, and write the reason on the item.</div>
+</section>
+
+<section>
+  <h2>Proposed text, file by file</h2>
+
+  <div class="file">
+    <h3>agents-base/ctxm/planner-guide.md · Size</h3>
+    <p class="why">The main change. It replaces the one-line rule with a default, four reasons to split, and a floor for items that are too small.</p>
+    <div class="diff">
+      <div class="side now"><span class="tag">Now</span><pre>## Size
+An item fits one worker session. Split larger
+ones along files.</pre></div>
+      <div class="side new"><span class="tag">Proposed</span><pre>## Size
+An item is one coherent change: one worker
+session finishes it, and one inspector can read
+its diff in one sitting. Start from one item per
+group and domain. Split only for a reason below,
+written on the item as `split: &lt;reason&gt;`:
+- parallel: a worker slot would stand idle and
+  the scopes do not overlap; never more pieces
+  than workers;
+- size: it would not fit one worker session or
+  one review;
+- risk: the piece is `boundary: yes` or a
+  dependency change, so its extra checks fall on
+  it alone;
+- pattern: a foundation item the rest follow.
+Touching several modules, crates, components or
+the docs is not a reason: the item names each.
+A change too small to review alone (text, nits,
+a tidy-up, a follow-up) rides with the item that
+touches the same files, or with the group's
+sweep item.</pre></div>
+    </div>
+  </div>
+
+  <div class="file">
+    <h3>agents-base/ctxm/planner-guide.md · new sections</h3>
+    <p class="why">These stop the plan from growing back through replans and proposals, and make the size of a plan visible at a glance.</p>
+    <div class="diff">
+      <div class="side now"><span class="tag">Now</span><pre>(nothing)</pre></div>
+      <div class="side new"><span class="tag">Proposed</span><pre>## Sweep
+A group may end with one sweep item: its small
+findings and the proposals placed in the group
+that change no behaviour. Never one item per
+proposal.
+
+## Replans
+A replan widens an unstarted item before it adds
+one. An added item carries `split:` like any
+other.
+
+## Counting
+Each group's heading states its number of work
+items. A group with more than 6 says why in one
+line.</pre></div>
+    </div>
+  </div>
+
+  <div class="file">
+    <h3>agents-base/ctxm/planner-guide.md · Plan format</h3>
+    <p class="why">The example stops showing a planned problem-solver, and it shows the split reason.</p>
+    <div class="diff">
+      <div class="side now"><span class="tag">Now</span><pre>A1 foundation-worker  &lt;what, why&gt;  scope: &lt;paths&gt;
+A2 inspector ∥ reviewer  on A1
+A3 problem-solver  A2 findings (skipped if none)
+A4 standard-worker  &lt;what, why&gt;, per A1's
+   extension note  after: A3  scope: &lt;paths&gt;
+A5 inspector ∥ reviewer  on A4</pre></div>
+      <div class="side new"><span class="tag">Proposed</span><pre>A1 foundation-worker  &lt;what, why&gt;  scope: &lt;paths&gt;
+   split: pattern
+A2 inspector ∥ reviewer  on A1
+A3 standard-worker  &lt;what, why&gt;, per A1's
+   extension note  after: A1  scope: &lt;paths&gt;
+A4 inspector ∥ reviewer  on A3</pre></div>
+    </div>
+  </div>
+
+  <div class="file">
+    <h3>coding/.claude/agents/planner.md</h3>
+    <div class="diff">
+      <div class="side now"><span class="tag">Now</span><pre>- Plan by domain; split an item whose work
+  crosses domains along them.</pre></div>
+      <div class="side new"><span class="tag">Proposed</span><pre>- Plan by domain. An item that crosses domains
+  names each; it splits along them only for a
+  reason in the guide's Size.</pre></div>
+    </div>
+  </div>
+
+  <div class="file">
+    <h3>multi-component/.claude/agents/planner.md</h3>
+    <p class="why">This removes the contradiction. A contract change and the parts that follow it are one item.</p>
+    <div class="diff">
+      <div class="side now"><span class="tag">Now</span><pre>- Split items along component boundaries. An item
+  that changes a contract names every component
+  and test that follows it, and they ship
+  together.</pre></div>
+      <div class="side new"><span class="tag">Proposed</span><pre>- An item that changes a contract names every
+  component and test that follows it, and they
+  ship together in that item.</pre></div>
+    </div>
+  </div>
+
+  <div class="file">
+    <h3>rust/.claude/agents/planner.md</h3>
+    <div class="diff">
+      <div class="side now"><span class="tag">Now</span><pre>- Scope items by crate and module path; two
+  concurrent items never share a crate's
+  non-test files.</pre></div>
+      <div class="side new"><span class="tag">Proposed</span><pre>- Scope items by crate and module path; two
+  concurrent items never share a crate's
+  non-test files. This limits what runs at once,
+  never how large an item is: one item may span
+  crates.</pre></div>
+    </div>
+  </div>
+
+  <div class="file">
+    <h3>agents-base/.claude/agents/planner.md · You return</h3>
+    <div class="diff">
+      <div class="side now"><span class="tag">Now</span><pre>The plan in the guide's format. Items say what
+and why, never how. ...</pre></div>
+      <div class="side new"><span class="tag">Proposed</span><pre>The plan in the guide's format. Items say what
+and why, never how; every split says its reason
+and every group its count of work items. ...</pre></div>
+    </div>
+  </div>
+
+  <p class="note">Unchanged: <code>network-security</code> (a dependency change stays its own item; that is the "risk" reason), <code>cli</code>, <code>web-ui</code>, <code>godot</code>, <code>game-code</code>, <code>agents-metawork</code> and <code>release-planning</code>. None of them adds a reason to split.</p>
+</section>
+
+<section>
+  <h2>Milestone 4, cut again under these rules</h2>
+  <p>Judged from the item titles only, to show the effect. The planner would do the real cut.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Proposed item</th><th>Absorbs v0.8 items</th><th>Split reason</th></tr></thead>
+    <tbody>
+      <tr><td>Per-template pins</td><td>4A</td><td>pattern</td></tr>
+      <tr><td>Two versions side by side, with the clash warning everywhere (core, CLI, API)</td><td>4B, 4P, 4Q, 4R</td><td>pattern</td></tr>
+      <tr><td>Updating with pins, core and CLI</td><td>4C, 4E</td><td>parallel</td></tr>
+      <tr><td>Applying, drafting and showing with pins, core and CLI</td><td>4D, 4F</td><td>parallel</td></tr>
+      <tr><td>Project status facts and <code>ctxm status</code> naming versions</td><td>4G, 4H</td><td>parallel</td></tr>
+      <tr><td>The release store, one contract, one pass over the tags</td><td>4K (with 4Kb, 4Kc)</td><td>risk</td></tr>
+      <tr><td>End-to-end helpers</td><td>4M</td><td>pattern</td></tr>
+      <tr><td>Sweep: tidy-ups and nits</td><td>4J, 4L, 4N</td><td>sweep</td></tr>
+    </tbody>
+  </table></div>
+  <p>That is 16 items down to 8, so roughly 24 fewer agent starts before any fix rounds. The three-worker limit means the 16-item version could never run more than 3 at once either, so little parallelism is lost.</p>
+</section>
+
+<section>
+  <h2>What it costs</h2>
+  <ul>
+    <li><strong>Bigger diffs.</strong> The inspector reads more per submission. The "one review" limit in Size is the guard against this.</li>
+    <li><strong>A stuck item holds more back.</strong> The 3-round limit now applies to a larger piece of work.</li>
+    <li><strong>Workers' context fills up more.</strong> A large item may get compacted mid-way. The "size" reason exists for this, and the planner has to judge it.</li>
+    <li><strong>The numbers are guesses.</strong> "More than 6 per group" is a starting point to tune after the next release.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Outside the planner, but needed</h2>
+  <p>The planner made 62 work items. About 100 more task names came from what happens after planning. Changing the planner alone leaves that loop as it is. These rules are in <code>agents-base/CLAUDE.md</code>, and I would bring them as a request of their own:</p>
+  <ul>
+    <li><strong>Fixes:</strong> findings go back to the worker that made the change, continued with its context intact. <code>problem-solver</code> keeps unexplained failures, defects, merge conflicts and work outside the plan.</li>
+    <li><strong>Proposals:</strong> at the group's end they go into that group's sweep item, or to the owner. Never one item each.</li>
+    <li><strong>main's bookkeeping:</strong> <code>progress.md</code> is updated when an item changes state, not after every report.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>How it would go</h2>
+  <ol>
+    <li>A request set in the template library (<code>ai-directives</code>), since every file above lives there. You approve it.</li>
+    <li>A dry test: the planner cuts v0.8's Milestone 4 again under the new text, on paper, and we compare it with the 16 items.</li>
+    <li>The library releases the templates. Here, <code>ctxm update</code> shows you the diff before anything is written.</li>
+  </ol>
+  <div class="decide">
+    <strong>Yours to decide</strong>
+    <ul>
+      <li>Whether the fix-loop and proposal changes go in the same request or a separate one.</li>
+      <li>The numbers: more than 6 items per group needs a reason, and at most 3 workers at once.</li>
+      <li>Whether to run the Milestone 4 dry test before approving.</li>
+    </ul>
+  </div>
+</section>
+</div>

@@ -1,4 +1,4 @@
-version = 6
+version = 8
 folders = [".claude/agents", ".claude/hooks", ".claude/rules", ".claude/skills", ".claude/skills/ctxm", "ctxm", "ctxm/outlines"]
 
 [values]
@@ -9,37 +9,44 @@ wiki_path = "wiki"
 [[templates]]
 name = "release-planning"
 source = "local"
-commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+version = "0.1.0"
+commit = "11a2cc36b6534d262692961ad8eb36f4b39c1eb2"
 
 [[templates]]
 name = "rust"
 source = "local"
-commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+version = "0.1.0"
+commit = "2cab5e35c3473b66caac69c1c98facc0461d9447"
 
 [[templates]]
 name = "cli"
 source = "local"
-commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+version = "0.1.0"
+commit = "6eecdee5eec16212d40d7e731ee6f6fb199316d4"
 
 [[templates]]
 name = "multi-component"
 source = "local"
-commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+version = "0.1.0"
+commit = "7aaa4b05cd4e3f1653d282405fbc8ffd391c024b"
 
 [[templates]]
 name = "network-security"
 source = "local"
-commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+version = "0.1.0"
+commit = "b1d93adeb1df37682a2986602d4da6a174e42718"
 
 [[templates]]
 name = "nix"
 source = "local"
-commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+version = "0.1.0"
+commit = "f9c995c479be2515bc11ada8a026c4cfc0b4141b"
 
 [[templates]]
 name = "web-ui"
 source = "local"
-commit = "907e900221bc23bb7ed6b989dbcbf0f992c22205"
+version = "0.1.0"
+commit = "aa98e7358b82b52b35ada679c3b4eb42a71af431"
 
 [[files]]
 path = ".claude/agents/foundation-worker.md"

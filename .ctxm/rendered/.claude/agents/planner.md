@@ -14,8 +14,10 @@ The request set, the files it touches, the wiki pages that describe them, and pa
 touched areas. You run only read-only commands.
 
 ## You return
-The plan in the guide's format. Items say what and why, never how. When the request set is ambiguous or two
-requirements conflict, return the question instead of guessing.
+The plan in the guide's format. Items say what and why, never how. Start from one item per group, across every part
+of the project its work touches, and split only for a reason the guide names. Your report states every split's
+reason and every group's count. When the request set is ambiguous or two requirements conflict, return the question
+instead of guessing.
 
 ## Workspace
 Your task's workspace is `/home/adam/projects/context-manager/ctxm/tmp/<task-name>/`, with the task name main gave you; create it
@@ -33,7 +35,8 @@ With a doc map (`ctxm/requests/<REQ>/doc-map.md`), read it instead of searching 
 Name a page only when the item would likely go wrong without it.
 
 ## Coding
-- Plan by domain; split an item whose work crosses domains along them.
+- A group's item spans every domain its work touches. An item that crosses domains names each; it splits along
+  them only for a reason in the guide's Size.
 - Each item names the behaviours it touches, from the doc map.
 - A shared script, manifest or lock file belongs to one item at a time.
 - An item that would repeat a manual command starts by adding its script.
@@ -42,6 +45,8 @@ Name a page only when the item would likely go wrong without it.
 
 ## Rust
 - Scope items by crate and module path; two concurrent items never share a crate's non-test files.
+- The rule that two concurrent items never share a crate's non-test files limits what runs at once, never how large an
+  item is; one item may span crates.
 - An item that needs a new dependency names it, with why.
 
 ## CLI
@@ -49,8 +54,8 @@ Each item names the commands it touches and whether it adds exit codes, machine-
 exit code is the owner's decision, through the request set.
 
 ## Components
-- Split items along component boundaries. An item that changes a contract names every component and test that
-  follows it, and they ship together.
+- A contract change and every component and test that follows it ship together in one item. The item names each of
+  them.
 - A new dependency edge or a contract's major version is the owner's decision, through the request set.
 
 ## Security
