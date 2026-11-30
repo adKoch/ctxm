@@ -1,6 +1,6 @@
 ---
 covers: [crates/server/tests/**, web/tests/query-fields.test.ts, tests/e2e/src/server_sandbox.rs, tests/e2e/src/server_sandbox/**, tests/e2e/src/served_machine.rs, tests/e2e/tests/server*.rs]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # Testing the local server
 
@@ -26,12 +26,13 @@ the e2e tests send hostile requests and the writes' guards. Split from `local-se
   `version_grammar.rs`, and `incoming_pins.rs`.
 - The plan replies' clash warning: `plan_clashes*.rs` on `clash_support.rs`, and `words.rs`
   (`plan-warnings/testing.md`).
-- Closed queries: `query_fields.rs` sends every operation of the contract an undeclared field (hostile and very long
-  too), a declared one twice and each required one left out alone (read from the contract), with home and library
-  snapshots (`local-security/guard.md`), and compares the whole `undeclaredParameter` example; `author_check.rs`
-  compares `unreadableValue` for a bad `save`. The calls are in `query_calls.rs`, which holds only the operations tagged
-  `library` or `projects`; a new operation joins there (`Contract::operation_ids`). The stub's side:
-  `web/tests/query-fields.test.ts`, which reads the contract.
+- Closed queries (`local-security/guard.md`): `query_fields.rs` sends every operation an undeclared field (hostile,
+  very long), a declared one twice and each required one left out alone, and compares the whole
+  `undeclaredParameter` example; `query_required.rs` each required one left out beside the optional ones, and each
+  read its required fields alone, which is answered; read from the contract, nothing written (snapshots).
+  `author_check.rs` compares `unreadableValue` for a bad `save`. The calls: `query_calls.rs`, only the
+  operations tagged `library` or `projects`; a new one joins there (`Contract::operation_ids`). The stub's side:
+  `web/tests/query-fields.test.ts`.
 - Reviewing: the contract tests check replies only, so a request schema (`AuthorRequest` and its `discriminator`) is
   compared by hand with the serde structs (`api/author/request.rs`) and the stub's `author-request.ts`. A refusal
   table in a test is a long data file, not a long function: build it from small functions (30 lines).
