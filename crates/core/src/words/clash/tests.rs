@@ -1,3 +1,6 @@
+//! The clash word lists against the enums they name: `pin_words` and `clash_state_words` hold
+//! the name of every `LayerPin` and of every `PlanClashes`, each once, in the order of the arms.
+
 use super::*;
 use crate::library::{LibraryError, Release, ReleaseTime, StoreError, Version};
 
@@ -40,9 +43,9 @@ fn place_of_state(state: &PlanClashes) -> usize {
     }
 }
 
-/// catches: a pin whose word is missing from `pin_words` (a new pin given another pin's place),
-/// or a word listed that no pin prints, so the list compared with the contract's `ClashPin` kinds
-/// and the web types differs from what a `clash` record can say.
+// catches: a pin whose word is missing from `pin_words`, or a word listed that no pin prints, so
+// the list compared with the contract's `ClashPin` kinds and the web types differs from what a
+// `clash` record can say.
 #[test]
 fn the_pin_words_are_the_names_of_every_pin_each_once() {
     let pins = every_pin();
@@ -54,8 +57,8 @@ fn the_pin_words_are_the_names_of_every_pin_each_once() {
     assert_eq!(names, pin_words());
 }
 
-/// catches: `read` or `unread` missing from `clash_state_words`, or a word there no state
-/// prints, so a client compares the contract's tag with another list than the core's.
+// catches: `read` or `unread` missing from `clash_state_words`, or a word there no state
+// prints, so a client compares the contract's tag with another list than the core's.
 #[test]
 fn the_clash_state_words_are_the_names_of_every_state_each_once() {
     let states = every_state();

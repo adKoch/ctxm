@@ -1,34 +1,32 @@
 //! The fixed words of a plan's clash warning: how a clash names a pin, and whether a plan's
-//! clashes were read. Each list is the one `name` reads its words from, so the list a test
-//! compares with the contract and the web types cannot miss a word the core prints.
+//! clashes were read. Each list is read from the arms of its `name` (`fixed_words!`), so the list
+//! a test compares with the contract and the web types cannot miss a word the core prints.
 
+use super::fixed_words;
 use crate::library::{LayerPin, PlanClashes};
 
-impl LayerPin {
-    /// Every word a pin can have. `name` reads each from its place here, so a new pin stops the
-    /// build until it has a word, and a place past the end stops it until the list holds one.
-    const WORDS: [&'static str; 3] = ["version", "commit", "now"];
-
-    /// How a `clash` record names a pin: `version`, `commit`, or `now` (the library as opened).
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Version(_) => Self::WORDS[0],
-            Self::Commit(_) => Self::WORDS[1],
-            Self::Now => Self::WORDS[2],
+fixed_words! {
+    impl LayerPin {
+        /// How a `clash` record names a pin: `version`, `commit`, or `now` (the library as opened).
+        pub fn name(&self) -> &'static str {
+            match self {
+                Self::Version(_) => "version",
+                Self::Commit(_) => "commit",
+                Self::Now => "now",
+            }
         }
     }
 }
 
-impl PlanClashes {
-    /// Every word of a plan's clash state, read by `name` as a pin's words are.
-    const WORDS: [&'static str; 2] = ["read", "unread"];
-
-    /// Whether a plan's clashes were read: `read`, or `unread` when the store could not answer,
-    /// which is never "no clash".
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Read(_) => Self::WORDS[0],
-            Self::Unread(_) => Self::WORDS[1],
+fixed_words! {
+    impl PlanClashes {
+        /// Whether a plan's clashes were read: `read`, or `unread` when the store could not
+        /// answer, which is never "no clash".
+        pub fn name(&self) -> &'static str {
+            match self {
+                Self::Read(_) => "read",
+                Self::Unread(_) => "unread",
+            }
         }
     }
 }

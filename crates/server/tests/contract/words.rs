@@ -1,8 +1,16 @@
 //! The fixed words that cross a boundary are defined once in the core and listed in the contract and
 //! the web types (multi-component rule 9): the three lists must hold the same words.
+//!
+//! A new list: the core's enum gets its `name` inside `fixed_words!`, so it has `WORDS`
+//! (`crates/core/src/words/fixed_words.rs`), and a test here compares `WORDS` with the contract's
+//! enum (`Contract::words`, or `discriminated_words` for a `oneOf`) and the web type (`web_words`,
+//! or `web_tags` for a union of objects).
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
+
+use ctxm_core::update::UpdateChange;
+use ctxm_core::WarningKind;
 
 use super::oracle::contract;
 
@@ -126,6 +134,38 @@ fn the_clash_state_words_are_the_same_in_the_core_the_contract_and_the_web_types
     assert_eq!(
         web, states,
         "the web `PlanClashes` states and the contract's"
+    );
+}
+
+// catches: a warning word added to (or left out of) the core's `WarningKind`, the contract's
+// `Warning` or the web `Warning` type alone, so a plan reply carries a warning the contract's
+// check or the page does not know.
+#[test]
+fn the_warning_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
+    let contract: BTreeSet<String> = contract().words("Warning").into_iter().collect();
+    let web = web_words("project-types.ts", "Warning");
+    assert_eq!(
+        core_words(WarningKind::WORDS.to_vec()),
+        contract,
+        "the core's words and the contract's `Warning`"
+    );
+    assert_eq!(
+        web, contract,
+        "the web `Warning` type and the contract's `Warning`"
+    );
+}
+
+// catches: a change word added to (or left out of) the core's `UpdateChange` or the web
+// `ReviewedChange` type alone, so a reviewed file carries a change the page has no word for.
+// The contract lists these words in place on `ReviewedFile.change` and `PreviewedFile.change`,
+// which `Contract::words` (named enum schemas) cannot read: its side is not compared here.
+#[test]
+fn the_reviewed_change_words_are_the_same_in_the_core_and_the_web_types() {
+    let web = web_words("project-types.ts", "ReviewedChange");
+    assert_eq!(
+        core_words(UpdateChange::WORDS.to_vec()),
+        web,
+        "the core's words and the web `ReviewedChange` type"
     );
 }
 
