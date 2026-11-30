@@ -342,3 +342,6 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 08:26: 7B MERGED (42e97cbd; main check 141 s ok, audit 0; pushed; cleaned; its 5 Docs lines to the librarian after milestone 1). 7J fix r1 done (1a9fbf03, merged main in 15fa427f); inspector r2. 7N fix round 1 → problem-solver. Queue: 7F fix, 7D, 7E.
 - 08:27: AD-F2 fix r1 done (library 007e520; guard byte-identical). Inspector r2. 7F fix round 1 → problem-solver. Queue: 7D, 7E. Writers: 7K, 7N fix, 7F fix.
 - 08:31: 7J MERGED (33f19385; main check 122 s ok, audit 0; pushed; cleaned). Merged on main: 7A 7B 7C 7G 7H 7J 7L. Left in milestone 1: 7D, 7E (not started), 7F (fix round running). Writers: 7K, 7N fix, 7F fix.
+- 08:32: AD-F2 inspection r2: 1 blocking (doc step 1's cp -r copies a symlinked store path as a link, so later steps write the real store), 10 nits. Fix round 2 queued = round 3 of 3 (the last before the owner). Queue: AD-F2 fix r2, 7D, 7E.
+- 08:36: 7N fix r1 done (0cdde057; boundary.md split with a sibling page, fact restored). Inspector r2. Ruling on nit 5 logged. AD-F2 fix round 2 (round 3 of 3) → problem-solver. Queue: 7D, 7E.
+- 08:37: 7K submitted (e95a2698, 1ffe3993); two rulings logged (first-run Nix download of 0.7.0's pinned inputs accepted, told to the owner). Inspector ∥ reviewer r1. 7D started.
