@@ -97,7 +97,11 @@ impl KnownOption {
 }
 
 /// The options `command` takes: its own, the root's global ones, and the `--help` and
-/// `--version` clap adds itself when it builds the command.
+/// `--version` clap adds itself when it builds the command. Clap answers a line holding one as
+/// help or version, so the walk meets one only after a word it passes though clap refused there:
+/// a bare `-` (`ctxm - --help show x`), an option-like value of `-C` (`ctxm -C --nope --help
+/// show x`) or a global option given twice (`ctxm --porcelain --porcelain --help show x`). There
+/// it passes the flag and enters the next subcommand, as 0.8.0 does.
 fn options_of(root: &Command, command: &Command) -> Vec<KnownOption> {
     let globals = root
         .get_arguments()

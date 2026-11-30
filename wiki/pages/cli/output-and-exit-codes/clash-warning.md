@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/clashes.rs, crates/cli/src/commands/clashes/**, crates/cli/src/commands/update/turn.rs, crates/cli/src/porcelain/versions.rs, tests/e2e/tests/cli_plan_clashes*.rs, tests/e2e/src/two_versions.rs]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # The clash warning in reviews
 
@@ -21,9 +21,10 @@ line is `usage-line.md`.
 
 ## One place
 `commands/clashes.rs` is the human form: `group_lines` (a `ClashGroup`'s `warning:` headline, its entries indented),
-`lines` (a plan's groups; none when unread), `unread_note` (the note, its reason on one line and cut,
-`error::note_reason`; naming the project in `update --all`) and `note_unread`, which writes it. `update/turn.rs` carries
-the project of an `--all` turn to the note. `ctxm status` prints through `group_lines` too. The record is
+`lines` (a plan's groups; none when unread), `unread_note` (the note; naming the project in `update --all`),
+`left_out_note` (its words, the reason on one line and cut by `error::note_reason`, shared with `status`'s
+`version facts left out` note) and `note_unread`, which writes it. `update/turn.rs` carries the project of an
+`--all` turn to the note. `ctxm status` prints through `group_lines` too. The record is
 `porcelain::clash` (one group) and `porcelain::plan_clashes` (a plan's groups, none when unread).
 
 ## Where it prints

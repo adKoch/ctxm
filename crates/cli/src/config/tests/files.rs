@@ -18,9 +18,22 @@ fn is_link(path: &Path) -> bool {
     fs::symlink_metadata(path).unwrap().file_type().is_symlink()
 }
 
-// catches: a read-only config replaced by the rename, where 0.7's write refused it.
+/// Whether the user running the tests ignores file modes, as root does.
+fn may_write_a_read_only_file() -> bool {
+    let (_directory, file) = write_raw("");
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o444)).unwrap();
+    fs::OpenOptions::new().write(true).open(&file).is_ok()
+}
+
+// catches: a read-only config replaced by the rename, where 0.7's write refused it. Under root
+// nothing is refused, so the test returns early and checks nothing; its note shows only with
+// `-- --nocapture`.
 #[test]
 fn a_read_only_config_is_refused_and_left_as_it_was() {
+    if may_write_a_read_only_file() {
+        eprintln!("skipped: this user may write a read-only file (root), so none is refused");
+        return;
+    }
     let (_directory, file) = write_raw("library = \"/a\"\n");
     fs::set_permissions(&file, fs::Permissions::from_mode(0o444)).unwrap();
     let error = write_library(&file, Path::new("/b"))
@@ -82,7 +95,9 @@ fn a_write_through_a_chain_of_links_replaces_the_file_at_its_end() {
     );
 }
 
-// catches: a loop of links followed for ever, or replaced by a file.
+// catches: a loop of links replaced by a file, or a link retargeted or a staged file left after
+// the refusal (the kernel ends the loop itself, so this cannot catch a missing bound in
+// `content_path`).
 #[test]
 fn a_loop_of_links_is_refused_and_kept() {
     let directory = tempfile::tempdir().unwrap();
@@ -93,6 +108,9 @@ fn a_loop_of_links_is_refused_and_kept() {
     assert!(write_library(&link, Path::new("/b")).is_err());
     assert!(is_link(&link));
     assert_eq!(names_beside(&link), ["config.toml", "other.toml"]);
+    assert_eq!(fs::read_link(&link).unwrap(), Path::new("other.toml"));
+    let other = link.with_file_name("other.toml");
+    assert_eq!(fs::read_link(other).unwrap(), Path::new("config.toml"));
 }
 
 /// `count` relative links beside `real`, each to the one before and the first to `real`: the
@@ -147,4 +165,5 @@ fn a_hard_linked_config_is_replaced_under_its_own_name_only() {
     write_library(&file, Path::new("/b")).unwrap();
     assert_eq!(fs::read_to_string(&file).unwrap(), "library = \"/b\"\n");
     assert_eq!(fs::read_to_string(&other).unwrap(), "library = \"/a\"\n");
+    assert_eq!(names_beside(&file), ["config.toml", "other.toml"]);
 }
