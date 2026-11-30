@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # Checks wiki/pages against wiki/guidelines.md: front matter, the 600-word page limit,
 # the 10-item folder limit, a README.md in every folder, and a one-sentence summary under each
-# page's title (REQ-004 §2.4; a problem, not a warning, since 0.5).
+# page's title (REQ-004 §2.4; a problem, not a warning, since 0.5). Then what keeps the wiki true, each a finder
+# of lib/wiki-findings.sh: no prose line over 120 characters, no `covers:` entry that matches no file, and no path
+# under wiki/pages/ named in the code that is not there.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
 ensure_budget "$@"
+# shellcheck source=lib/wiki-findings.sh
+source "$REPO_ROOT/scripts/lib/wiki-findings.sh"
 
 readonly PAGES="$REPO_ROOT/wiki/pages"
 readonly MAX_WORDS=600
 readonly MAX_ITEMS=10
+readonly MAX_LINE_CHARACTERS=120
 problems=0
 
 report() {
@@ -50,8 +55,22 @@ check_folder() {
   ((items <= MAX_ITEMS)) || report "${folder#"$REPO_ROOT"/}: $items items (max $MAX_ITEMS)"
 }
 
+# Reports each line a finder prints as one problem. A finder that fails ends the check: the files it could not read
+# would otherwise pass unread.
+# Usage: report_findings <finder> [its argument]
+report_findings() {
+  local findings finding
+  findings="$("$@")" || die "the wiki check could not read every file ($1; its message is above)"
+  while IFS= read -r finding; do
+    [[ -z "$finding" ]] || report "$finding"
+  done <<<"$findings"
+}
+
 while IFS= read -r -d '' page; do check_page "$page"; done < <(find "$PAGES" -name '*.md' -print0)
 while IFS= read -r -d '' folder; do check_folder "$folder"; done < <(find "$PAGES" -type d -print0)
+report_findings list_long_lines "$MAX_LINE_CHARACTERS"
+report_findings list_stale_covers
+report_findings list_missing_pages
 
 ((problems == 0)) || die "$problems wiki problem(s)"
 printf 'wiki: ok\n'

@@ -48,6 +48,7 @@ readonly SCRIPT_TESTS=(
   scripts/lib/tests/script-checks.test.mjs
   scripts/lib/tests/script-tests.test.mjs
   scripts/lib/tests/shell-entry.test.mjs
+  scripts/lib/tests/wiki-check.test.mjs
   scripts/lib/tests/write-code-point.test.mjs
 )
 

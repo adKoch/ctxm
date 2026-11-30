@@ -18,4 +18,5 @@ How to work on `ctxm`. Commands are in `docs/scripts.md` and `docs/setup.md`; th
 | `web/` | The web toolchain: Node, npm packages through the flake, the web checks' tools, reviewing the lock (`README.md`); lint and format of `scripts/` itself (`script-checks.md`); what it ran into (`gotchas.md`) |
 | `golden-vectors/` | Layout of `tests/vectors/<format>/` (`README.md`) and the harness that runs it (`runner.md`) |
 | `wiki-pages.md` | Writing and changing wiki pages |
+| `wiki-checks.md` | The finders of `scripts/check-wiki.sh` (line width, `covers:` paths, pages the code names); adding a check; what must not change |
 | `git-work/` | Working in worktrees: shell limits, temporary files, probe crates (`worktrees.md`); recipes for checking a merge (`recipes.md`); escapes, timeouts and job control in an agent's shell (`agent-shell.md`) |
