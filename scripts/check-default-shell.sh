@@ -14,13 +14,13 @@
 # all sets), and a fetch of its own that is not at the locked path (another revision) or only read while evaluating.
 # Short of such a fetch it fetches and builds nothing, also on a tree that breaks the rule; the store gets the
 # stand-ins and derivations.
-# Controls keep it from going blind: the audit shell must show every stand-in and its packages and differ between
-# the sets, the browser shell must show its package, every named shell must have both its name and its hash judged,
-# and the host's Nix must date each stand-in from its files, as its flake metadata says: a host Nix that does not
-# would give both sets one date and hide a read of an input's date alone. Nothing in the flake reads such a date now (the audit prints the newest advisory's own), so the control asks
-# Nix, not the audit shell. The audit shell's CTXM_CARGO_AUDIT and CTXM_OSV_SCANNER are store paths of their
-# programs too. On success it prints each checked derivation: equal output before and after a flake change means
-# none of them changed.
+# Controls keep it from going blind: the audit shell must show every stand-in and its packages and differ between the
+# sets, the browser shell must show its package, every named shell must have both its name and its hash judged, and
+# the host's Nix must date each stand-in from its files, as its flake metadata says: a host Nix that does not would
+# give both sets one date and hide a read of an input's date alone. Nothing in the flake reads such a date now (the
+# audit prints the newest advisory's own), so the control asks Nix, not the audit shell. The audit shell's
+# CTXM_CARGO_AUDIT and CTXM_OSV_SCANNER are store paths of their programs too. On success it prints each checked
+# derivation: equal output before and after a flake change means none of them changed.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"

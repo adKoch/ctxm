@@ -38,5 +38,5 @@ What the time budgets of `scripts/` do not cover, and where they surprise.
 - The saved tests (`tests.md`) cover the stops and the refusals; the cases of this page and a holder killed in the
   middle of a stop or while suspended are probed, not saved.
 - A script's own child killed outright (KILL) leaves what that child started; Chromium's crash handler, in a session
-  of its own, leaves the group too (`../../web-ui/checks/browser-drivers/boundary.md`), as the colour probe's `ctxm` does
-  (`extending.md`).
+  of its own, leaves the group too (`../../web-ui/checks/browser-drivers/boundary.md`), as the colour probe's `ctxm`
+  does (`extending.md`).

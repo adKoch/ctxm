@@ -65,8 +65,11 @@ signal_first_process_without_group() {
 # Whether the run's first process is stopped in the holder's group, before it made its own. Its number alone does not
 # say so: once the holder collected the ended process, the number may be another process's, which is never signalled.
 # A child of the holder, stopped, outside the group its number names, is the first process: while the holder looks,
-# its only other child is the clock, which leads a group of its own and was started before the run. A number the
-# kernel still uses as a group is not given to a new process, so the group's own signal needs no such look.
+# no other child of it is one. The clock leads a group of its own and was started before the run. The look's own
+# subshell (the one that reads the fields) reads while it runs, so it never shows itself stopped. The `sleep` of a
+# poll (wait_for_run_group, wait_while_run_has_members) has ended: bash runs nothing more, not even a trap, until it
+# has. A number the kernel still uses as a group is not given to a new process, so the group's own signal needs no
+# such look.
 is_first_process_without_group() {
   local state parent group
   read -r state parent group _ < <(first_process_fields) &&

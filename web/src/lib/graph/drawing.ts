@@ -1,7 +1,7 @@
 // The library graph in pixels: a box per node, centred in its row, and a line per edge from the inheriting template
 // to the one it inherits from: curves in the space between rows and, through a row it crosses, a straight run down a
 // gap (`lanes.ts`), so no line passes behind a box. Positions are SVG attributes, never `style` (the page's CSP
-// refuses inline style, `wiki/pages/web-ui/contract.md`).
+// refuses inline style, `wiki/pages/web-ui/client/README.md`).
 
 import { GAP_X, GAP_Y, MARGIN, NODE_HEIGHT, NODE_WIDTH, type Point, rowTop } from "./geometry";
 import { type Curve, labelPlaces } from "./labels";
