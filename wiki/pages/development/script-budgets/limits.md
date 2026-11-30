@@ -1,10 +1,10 @@
 ---
 covers: [scripts/lib/budget.sh, scripts/lib/budget-group.sh, scripts/lib/budget-signals.sh, scripts/lib/budget-run.sh, scripts/lib/common.sh, scripts/check.sh, scripts/install.sh, scripts/browser/**]
-reviewed: 2026-11-28
+reviewed: 2026-11-30
 ---
 # Limits of the script budgets
 
-What the time budgets of `scripts/` do not cover, and where they behave in a way a reader might not expect.
+What the time budgets of `scripts/` do not cover, and where they surprise.
 
 - `install.sh` has no budget: outside the dev shell, `timeout` would come from the host.
 - A stopped step's time includes ending what it had started, so it can be up to 5 s above the time allowed.
@@ -38,4 +38,5 @@ What the time budgets of `scripts/` do not cover, and where they behave in a way
 - The saved tests (`tests.md`) cover the stops and the refusals; the cases of this page and a holder killed in the
   middle of a stop or while suspended are probed, not saved.
 - A script's own child killed outright (KILL) leaves what that child started; Chromium's crash handler, in a session
-  of its own, leaves the group too (`../../web-ui/checks/browser-drivers/boundary.md`).
+  of its own, leaves the group too (`../../web-ui/checks/browser-drivers/boundary.md`), as the colour probe's `ctxm` does
+  (`extending.md`).

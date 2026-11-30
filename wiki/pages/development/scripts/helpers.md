@@ -10,8 +10,8 @@ What the scripts share: the helpers of `scripts/lib/`, how a script ends, and it
   (`ensure_budget`, `run_within_budget`) with `budget-group.sh`, `budget-signals.sh` and `budget-run.sh`, `web.sh`,
   `notices.sh`, `advisories.sh`, `default-shell-evaluate.sh` and `default-shell-closures.sh` (the halves of
   `check-default-shell.sh`), `script-tests.sh` (names the script test files), `probe-runs.sh` (a probe tool's folder
-  of its run, `make_run_folder`) and `released-ctxm.sh` (`build_released_ctxm`: the `ctxm` of a release, built by the
-  flake from its tag, before the budget; `probe-tools.md`).
+  of its run, `make_run_folder`) and `released-ctxm.sh` (`build_released_ctxm`, `released_ctxm`: the `ctxm` of a release,
+  built by the flake from its tag, before the budget; `probe-tools.md`).
 - A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through,
   except 124, which becomes 1 (`docs/scripts.md`, Exit codes).
 - Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is

@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/src/**, tests/**]
-reviewed: 2026-11-09
+reviewed: 2026-11-30
 ---
 # Mutation probes in a copy
 
@@ -27,11 +27,13 @@ that change should be the fixed ones, which shows that a refactor changed nothin
   `escaped` cannot fail on old code for a `&str` (same text); only paths (`OsStr` Debug prints `\xFF`) and double
   escaping differ.
 
-- **Script with a guard (TSK-033):** one function per case: `git archive <commit> crates Cargo.toml Cargo.lock tests |
-  tar -x` into its own folder, one `sed -i`, then `git diff --no-index --quiet` of the mutated file against the
-  worktree's. Equal means the `sed` matched nothing: report "not applied", not "no test caught it". Own
-  `CARGO_TARGET_DIR` per case, `cargo test -q --offline -p <crate>`, grep the failed test names. Seven cases over
-  three crates took about 4 minutes inside `nix develop <worktree> --command bash <script>`.
+- **Script with a guard (TSK-033):** one function per case: `git archive <commit> crates Cargo.toml Cargo.lock tests
+  scripts | tar -x` into its own folder, one `sed -i`, then `git diff --no-index --quiet` of the mutated file against
+  the worktree's. Equal means the `sed` matched nothing: report "not applied", not "no test caught it". Own
+  `CARGO_TARGET_DIR` per case, the copy's `scripts/test.sh --crate <crate> --offline`
+  (`../../../development/git-work/recipes.md`, probe from a copy; without `scripts/`, the hand run there), grep the
+  failed test names. Seven cases over three crates took about 4 minutes inside
+  `nix develop <worktree> --command bash <script>`.
 - An error whose `Display` escapes can be probed by swapping to `{:?}` when the test input holds a quote: Debug adds
   outer quotes, so the test fails even for a `&str`.
 - A mutation that drops a plan-identifier input derived from already hashed text (`base_executable` in

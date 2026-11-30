@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Compares the e2e library's project locked by 0.7 (tests/e2e/src/legacy_sandbox.rs, which keeps 0.7's lock and
 # registry as text) with what the released ctxm 0.7.0 leaves after `apply coding` and `apply nix` in a project
-# holding the user's coding.md, byte for byte: every file of the home, the project and the registry among them.
+# holding the user's coding.md: every file of the home, the project and the registry among them, byte for byte and
+# by its mode.
 # A probe, not a check: run it before and after changing a text of that fixture.
 # ctxm 0.7.0 is built by the flake from the tag v0.7.0 of this repository (scripts/lib/released-ctxm.sh); no ctxm or
 # git of the host's is called. It runs where the fixture's home stood, so the registry, which names the project's
-# path, is compared as it is.
+# path, is compared as it is. The fixture and 0.7.0 are started with no variable of the caller's; libgit2 still reads
+# the machine's own git config (/etc/gitconfig), as in every e2e test.
 # Usage: scripts/probe-0.7-project.sh   (docs/scripts.md, Probe tools)
-# Everything it writes is under .cache/probe-0.7-project/: the build of the fixture's crate, and a folder per run,
-# kept only when the two differ.
+# Everything it writes is under .cache/probe-0.7-project/: the fixture crate's build, which cargo locks while it
+# builds, and a folder per run, kept when the two differ or an apply failed.
 # shellcheck source=lib/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 ensure_devshell "$@"
@@ -21,7 +23,8 @@ ensure_budget "$@"
 source "$REPO_ROOT/scripts/lib/probe-runs.sh"
 
 readonly FIXTURE_CRATE_SOURCE="$REPO_ROOT/scripts/probe-0.7-project"
-readonly FIXTURE_CRATE="$CACHE_DIR/probe-0.7-project/fixture-crate"
+readonly FIXTURE_TARGET="$CACHE_DIR/probe-0.7-project/target"
+readonly FIXTURE_PROGRAM="$FIXTURE_TARGET/debug/fixture-on-disk"
 readonly TEMPLATES=(coding nix)
 # Where the fixture built its home, and where 0.7.0 then builds its own; the fixture's library.
 HOME_PLACE=""
@@ -32,7 +35,8 @@ readonly LEFT="left-by-$RELEASE"
 
 main() {
   local released
-  released="$(build_released_ctxm "$RELEASE")"
+  build_released_ctxm "$RELEASE"
+  released="$(released_ctxm "$RELEASE")"
   remove_run_folder_at_exit
   make_run_folder
   build_fixture_crate
@@ -43,20 +47,23 @@ main() {
   report_comparison
 }
 
-# Cargo writes a crate's lock beside it, so the crate is built as a copy in the cache, with the workspace's lock:
-# the same crates at the same versions, none fetched.
+# Cargo writes a crate's lock beside it, so the crate is built as a copy in the run's folder, with the workspace's
+# lock: the same crates at the same versions, none fetched. The build folder is shared by the runs; cargo locks it.
 build_fixture_crate() {
-  mkdir -p "$FIXTURE_CRATE"
-  cp "$FIXTURE_CRATE_SOURCE/Cargo.toml" "$FIXTURE_CRATE_SOURCE/main.rs" "$REPO_ROOT/Cargo.lock" "$FIXTURE_CRATE/"
-  CARGO_TARGET_DIR="$FIXTURE_CRATE/target" cargo build --offline --quiet --manifest-path "$FIXTURE_CRATE/Cargo.toml"
+  local crate="$RUN_DIR/fixture-crate"
+  mkdir "$crate"
+  cp "$FIXTURE_CRATE_SOURCE/Cargo.toml" "$FIXTURE_CRATE_SOURCE/main.rs" "$REPO_ROOT/Cargo.lock" "$crate/"
+  CARGO_TARGET_DIR="$FIXTURE_TARGET" cargo build --offline --quiet --manifest-path "$crate/Cargo.toml"
 }
 
-# The fixture builds its home and its library in the temporary folder, here one of the run's. Sets HOME_PLACE and
-# LIBRARY, and leaves the user's coding.md from before 0.7 in the run's folder.
+# The fixture builds its home and its library in the temporary folder, here one of the run's, with an empty home of
+# the run's for libgit2's config. Sets HOME_PLACE and LIBRARY, and leaves the user's coding.md from before 0.7 in the
+# run's folder.
 write_fixture() {
   local places
-  mkdir "$RUN_DIR/built"
-  places="$(TMPDIR="$RUN_DIR/built" "$FIXTURE_CRATE/target/debug/fixture-on-disk" "$RUN_DIR/own-coding.md")"
+  mkdir "$RUN_DIR/built" "$RUN_DIR/fixture-home"
+  places="$(env --ignore-environment HOME="$RUN_DIR/fixture-home" TMPDIR="$RUN_DIR/built" "$FIXTURE_PROGRAM" \
+    "$RUN_DIR/own-coding.md")"
   {
     IFS= read -r HOME_PLACE
     IFS= read -r LIBRARY
@@ -92,20 +99,35 @@ refuse_failed_apply() {
   die "ctxm $RELEASE did not apply $1 ($SHOWN_RUN_DIR/apply-$1.log); nothing was compared"
 }
 
-# diff answers 1 for a difference and 2 when it could not read a side; neither is "identical". It names the files
-# from the run's folder.
 report_comparison() {
-  if (cd "$RUN_DIR" && diff --recursive --no-dereference "$KEPT" "$LEFT") >"$RUN_DIR/differences" 2>&1; then
+  list_modes "$KEPT"
+  list_modes "$LEFT"
+  if compare_homes >"$RUN_DIR/differences" 2>&1; then
     report_identical
   else
     report_different
   fi
 }
 
+# Writes <name>.modes beside that home: the type and permissions of each file and folder in it, by its path.
+# Usage: list_modes <name>
+list_modes() {
+  (cd "$RUN_DIR/$1" && find . -mindepth 1 -printf '%M %P\n' | LC_ALL=C sort) >"$RUN_DIR/$1.modes"
+}
+
+# diff answers 1 for a difference and 2 when it could not read a side; neither is "identical". It names the files
+# from the run's folder, the contents first, then the modes.
+compare_homes() {
+  local contents=0 modes=0
+  (cd "$RUN_DIR" && diff --recursive --no-dereference "$KEPT" "$LEFT") || contents=$?
+  (cd "$RUN_DIR" && diff "$KEPT.modes" "$LEFT.modes") || modes=$?
+  ((contents == 0 && modes == 0))
+}
+
 report_identical() {
   (cd "$RUN_DIR/$KEPT" && find . -type f -printf 'identical: %P\n' | LC_ALL=C sort)
-  printf 'legacy_sandbox::locked_by_0_7() is what ctxm %s leaves: every file above is the same, byte for byte\n' \
-    "$RELEASE"
+  printf 'legacy_sandbox::locked_by_0_7() is what ctxm %s leaves: every file above is the same, byte for byte, %s\n' \
+    "$RELEASE" "and every file and folder has the same mode"
 }
 
 report_different() {

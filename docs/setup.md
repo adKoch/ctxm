@@ -21,7 +21,8 @@ needs the network again after a garbage collection removed the download. `direnv
 
 ## setpriv and script
 Every shell has util-linux's `setpriv` and `script` (from `util-linuxMinimal`) by path only: `$CTXM_SETPRIV` and
-`$CTXM_SCRIPT`. They are started by those paths only. `script` is started by the terminal tests of `scripts/test.sh`,
+`$CTXM_SCRIPT`. They are started by those paths only. `script` is started by the terminal tests of `scripts/test.sh`
+and by the colour probe (`scripts/probe-terminal-colour.sh`, `scripts.md`), both of
 which refuse any other path. `setpriv` is started by the browser check's guard tests in `scripts/test.sh`
 (`scripts/browser/tests/children.test.mjs`) and by the browser check (`scripts/browser-check.sh`), which starts the
 browser and `ctxm serve` by it, so they end with the check, and refuses any other path. Nothing of util-linux is on

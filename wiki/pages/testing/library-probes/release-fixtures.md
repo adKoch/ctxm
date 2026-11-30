@@ -1,6 +1,6 @@
 ---
 covers: [tests/e2e/src/release_tags.rs, tests/e2e/src/release_tags/**, tests/e2e/src/released_templates.rs, tests/e2e/src/legacy_sandbox.rs, tests/e2e/src/release_writing.rs]
-reviewed: 2026-11-29
+reviewed: 2026-11-30
 ---
 # Release fixtures
 
@@ -20,10 +20,11 @@ hand-made tag without a time, `.at(100)` adds one.
   before), `state_of` (branch, tags, index and working tree as git reports them, for a failure after the commit) and
   `game_linking_coding()`.
 - `legacy_sandbox::locked_by_0_7()`: a project locked by 0.7 (lock version 6); the 0.7 text is built by `text_of`, not
-  by the 0.7 binary. Its commits, like those of `coding_released` and `game_linking_coding`, are signed at one fixed
-  second (`LibraryRepo::signing_at_a_fixed_second`), so the ids are the same on every run
-  (`../e2e/fixtures-with-releases.md`). The other 0.7 project, `draft_sandbox::own_part_locked_by_0_7()`, takes only its
-  lock from 0.7.
+  by the 0.7 binary; `scripts/probe-0.7-project.sh` compares it with what ctxm 0.7.0 leaves
+  (`../../development/scripts/probe-tools.md`). Its commits, like those of `coding_released` and
+  `game_linking_coding`, are signed at one fixed second (`LibraryRepo::signing_at_a_fixed_second`), so the ids are
+  the same on every run (`../e2e/fixtures-with-releases.md`). The other 0.7 project,
+  `draft_sandbox::own_part_locked_by_0_7()`, takes only its lock from 0.7.
 
 These builders are the e2e library's only. The git adapter's own tests write their damaged tag files and `packed-refs`
 by hand, with `git2` and `fs` (`crates/library-git/src/tests/all_releases.rs`,

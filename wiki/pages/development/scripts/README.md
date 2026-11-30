@@ -36,6 +36,7 @@ Where each part of a new script is written down:
 - when to run it: a row in `when-to-run.md`;
 - a new file of `scripts/lib/`: the list in `helpers.md`;
 - a test file of its own: named in `scripts/lib/script-tests.sh` (`../../testing/script-tests.md`);
-- a new form of `scripts/test.sh`: `focused-tests.md`; a probe tool: `probe-tools.md`.
+- a new form of `scripts/test.sh`: `focused-tests.md`; a probe tool: `probe-tools.md`;
+- a tool for probes and tests: a row in the table of `../../testing/helper-tools.md`.
 
 See `.claude/rules/nix.md`.
