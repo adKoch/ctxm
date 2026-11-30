@@ -8,7 +8,8 @@ the scripts' tests in `.cache/test/` and their scratch copies in `.cache/script-
 unless `scripts/test.sh` is stopped in the middle of them), `scripts/lint.sh` and `scripts/format.sh` the copies of
 the Node stand-ins in `.cache/script-standins/<step>-<random>/`, one folder per run (removed when it ends, unless it
 is stopped in the middle), the probe tools `.cache/probe-0.7-project/`, `.cache/probe-terminal-colour/` and
-`.cache/released-ctxm/` (Probe tools).
+`.cache/released-ctxm/` (Probe tools), and `scripts/write-code-point.sh` the new file it renames over its target in
+`.cache/write-code-point/` (Writing a code point).
 
 | Script | Does |
 |---|---|
@@ -28,7 +29,7 @@ is stopped in the middle), the probe tools `.cache/probe-0.7-project/`, `.cache/
 | `scripts/update-advisories.sh` | refreshes that advisory data: moves the two advisory inputs of `flake.lock`, and only those, to their newest commits; the only script that fetches advisory data; runs the audit's controls on the new data before it replaces `flake.lock`; prints the newest advisory's date and the number of records before and after (`docs/audit.md`) |
 | `scripts/probe-0.7-project.sh` | a probe, outside the minimal tier: compares the e2e tests' project locked by 0.7 (`tests/e2e/src/legacy_sandbox.rs`) with what ctxm 0.7.0, built by the flake from the tag `v0.7.0`, leaves after the same two applies; prints each identical file, or the differences (exit 1) (Probe tools) |
 | `scripts/probe-terminal-colour.sh [ctxm arguments]` | a probe, outside the minimal tier: shows what the built `ctxm` prints on a terminal, there with `NO_COLOR=1` and with an empty `NO_COLOR`, and through a pipe, control characters made visible; fails (exit 1) when a run with `NO_COLOR=1` or through a pipe shows colour (Probe tools) |
-| `scripts/write-code-point.sh <file> <line> <code point>` | writes one character, given by its code point, at the start of a line of a file of the checkout; refuses (exit 1) a path that is not relative, holds `..` or reaches outside the checkout through a link, a code point that is no Unicode scalar value, and a line past the end (Writing a code point) |
+| `scripts/write-code-point.sh <file> <line> <code point>` | writes one character, given by its code point, at the start of a line of a file of the checkout; refuses (exit 1) a path that is not relative, holds `..` or a control character, or reaches outside the checkout through a link, a code point that is no Unicode scalar value, a line past the end, and a file that is empty, unreadable or read-only; a refusal shows the arguments escaped (Writing a code point) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
 
 The release binary is built by `nix build`; `scripts/install.sh` calls it and needs only Nix, not the dev shell
@@ -260,20 +261,23 @@ refuses them raw) gets it from this script, by plain hex digits.
 
 `scripts/write-code-point.sh <file> <line> <code point>` puts the character before the first character of the line.
 
-- `<file>` is a path from the repository's root to a file that exists there. A `..`, an absolute path, an empty one
-  and a folder are refused, and so is a link that leaves the checkout (the file written is the one the path finally
-  names, which must lie inside it).
+- `<file>` is a path from the repository's root to a file that exists there. A `..`, an absolute path, an empty one,
+  one holding a control character (the shell drops a trailing newline from a found path) and a folder are refused,
+  and so is a link that leaves the checkout (the file written is the one the path finally names, which must lie
+  inside it). A file that cannot be read, a read-only one and an empty one (it has no line) are refused too.
 - `<line>` is a whole number from 1 to the file's number of lines (a last line without its newline counts).
 - `<code point>` is 1 to 6 hex digits, with or without `U+`: a Unicode scalar value, so not U+D800 to U+DFFF and not
   above U+10FFFF.
-- Nothing on the command line is read as shell text or given to a program as an option or an assignment: a path holding
-  `=`, starting with `-` or holding `$(...)` is only a path.
-- The file is made anew beside the target and moved over it, so a refusal or a stop leaves the target as it was; its
-  mode stays. Nothing else is written.
+- Nothing on the command line is read as shell text: a path holding a space, a quote, a `*` or `$(...)` is only a path.
+  An argument a refusal shows is escaped, every byte outside printable ASCII (`$'1\n'`), so a newline, an escape
+  sequence or a bidirectional control in it never reaches the terminal raw.
+- The file is made anew under `.cache/write-code-point/` and renamed over the target, so a refusal or a stop leaves
+  the target as it was, and a stop leaves at most a file in that ignored folder. Its mode stays; being a new file, it
+  keeps no hard link, ACL or extended attribute of the old one. Nothing else is written.
 - Exit 0 with no output, or 1 with one `error:` line, for example
   `error: line 4 is past the end: the file has 3; give a line from 1 to 3`,
   `error: U+D800 is no Unicode scalar value (a surrogate, or above U+10FFFF); give another` or
-  `error: 'docs/../x' holds a '..'; give the path from the repository's root`.
+  `error: docs/../x holds a '..'; give the path from the repository's root`.
 - Its saved test is `scripts/lib/tests/write-code-point.test.mjs`.
 
 ## The browser check
