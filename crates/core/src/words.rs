@@ -2,16 +2,24 @@
 //! (`docs/cli.md`) and the API's enums (`docs/api/openapi.yaml`). Each comes from a `match`, never
 //! from a `Display` sentence, so rewording a message never changes a word (TSK-037). A new word
 //! goes into `docs/cli.md` and `docs/api/openapi.yaml` too. The words of a plan's clash warning
-//! are in `words/clash.rs`.
+//! are in `words/clash.rs`, those of the other warnings in `words/warning.rs`.
+//!
+//! An enum whose words a test compares with the contract has its `name` written inside
+//! `fixed_words!` (`words/fixed_words.rs`), which lists them as `WORDS`; the server's contract
+//! test `words.rs` compares that list with the contract's enum and the web type. The marks are
+//! older: they keep `CodeRisk::ALL` and the test of it in `words/tests.rs`.
 
 mod clash;
+mod fixed_words;
+mod warning;
 
 use crate::apply::{ChangeKind, CodeRisk};
-use crate::handler::{ContentProblem, ContentSource, WarningKind};
-use crate::library::{ChangeSinceLatest, LibraryWarning, ReleaseChange};
-use crate::status::ProjectWarning;
+use crate::library::ReleaseChange;
+use crate::status::FileState;
 use crate::unapply::{KeptReason, UnapplyChange};
 use crate::update::{Downgrade, UpdateChange};
+
+use fixed_words::fixed_words;
 
 pub use clash::{clash_state_words, pin_words};
 
@@ -27,16 +35,18 @@ impl ChangeKind {
     }
 }
 
-impl UpdateChange {
-    /// An apply's words, and `drop` and `keep` for a file the template no longer has.
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Create => "create",
-            Self::Modify => "modify",
-            Self::Unchanged => "unchanged",
-            Self::Skip => "skip",
-            Self::Drop => "drop",
-            Self::Keep => "keep",
+fixed_words! {
+    impl UpdateChange {
+        /// An apply's words, and `drop` and `keep` for a file the template no longer has.
+        pub fn name(self) -> &'static str {
+            match self {
+                Self::Create => "create",
+                Self::Modify => "modify",
+                Self::Unchanged => "unchanged",
+                Self::Skip => "skip",
+                Self::Drop => "drop",
+                Self::Keep => "keep",
+            }
         }
     }
 }
@@ -88,20 +98,17 @@ impl CodeRisk {
     }
 }
 
-impl WarningKind {
-    /// The fixed word of a warning; the CLI's review prints the human sentence instead.
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::SkippedExisting => "exists",
-            Self::SkippedWithoutMergeType => "no-merge-type",
-            Self::Unreadable { source, problem } => match (source, problem) {
-                (ContentSource::Existing, ContentProblem::InvalidToml) => "existing-invalid-toml",
-                (ContentSource::Existing, ContentProblem::InvalidJson) => "existing-invalid-json",
-                (ContentSource::Existing, ContentProblem::NotUtf8Text) => "existing-not-utf8",
-                (ContentSource::Fragment, ContentProblem::InvalidToml) => "fragment-invalid-toml",
-                (ContentSource::Fragment, ContentProblem::InvalidJson) => "fragment-invalid-json",
-                (ContentSource::Fragment, ContentProblem::NotUtf8Text) => "fragment-not-utf8",
-            },
+fixed_words! {
+    impl FileState {
+        /// The state's word in output and porcelain records.
+        pub fn name(&self) -> &'static str {
+            match self {
+                Self::Conflicted => "conflicted",
+                Self::Unchanged => "unchanged",
+                Self::Modified => "modified",
+                Self::Missing => "missing",
+                Self::Unreadable(_) => "unreadable",
+            }
         }
     }
 }
@@ -114,40 +121,6 @@ impl ReleaseChange {
             Self::Create => "create",
             Self::Modify => "modify",
             Self::Remove => "remove",
-        }
-    }
-}
-
-impl LibraryWarning {
-    /// What the library's status found: a `library-warning` record's classifying field.
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Unreleased { .. } => "unreleased",
-            Self::Unversioned { .. } => "unversioned",
-            Self::LinksOlder { .. } => "links-older",
-            Self::Unreadable { .. } => "unreadable",
-        }
-    }
-}
-
-impl ProjectWarning {
-    /// What a project's version facts found: a `version-warning` record's classifying field.
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Unreleased { .. } => "unreleased",
-            Self::NewerVersion { .. } => "newer-version",
-            Self::LinksOlder { .. } => "links-older",
-        }
-    }
-}
-
-impl ChangeSinceLatest {
-    /// How an `unversioned` template differs from its latest version: the last field of its
-    /// `library-warning` record.
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Edited => "edited",
-            Self::NewerLinks => "newer-links",
         }
     }
 }

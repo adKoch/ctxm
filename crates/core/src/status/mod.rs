@@ -34,19 +34,6 @@ pub enum FileState {
     Unreadable(ProjectError),
 }
 
-impl FileState {
-    /// The state's word in output and porcelain records.
-    pub fn name(&self) -> &'static str {
-        match self {
-            Self::Conflicted => "conflicted",
-            Self::Unchanged => "unchanged",
-            Self::Modified => "modified",
-            Self::Missing => "missing",
-            Self::Unreadable(_) => "unreadable",
-        }
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileStatus {
     pub file: ManagedFile,

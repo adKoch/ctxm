@@ -17,6 +17,7 @@ mod tests;
 pub use error::ResolveError;
 pub use markers::{find_marker, Marker};
 pub use plan::ResolvePlan;
+pub use written::RESOLUTION_CHANGES;
 
 use crate::history::{
     compose_update, load_history, render_lock, History, ManagedFile, ProjectFile, ProjectFiles,

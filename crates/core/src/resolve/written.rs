@@ -53,6 +53,15 @@ impl FileWrite {
     }
 }
 
+/// Every change `change_of` can answer: a resolution writes the file or leaves it, and never
+/// skips one. The API's `ResolutionReview.change` lists the words of these, not of every
+/// `ChangeKind`; `written/tests.rs` holds the list to what `change_of` answers.
+pub const RESOLUTION_CHANGES: [ChangeKind; 3] = [
+    ChangeKind::Create,
+    ChangeKind::Modify,
+    ChangeKind::Unchanged,
+];
+
 fn change_of(before: Option<&ProjectFile>, content: Option<&[u8]>) -> ChangeKind {
     match (before, content) {
         (_, None) => ChangeKind::Unchanged,
@@ -75,3 +84,6 @@ fn written_bytes(change: ChangeKind, content: Option<&[u8]>) -> Option<Vec<u8>> 
         ChangeKind::Unchanged | ChangeKind::Skip => None,
     }
 }
+
+#[cfg(test)]
+mod tests;
