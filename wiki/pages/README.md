@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-29
+reviewed: 2026-12-13
 ---
 # Wiki pages
 
@@ -18,6 +18,7 @@ page is reachable from here; how the wiki works is in `../guidelines.md`. A page
 | `server/` | The axum local server: its API contract, request guard and local security |
 | `web-ui/` | The Svelte + CodeMirror web UI: screens, look, security in the page, tests |
 | `security/` | Review before code runs, path safety, uploads, credentials; trust boundaries, abuse tests, dependencies |
+| `owner/` | Owner profile, product vision, documentation/UX taste, design rationale ("why X over Y") and rejected alternatives |
 
 ## Where to look first
 | Question | Page |
@@ -26,7 +27,7 @@ page is reachable from here; how the wiki works is in `../guidelines.md`. A page
 | What does the flake pin, how is it updated | `architecture/toolchain/README.md`, `architecture/toolchain/updating.md` |
 | Crates, features, error types, shared words | `architecture/dependencies.md`, `architecture/error-types.md`, `architecture/shared-words/README.md` |
 | Which tests run where, tags, probes, tests of the scripts | `testing/tests-and-tags.md`, `testing/script-tests/README.md`, `testing/helper-tools/README.md`, `testing/tiers.md` |
-| Domains and behaviours, every term | `architecture/glossary/behaviours.md`, `architecture/glossary/README.md` |
+| Domains and behaviours, every term | `architecture/glossary/behaviours/README.md`, `architecture/glossary/README.md` |
 | A command, its output and exit codes | `cli/README.md`, `cli/output-and-exit-codes/README.md`, `cli/output-and-exit-codes/porcelain.md` |
 | Plans, the question, a stale plan | `cli/apply-command/plans-and-questions.md` |
 | Where the library and config live | `cli/library-commands/README.md` |
@@ -35,3 +36,4 @@ page is reachable from here; how the wiki works is in `../guidelines.md`. A page
 | The API contract and the guard | `server/api-contract.md`, `server/local-security/guard.md` |
 | Trust boundaries, abuse tests, dependencies, the dependency audit | `security/README.md`, `security/audit/README.md` |
 | The web UI: screens, look, security, tests | `web-ui/README.md` |
+| Owner vision, taste, design rationale, rejected alternatives and owner profile | `owner/README.md`, `owner/profile.md`, `owner/vision-and-taste.md`, `owner/design-rationale.md` |

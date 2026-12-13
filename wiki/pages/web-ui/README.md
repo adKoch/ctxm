@@ -1,25 +1,38 @@
 ---
 covers: [web/**]
-reviewed: 2026-11-20
+reviewed: 2026-12-13
 ---
 # Web UI
 
-Svelte 5 with CodeMirror 6 in `web/`, built by the flake's Node toolchain into `web/dist/` for the local server to
-serve (ADR-002). It talks only to the local server's API: `docs/api/openapi.yaml`, with the prose in
-`docs/api/README.md`. Commands, build output and the manual check: `docs/web-ui.md`.
+Svelte 5 with CodeMirror 6 in `web/`, built by the flake's Node toolchain into `web/dist/` and embedded into the single
+binary for `ctxm serve` to serve (ADR-002). It talks only to the local server's REST API (`docs/api/openapi.yaml`,
+`docs/api/README.md`). Commands, build output and manual checks: `docs/web-ui.md`.
+
+## How it works, boundaries and gotchas
+The UI is a client-side SPA communicating exclusively over authenticated fetch calls (per-session token from the local
+server) with no direct filesystem or git access. Screens cover the library list/graph/outline, template viewer and
+editor, multi-source composer, draft preview, incoming updates and 3-way conflict resolution.
+- **Security and invariants:** strict CSP, sanitized Markdown allowlist (`markdown/README.md`), withheld sensitive
+  files never rendered, non-latest template versions strictly read-only, merge editor preserves original line endings,
+  and browser checks drive Chromium over a pipe with no TCP listener (`checks/`).
+- **Design rationale:** Svelte 5 + CodeMirror 6 keep the embedded bundle lightweight; a contract stub (`web/stub/`)
+  lets Vitest test screens fast without starting Rust, while real Chromium drivers verify full-stack journeys.
+- **Known gotchas:** `<style>` lines count toward the file-size cap below; compose source reordering has pointer and
+  keyboard edge cases (`compose/moving.md`); version switches and "Stay" confirmations must keep the selector synced
+  and restore keyboard focus; `web/stub/` must mirror `docs/api/openapi.yaml` and server check order.
 
 | Item | What it covers |
 |---|---|
-| `client/` | What the contract asks of the UI (text, token, resolve, withheld content, CSP, line endings; `README.md`); where the page's safety rules are checked (`security-in-the-page.md`) |
-| `screens/` | The `web/` layout and conventions, addresses, look and theme, API operations; where a screen, the shell or the shortcuts are written down |
-| `markdown/README.md` | The Markdown preview: renderer, allowlist, the Original / Preview switch, how ADR-018's limits are met |
-| `markdown/description.md` | A template's description: rendered, Edit / Save, its first line in the library list |
-| `template-editor/` | The template editor: New template and Edit, what a draft sends (its variables too), the check before the save |
-| `compose/README.md` | Compose: follow per source, a description, the parts |
-| `compose/moving.md` | Compose: ordering sources by a handle (pointer and keyboard) and its gotchas |
-| `lineage/` | What a template inherits from: the sections on Library cards and the template page, sorting, and the Library's graph, network (d3-force) and outline views |
-| `editor/` | The merge view's result editor and line endings |
-| `checks/` | The contract stub, how the UI is tested, and checks in a real browser |
+| `client/` | Contract expectations (text, token, resolve, withheld content, CSP, line endings; `README.md`); page safety checks (`security-in-the-page.md`) |
+| `screens/` | `web/` layout and conventions, routes, look and theme, API operations, shortcuts |
+| `markdown/README.md` | Markdown preview: renderer, allowlist, Original / Preview switch, ADR-018 limits |
+| `markdown/description.md` | Template description: rendered view, Edit / Save, first line in library list |
+| `template-editor/` | Template editor: New template and Edit, draft payload (variables too), pre-save check |
+| `compose/README.md` | Compose: follow per source, description, parts |
+| `compose/moving.md` | Compose: ordering sources by handle (pointer and keyboard) and its gotchas |
+| `lineage/` | Template inheritance sections on Library cards and template page, sorting, graph/network (d3-force)/outline views |
+| `editor/` | Merge view's result editor and line endings |
+| `checks/` | Contract stub, unit/component tests, and real-browser checks |
 
 - **Rule (`.claude/rules/clean-code.md` 11):** a file has at most 200 lines, never more than 300; for a `.svelte` file
   the lines of its `<style>` count too. Going over 200 needs a one-line comment in the file saying why (clean-code

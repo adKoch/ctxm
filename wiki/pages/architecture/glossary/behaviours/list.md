@@ -1,33 +1,17 @@
 ---
 covers: [crates/**, web/src/**]
-reviewed: 2026-11-29
+reviewed: 2026-12-13
 ---
-# Domains and behaviours
+# Approved behaviours
 
-The domains of the code and the glossary of behaviours: ten, from REQ-010 and REQ-011.
+The thirteen approved user behaviours of `ctxm` across REQ-010, REQ-011 and REQ-014, with their domains, sources and
+retired names.
 
-## Domains
-A domain is a code folder; the wiki and the tests use these names and invent none.
-| Domain | Code | Wiki folder |
-|---|---|---|
-| core | `crates/core/src/`: `apply`, `draft`, `history`, `json`, `library`, `markdown`, `merge`, `registry`, `rendering`, `resolve`, `status`, `text`, `toml`, `unapply`, `update`, `whole_file`, `words` | `../../core/` (`formats/` covers `json`, `markdown`, `merge`, `text`, `toml`, `whole_file`; `history/` covers `history`, `apply`, `update`, `unapply`, `resolve`, `status`, `registry`, `draft`; `library/`; `rendering/`) |
-| cli | `crates/cli/src/` | `../../cli/` |
-| server | `crates/server/src/` | `../../server/` |
-| library-git | `crates/library-git/src/` | `../ports-and-adapters.md` |
-| project-fs | `crates/project-fs/src/` | `../project-fs-adapter.md` |
-| web | `web/src/` | `../../web-ui/` |
-
-The wiki folders follow the area of the product, not the code folder one to one (`../../../guidelines.md`): the core's
-seventeen modules sit in four wiki folders. Tests mirror the domain by path (`../../testing/tests-and-tags.md`).
-
-## Behaviours
 A behaviour is a thing a user does in one interaction. It enters this list with an approved request set, written by the
 librarian with its meaning, domains, where it was defined and retired names; it is merged, split or retired only as an
-approved set says. The 0.8 behaviours below are approved and built: `release-template`, `check-library-versions` and the
-three of REQ-011 at milestone 3; `use-two-versions` (the core, 4B), `update-one-template`, `pin-template-to-commit` and
-`check-project-versions` at milestone 4; `choose-template-version` at milestone 5. A plan's clash warning (`clash`, in
-`library-terms.md`) reaches the CLI, the API and the web UI from the same core function; the table keeps the domains the
-owner approved.
+approved set says. The 0.8 behaviours (REQ-010, REQ-011) are built; a plan's clash warning (`clash`, in
+`../library-terms.md`) reaches the CLI, the API and the web UI from the same core function while the table keeps the
+domains the owner approved. The 0.9 behaviours (REQ-014) are approved and planned.
 
 | Behaviour | Meaning | Domains | Defined in | Retired names |
 |---|---|---|---|---|
@@ -41,3 +25,8 @@ owner approved.
 | set a draft's value | The user sets, or removes, a variable value on the project's draft and sees it in the preview | cli, core | REQ-011 | |
 | apply the draft with a value | The user applies the draft with `--var`, reviewing a plan that uses the value | cli, core | REQ-011 | |
 | unapply every template keeping an own part | The user takes every template out and an own part rendered from a template's default stays as rendered | cli, core | REQ-011 | |
+| `render-target-paths` | A format-2 template renders MiniJinja variables in `entry.target` before safety checks and grouping, moving files safely on variable change | core, cli, server | REQ-014 | |
+| `apply-with-presets` | The user selects one or more composable variable presets (`-p`/`--preset`) when applying, drafting, updating, or previewing a template | core, cli, library-git, server, web | REQ-014 | |
+| `apply-multiple-instances` | A project applies the same template multiple times with distinct preset combinations, scoped variables, and deduplicated or merged shared targets | core, cli, server, web | REQ-014 | |
+
+See `README.md` for the six code domains and their wiki folders.

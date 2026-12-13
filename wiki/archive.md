@@ -23,3 +23,4 @@ Pages taken out of `wiki/pages/`: path, reason, and the last commit that has it.
 | `pages/testing/script-tests.md` | Split into the folder `pages/testing/script-tests/` (`README.md`, `adding.md`), `v0.8.1-docs-maintenance`; no text lost | a6e537b9 |
 | `pages/web-ui/checks/browser-drivers/boundary.md` "What the start gives the browser" | Moved to `pages/web-ui/checks/browser-drivers/browser-start.md`, `REQ-012-7N-browser-check-nits`; no text lost | 5ffb5d9f^ |
 | `pages/web-ui/checks/browser-drivers/screens-tour/README.md` "Seeded breaks they failed on" | Moved to `pages/web-ui/checks/browser-drivers/screens-tour/seeded-breaks.md`, `REQ-012-7N-browser-check-nits`; no text lost | 5ffb5d9f^ |
+| `pages/architecture/glossary/behaviours.md` | Split into the folder `pages/architecture/glossary/behaviours/` (`README.md`, `list.md`) when adding REQ-014's behaviours (`REQ-014-W0-glossary`); no text lost | fcf929b4 |
