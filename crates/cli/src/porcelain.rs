@@ -14,7 +14,7 @@ mod release;
 mod versions;
 
 use ctxm_core::history::AppliedTemplate;
-use ctxm_core::library::{escaped, FlatEntry, Flattened};
+use ctxm_core::library::{escaped, FlatEntry, Flattened, PreviewEntry};
 use ctxm_core::status::FileStatus;
 use ctxm_core::update::UpdatePlan;
 
@@ -52,9 +52,21 @@ pub fn template(name: &str) -> String {
 
 /// The records of `show`: its `template` line, then an `entry` per flattened entry in apply
 /// order, then a `variable` per variable sorted by name.
+#[cfg(test)]
 pub fn flattened(flattened: &Flattened) -> Vec<String> {
     let mut lines = vec![template(&flattened.template)];
     lines.extend(flattened.entries.iter().map(entry));
+    for (name, value) in &flattened.variables {
+        lines.push(record("variable", &[name, value]));
+    }
+    lines
+}
+
+/// The records of `show` after format-2 target preview: rendered targets appear rendered, and
+/// unrendered targets keep their raw expression in the existing `entry` target field.
+pub fn preview_flattened(flattened: &Flattened, entries: &[PreviewEntry]) -> Vec<String> {
+    let mut lines = vec![template(&flattened.template)];
+    lines.extend(entries.iter().map(|item| entry(&item.entry)));
     for (name, value) in &flattened.variables {
         lines.push(record("variable", &[name, value]));
     }

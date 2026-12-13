@@ -1,6 +1,6 @@
 ---
-covers: [crates/cli/src/commands/library.rs, crates/cli/src/commands/templates.rs, crates/cli/src/porcelain/versions.rs, crates/core/src/library/error.rs, crates/core/src/library/error/**, tests/e2e/tests/cli_library_status*.rs]
-reviewed: 2026-11-27
+covers: [crates/cli/src/commands/library.rs, crates/cli/src/commands/templates.rs, crates/cli/src/porcelain/versions.rs, crates/core/src/library/error.rs, crates/core/src/library/error/**, tests/e2e/tests/cli_library_status*.rs, tests/e2e/tests/cli_show_presets.rs]
+reviewed: 2026-12-13
 ---
 # `ctxm library status` and the version list
 
@@ -22,7 +22,14 @@ The four words are the core's (`LibraryWarning::name`, `words/warning.rs`); `doc
 sentences and
 the record's fields.
 
-## The version list (`commands/templates.rs`, `show`)
+## The version list and format-2 target preview (`commands/templates.rs`, `show`)
+`ctxm show` accepts `-p`/`--preset` (comma-separated or repeated; later wins), quoted `<template>(p1,p2)[@<version>]`
+shorthand (refusing combining both, parsed by `TemplateWithPresets` in `commands/named.rs`), and `--var NAME=VALUE`.
+It resolves presets through `PresetScope::of_manifest` at the template's `ReadFrom` (`Now` or `Release`) and previews
+format-2 targets with `Flattened::preview_targets` (`../../core/library/templates/target-rendering.md`) without
+`project` built-ins. A target with an unfilled variable prints `<raw> (unrendered)` in human output and keeps the raw
+expression in the existing porcelain `entry` target field (`porcelain::preview_flattened`).
+
 After the preview, `Releases::of_template` (the template's name read whole) gives the releases the latest first:
 `versions, latest first:` and a line `  <version> (commit <c>)` each, or the word `unreleased`. `--porcelain` adds a
 `version` record per release after the `variable` records, none for a template never released. The order is the core's
