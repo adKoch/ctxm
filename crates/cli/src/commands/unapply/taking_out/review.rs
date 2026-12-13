@@ -41,16 +41,17 @@ pub fn lines(plan: &UpdatePlan, taken_out: &TakenOut, style: Style) -> Vec<Strin
 /// `unapply template nix (commit c1, source local), keeping template game-code`.
 fn heading(taken_out: &TakenOut) -> String {
     let template = taken_out.template;
+    let target = template.instance();
     let others: Vec<AppliedTemplate> = taken_out
         .before
         .templates
         .iter()
-        .filter(|other| other.name != template.name)
+        .filter(|other| !other.matches_instance(&target))
         .cloned()
         .collect();
     format!(
         "unapply template {} (commit {}, source {}), keeping {}",
-        escaped(&template.name),
+        escaped(&template.label()),
         escaped(template.pin.commit()),
         escaped(&template.source),
         templates_named(&others)
@@ -122,7 +123,7 @@ pub fn written(plan: &UpdatePlan, template: &AppliedTemplate) -> Vec<String> {
 }
 
 fn what_is_left(history: &History, template: &AppliedTemplate) -> String {
-    let name = escaped(&template.name);
+    let name = escaped(&template.label());
     let managed = history.files.len();
     let files = if managed == 1 { "file" } else { "files" };
     format!(

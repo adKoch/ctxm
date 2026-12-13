@@ -8,7 +8,7 @@ mod review;
 
 use ctxm_core::history::{AppliedTemplate, History};
 use ctxm_core::library::{CommitPin, CommitProblem, Library, LibraryError, PinOrigin};
-use ctxm_core::unapply::{self, pin_after, plan_unapplying, TakeOut};
+use ctxm_core::unapply::{self, pin_after_instance, plan_unapplying, TakeOut};
 use ctxm_core::update::UpdatePlan;
 use ctxm_library_git::{GitLibrary, OpenError};
 
@@ -29,7 +29,7 @@ pub(super) fn run(
     before: History,
     asked: &Asked,
 ) -> Result<ExitStatus, CliError> {
-    let left = pin_after(&before, &template.name).expect("another template is left");
+    let left = pin_after_instance(&before, &template.instance()).expect("another template is left");
     let library = open_library_at(asked, left)?;
     let taking_out = TakingOut {
         library: &library,
@@ -152,12 +152,14 @@ fn templates_changed() -> CliError {
 /// keep it listed.
 fn template_left(plan: &UpdatePlan, template: &AppliedTemplate) -> TemplateLeft {
     let history = plan.history();
-    let of_template = history
-        .files
-        .iter()
-        .filter(|file| file.belongs_to(&template.name));
+    let label = template.label();
+    let of_template = history.files.iter().filter(|file| file.belongs_to(&label));
+    let target = template.instance();
     TemplateLeft {
         files: of_template.count(),
-        applied: history.templates.iter().any(|t| t.name == template.name),
+        applied: history
+            .templates
+            .iter()
+            .any(|t| t.matches_instance(&target)),
     }
 }

@@ -41,6 +41,15 @@ fn setup(draft: &Draft) -> Vec<String> {
     if !draft.values.is_empty() {
         lines.push(format!("  values: {}", values_shown(&draft.values)));
     }
+    for instance in &draft.instances {
+        if !instance.values.is_empty() {
+            lines.push(format!(
+                "  values ({}): {}",
+                escaped(&instance.label()),
+                values_shown(&instance.values)
+            ));
+        }
+    }
     lines
 }
 

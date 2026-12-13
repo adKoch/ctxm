@@ -55,7 +55,7 @@ pub fn run(
     let Some(template) = &arguments.template else {
         return drafted::run(arguments, environment, output);
     };
-    let named = Named::read(template, arguments.commit.as_deref())?;
+    let named = Named::read(template, &arguments.presets, arguments.commit.as_deref())?;
     let library = open_library(environment, output)?;
     let planner = Planner::new(&library, named, arguments);
     let session = Session {
@@ -87,7 +87,7 @@ impl Session<'_> {
         let arguments = self.planner.arguments;
         let confirmation = self.confirmation();
         confirmation.check_same_plan(plan)?;
-        let applied = plan.applied(&self.planner.named.name);
+        let applied = plan.applied(&self.planner.named.instance);
         clashes::note_unread(plan.clashes(), self.output);
         self.print(&plan.review(applied, self.output))?;
         if arguments.dry_run {
@@ -125,7 +125,7 @@ impl Session<'_> {
     }
 
     fn print_written(&self, plan: &impl AppliedPlan) -> Result<(), CliError> {
-        let applied = plan.applied(&self.planner.named.name);
+        let applied = plan.applied(&self.planner.named.instance);
         if self.output.is_porcelain() {
             return self.output.line(&porcelain::applied(applied));
         }

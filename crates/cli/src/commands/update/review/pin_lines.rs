@@ -12,9 +12,9 @@ use crate::style::Style;
 
 const INDENT: &str = "  ";
 
-/// One template whose pin the update changes.
+/// One template instance whose pin the update changes.
 struct Moved<'a> {
-    name: &'a str,
+    label: String,
     from: &'a TemplatePin,
     to: &'a TemplatePin,
 }
@@ -42,13 +42,15 @@ pub fn lines(review: &Review, plan: &UpdatePlan, style: Style) -> Vec<String> {
 fn moved<'a>(before: &'a [AppliedTemplate], after: &'a [AppliedTemplate]) -> Vec<Moved<'a>> {
     let changed = |(from, to): &(&'a AppliedTemplate, &'a AppliedTemplate)| from.pin != to.pin;
     let pairs = before.iter().filter_map(|from| {
-        let to = after.iter().find(|to| to.name == from.name)?;
+        let to = after
+            .iter()
+            .find(|to| to.matches_instance(&from.instance()))?;
         Some((from, to))
     });
     pairs
         .filter(changed)
         .map(|(from, to)| Moved {
-            name: &from.name,
+            label: from.label(),
             from: &from.pin,
             to: &to.pin,
         })
@@ -68,16 +70,16 @@ fn told_by([from, to]: [&TemplatePin; 2], one: &Moved) -> bool {
 }
 
 fn line(one: &Moved, plan: &UpdatePlan, style: Style) -> String {
-    let name = escaped(one.name);
+    let name = escaped(&one.label);
     let text = format!(
         "{INDENT}template {name}: {} -> {}",
-        pin_named(one.name, one.from),
-        pin_named(one.name, one.to)
+        pin_named(&one.label, one.from),
+        pin_named(&one.label, one.to)
     );
     match plan
         .downgrades()
         .iter()
-        .find(|down| down.template == one.name)
+        .find(|down| down.template == one.label)
     {
         Some(downgrade) => {
             style.red(&style.bold(&format!("{text}  !! {}", downgrade.name().to_uppercase())))

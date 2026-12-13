@@ -26,9 +26,10 @@ pub fn apply_plan(plan: &ApplyPlan, template: &AppliedTemplate) -> Vec<String> {
 }
 
 fn plan_record(template: &AppliedTemplate, id: &str, code_running: usize) -> String {
+    let label = template.label();
     let count = code_running.to_string();
     let fields = [
-        template.name.as_str(),
+        label.as_str(),
         &template.source,
         template.pin.commit(),
         id,

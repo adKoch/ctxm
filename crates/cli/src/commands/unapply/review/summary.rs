@@ -16,15 +16,15 @@ pub(in crate::commands::unapply) fn template_left(
     template: &AppliedTemplate,
 ) -> TemplateLeft {
     let history = plan.history();
+    let label = template.label();
     let files = history.map_or(0, |history| {
         let of_template = history.files.iter();
-        of_template
-            .filter(|file| file.belongs_to(&template.name))
-            .count()
+        of_template.filter(|file| file.belongs_to(&label)).count()
     });
+    let target = template.instance();
     let applied = history.is_some_and(|history| {
         let mut listed = history.templates.iter();
-        listed.any(|listed| listed.name == template.name)
+        listed.any(|listed| listed.matches_instance(&target))
     });
     TemplateLeft { files, applied }
 }
@@ -72,7 +72,7 @@ fn still_listed(plan: &UnapplyPlan, templates: &[AppliedTemplate]) -> Vec<Applie
 /// `template rust still manages 2 files`: the files of `listed` left in `history`.
 fn still_managing(history: &History, listed: &[AppliedTemplate]) -> String {
     let managed = history.files.iter();
-    let of_listed = managed.filter(|file| listed.iter().any(|t| file.belongs_to(&t.name)));
+    let of_listed = managed.filter(|file| listed.iter().any(|t| file.belongs_to(&t.label())));
     let verb = match listed {
         [_] => "manages",
         _ => "manage",

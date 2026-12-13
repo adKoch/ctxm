@@ -4,12 +4,12 @@
 
 use std::collections::BTreeMap;
 
-use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::history::{AppliedTemplate, History, TemplateInstance};
 use ctxm_core::library::Library;
 use ctxm_core::update::{plan_scoped_update, ScopedUpdate, UpdateError, UpdatePlan, UpdateRequest};
 use ctxm_library_git::GitLibrary;
 
-use super::moves::{named, Moves};
+use super::moves::{matching, Moves};
 use crate::commands::apply::project_builtins;
 use crate::commands::named::{at_sign_hint, planning_refused};
 use crate::commands::status::{managed_history, project};
@@ -75,10 +75,10 @@ pub struct Planner<'a> {
     commit: String,
 }
 
-/// The template that stands for the update in the request: the one named, or the first (the
-/// core chooses each template's pin), with the source the project reads it from.
+/// The template instance that stands for the update in the request: the one named, or the first
+/// (the core chooses each template's pin), with the source the project reads it from.
 struct Requested {
-    name: String,
+    instance: TemplateInstance,
     source: String,
 }
 
@@ -99,16 +99,23 @@ impl<'a> Planner<'a> {
     /// The core moves the templates the request names to the pins it chooses.
     pub fn plan(&self) -> Result<UpdatePlan, CliError> {
         let builtins = project_builtins()?;
-        let scoped = ScopedUpdate::plain(
-            UpdateRequest {
-                template: &self.requested.name,
+        let empty = BTreeMap::new();
+        let (project_values, instance_values) = match self.moves {
+            Moves::Every => (&self.values, BTreeMap::new()),
+            Moves::One { .. } => (&empty, self.values.clone()),
+        };
+        let scoped = ScopedUpdate {
+            request: UpdateRequest {
+                template: &self.requested.instance.template,
                 source: &self.requested.source,
                 commit: &self.commit,
-                values: &self.values,
+                values: project_values,
                 project: &builtins,
             },
-            self.moves.scope(),
-        );
+            scope: self.moves.scope(),
+            presets: self.requested.instance.presets.clone(),
+            instance_values,
+        };
         plan_scoped_update(Library::of(self.library), &project(), &scoped).map_err(refused)
     }
 
@@ -125,13 +132,13 @@ fn requested(templates: &[AppliedTemplate], moves: &Moves) -> Requested {
     let first = templates
         .first()
         .expect("an applied project has a template (`applied_project`, `applied_named`)");
-    let name = match moves {
-        Moves::Every => &first.name,
-        Moves::One { template, .. } => template,
+    let instance = match moves {
+        Moves::Every => first.instance(),
+        Moves::One { instance, .. } => instance.clone(),
     };
-    let applied = named(templates, name).unwrap_or(first);
+    let applied = matching(templates, &instance).unwrap_or(first);
     Requested {
-        name: name.clone(),
+        instance,
         source: applied.source.clone(),
     }
 }
@@ -139,6 +146,7 @@ fn requested(templates: &[AppliedTemplate], moves: &Moves) -> Requested {
 fn refused(error: UpdateError) -> CliError {
     match &error {
         UpdateError::NotApplied(template) => not_applied(&error, template),
+        UpdateError::Ambiguous(_) => planning_refused("", &error),
         _ => CliError::Failed(error.to_string()),
     }
 }

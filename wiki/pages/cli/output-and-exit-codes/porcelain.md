@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/porcelain.rs, crates/cli/src/porcelain/**, docs/cli.md]
-reviewed: 2026-11-29
+reviewed: 2026-12-13
 ---
 # Porcelain records
 
@@ -12,8 +12,9 @@ Tab-separated records whose first field is the kind; every field goes through `r
 core's `escaped`. Split by what the records describe, so no file passes the 200-line limit (TSK-016, from the
 TSK-035 review):
 - `porcelain.rs`: `record`, and the records of `show`, `templates`, `status`, `resolve`, `library`, `serving`,
-  `applied`, `up-to-date`, `unapplied` (with `TemplateLeft`: the template's files still managed, still listed or
-  not); re-exports the rest.
+  `applied`, `up-to-date`, `unapplied` (with `TemplateLeft`: the instance's files still managed, still listed or not).
+  Preset instances emit canonical `template(p1,p2)` labels in `<name>` / `<template>` / `<source>` fields while plain
+  templates emit `template`, staying byte-compatible; re-exports the rest.
 - `porcelain/plan.rs`: a review's records, `apply_plan`, `update_plan` and `unapply_plan` (`plan`, `change`,
   `conflict`, `mark`, `warning`, `kept`) through a private `FileFacts`, and `marks`/`update_marks`/`unapply_marks`,
   which the reviews share.

@@ -34,11 +34,11 @@ pub fn run(
 ) -> Result<ExitStatus, CliError> {
     match command {
         DraftCommand::Add(arguments) => edit::add(arguments, environment, output),
-        DraftCommand::Remove { template } => edit::remove(template, environment, output),
+        DraftCommand::Remove(arguments) => edit::remove(arguments, environment, output),
         DraftCommand::AddFile(arguments) => edit::add_file(arguments, environment, output),
         DraftCommand::RemoveFile { target } => edit::remove_file(target, environment, output),
-        DraftCommand::SetVar { assignment } => value::set(assignment, environment, output),
-        DraftCommand::RemoveVar { name } => value::remove(name, environment, output),
+        DraftCommand::SetVar(arguments) => value::set(arguments, environment, output),
+        DraftCommand::RemoveVar(arguments) => value::remove(arguments, environment, output),
         DraftCommand::Show(arguments) => show::run(arguments, environment, output),
         DraftCommand::Drop => drop_draft(output),
     }

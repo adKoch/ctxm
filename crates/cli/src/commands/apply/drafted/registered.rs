@@ -44,8 +44,13 @@ impl Registered {
 }
 
 fn names(history: &History) -> Vec<String> {
-    let templates = history.templates.iter();
-    templates.map(|template| template.name.clone()).collect()
+    let mut unique = Vec::new();
+    for template in &history.templates {
+        if !unique.contains(&template.name) {
+            unique.push(template.name.clone());
+        }
+    }
+    unique
 }
 
 /// The templates `before` lists and `after` no longer does.

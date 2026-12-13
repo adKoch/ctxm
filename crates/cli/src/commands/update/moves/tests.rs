@@ -20,10 +20,34 @@ fn a_bare_update_moves_every_template_and_a_name_moves_one() {
     assert_eq!(
         Moves::read(&arguments(&["coding@2.0"])).unwrap(),
         Moves::One {
-            template: "coding".to_string(),
+            instance: TemplateInstance::plain("coding"),
             to: UpdateTo::Version(version)
         }
     );
+}
+
+// catches: apply-with-presets — `-p` or shorthand on `ctxm update` misparsed or accepted without
+// a template name.
+#[test]
+fn presets_select_an_instance_and_require_a_template() {
+    let via_flag = Moves::read(&arguments(&["agent", "-p", "claude,rust"])).unwrap();
+    assert_eq!(
+        via_flag,
+        Moves::One {
+            instance: TemplateInstance::new("agent", vec!["claude".into(), "rust".into()]),
+            to: UpdateTo::Latest,
+        }
+    );
+    let via_shorthand = Moves::read(&arguments(&["agent(claude)"])).unwrap();
+    assert_eq!(
+        via_shorthand,
+        Moves::One {
+            instance: TemplateInstance::new("agent", vec!["claude".into()]),
+            to: UpdateTo::Latest,
+        }
+    );
+    assert!(Cli::try_parse_from(["ctxm", "update", "-p", "claude"]).is_err());
+    assert!(Moves::read(&arguments(&["agent(claude)", "-p", "rust"])).is_err());
 }
 
 // catches: a version and a commit both accepted, the plan then following only one of them.

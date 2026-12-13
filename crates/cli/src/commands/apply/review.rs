@@ -87,10 +87,8 @@ pub fn code_mark(risks: &[CodeRisk], style: Style) -> Option<String> {
 /// Whether the history the apply saves holds no file of the template: the core decides what is
 /// managed (a skipped target is left out), so the review asks the history, not the changes.
 pub fn nothing_managed(history: &History, applied: &AppliedTemplate) -> bool {
-    !history
-        .files
-        .iter()
-        .any(|file| file.belongs_to(&applied.name))
+    let label = applied.label();
+    !history.files.iter().any(|file| file.belongs_to(&label))
 }
 
 /// How many changes can run code, painted when any can.

@@ -39,6 +39,11 @@ impl Unregistration {
 fn gone(before: &History, after: Option<&History>) -> Vec<String> {
     let listed =
         |name: &str| after.is_some_and(|history| history.templates.iter().any(|t| t.name == name));
-    let names = before.templates.iter().map(|template| &template.name);
-    names.filter(|name| !listed(name)).cloned().collect()
+    let mut removed = Vec::new();
+    for template in &before.templates {
+        if !listed(&template.name) && !removed.contains(&template.name) {
+            removed.push(template.name.clone());
+        }
+    }
+    removed
 }

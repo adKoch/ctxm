@@ -124,7 +124,7 @@ pub(super) fn heading(request: &Request, templates: &[AppliedTemplate]) -> Strin
         escaped(template.pin.commit()),
         escaped(&template.source)
     );
-    let name = escaped(&template.name);
+    let name = escaped(&template.label());
     match request {
         Request::Everything | Request::Template(_) => {
             format!("unapply {} ({pin})", templates_named(templates))

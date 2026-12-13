@@ -87,20 +87,16 @@ fn entry(entry: &FlatEntry) -> String {
     record("entry", &fields)
 }
 
-/// `applied <name> <source> <commit> [<version>]`: a template applied to the project, with its
-/// pin (`status`). The version is the trailing field of a version pin and is absent for a commit
-/// pin, so the record of a commit pin is the one 0.7 printed.
+/// `applied <name> <source> <commit> [<version>]`: a template instance applied to the project,
+/// with its pin (`status`). `<name>` is the canonical instance label (`template` or
+/// `template(p1,p2)`). The version is the trailing field of a version pin and is absent for a
+/// commit pin, so the record of a plain commit pin is the one 0.7 printed.
 pub fn applied(template: &AppliedTemplate) -> String {
+    let label = template.label();
     let version = template.pin.version().map(ToString::to_string);
-    let mut fields = pinned(template).to_vec();
+    let mut fields = vec![label.as_str(), &template.source, template.pin.commit()];
     fields.extend(version.as_deref());
     record("applied", &fields)
-}
-
-/// `<name> <source> <commit>`: the fields every record of a template with its pin starts with.
-/// The commit is the one the pin reads the library at.
-fn pinned(template: &AppliedTemplate) -> [&str; 3] {
-    [&template.name, &template.source, template.pin.commit()]
 }
 
 /// `file <path> <state> <template> [<template>]...`: a managed file and how it compares with what
@@ -135,21 +131,33 @@ pub fn up_to_date_plan(plan: &UpdatePlan, moved: &[AppliedTemplate]) -> Vec<Stri
     records
 }
 
-/// `up-to-date <name> <source> <commit>`: an update found nothing to change in the template and
-/// wrote nothing.
+/// `up-to-date <name> <source> <commit>`: an update found nothing to change in the template
+/// instance and wrote nothing.
 pub fn up_to_date(template: &AppliedTemplate) -> String {
-    record("up-to-date", &pinned(template))
+    let label = template.label();
+    record(
+        "up-to-date",
+        &[&label, &template.source, template.pin.commit()],
+    )
 }
 
 /// `unapplied <name> <source> <commit> <files of the template still managed> <removed|applied>`:
-/// an unapply wrote its plan; `removed` when the template left the project's history (and the
-/// registry), `applied` while it is still listed.
+/// an unapply wrote its plan; `removed` when the instance left the project's history, `applied`
+/// while it is still listed.
 pub fn unapplied(template: &AppliedTemplate, left: &TemplateLeft) -> String {
+    let label = template.label();
     let count = left.files.to_string();
     let state = if left.applied { "applied" } else { "removed" };
-    let mut fields = pinned(template).to_vec();
-    fields.extend([count.as_str(), state]);
-    record("unapplied", &fields)
+    record(
+        "unapplied",
+        &[
+            &label,
+            &template.source,
+            template.pin.commit(),
+            &count,
+            state,
+        ],
+    )
 }
 
 /// What an unapply left of its template in the history.
