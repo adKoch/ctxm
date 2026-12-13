@@ -1,8 +1,10 @@
-//! What the user asked `ctxm unapply` for, and which of the project's templates that names.
+//! What the user asked `ctxm unapply` for, and which of the project's template instances that
+//! names.
 
-use ctxm_core::history::{AppliedTemplate, History};
-use ctxm_core::unapply::{pin_after, UnapplyError};
+use ctxm_core::history::{AppliedTemplate, History, TemplateInstance};
+use ctxm_core::unapply::{pin_after_instance, UnapplyError};
 
+use crate::commands::named::parse_instance_label;
 use crate::commands::UnapplyArguments;
 use crate::error::CliError;
 
@@ -10,8 +12,8 @@ use crate::error::CliError;
 pub(super) enum Request {
     /// Every template of the project, every file of it, in one plan (REQ-009 §2.2).
     Everything,
-    /// One template; the others stay.
-    Template(String),
+    /// One template instance; the others stay.
+    Template(TemplateInstance),
     File(String),
     TakeOriginal(String),
 }
@@ -19,7 +21,8 @@ pub(super) enum Request {
 impl Request {
     pub(super) fn of(arguments: &UnapplyArguments) -> Result<Self, CliError> {
         if let Some(name) = &arguments.template {
-            return Ok(Self::Template(name.clone()));
+            let instance = parse_instance_label(name, &arguments.presets)?;
+            return Ok(Self::Template(instance));
         }
         match (&arguments.file, arguments.take_original) {
             (None, false) => Ok(Self::Everything),
@@ -29,17 +32,19 @@ impl Request {
         }
     }
 
-    /// The templates the request names in `before`: every one, the one asked for, or the file's
-    /// first template.
+    /// The template instances the request names in `before`: every one, the one asked for, or the
+    /// file's first template.
     pub(super) fn templates_in(&self, before: &History) -> Result<Vec<AppliedTemplate>, CliError> {
         let templates = before.templates.as_slice();
-        let named = |name: &str| templates.iter().find(|template| template.name == name);
         let found = match self {
             Self::Everything => return Ok(templates.to_vec()),
-            Self::Template(name) => Some(named(name).ok_or_else(|| not_applied(name))?),
+            Self::Template(target) => Some(resolve_target(before, target)?),
             Self::File(path) | Self::TakeOriginal(path) => before
                 .file(path)
-                .and_then(|file| named(file.first_template()))
+                .and_then(|file| {
+                    let first = file.first_template();
+                    templates.iter().find(|template| template.label() == first)
+                })
                 .or(templates.first()),
         };
         Ok(vec![found
@@ -47,14 +52,30 @@ impl Request {
             .clone()])
     }
 
-    /// The template the request takes out when it leaves others in the project.
+    /// The template instance the request takes out when it leaves others in the project.
     pub(super) fn leaves_others(&self, before: &History) -> Option<AppliedTemplate> {
-        let Self::Template(name) = self else {
+        let Self::Template(target) = self else {
             return None;
         };
-        pin_after(before, name)?;
-        let mut templates = before.templates.iter();
-        templates.find(|template| &template.name == name).cloned()
+        pin_after_instance(before, target)?;
+        before
+            .templates
+            .iter()
+            .find(|template| template.matches_instance(target))
+            .cloned()
+    }
+}
+
+fn resolve_target<'a>(
+    before: &'a History,
+    target: &TemplateInstance,
+) -> Result<&'a AppliedTemplate, CliError> {
+    match before.resolve_instance(target) {
+        Ok(Some(applied)) => Ok(applied),
+        Ok(None) => Err(not_applied(&target.label())),
+        Err(ambiguous) => Err(CliError::Failed(format!(
+            "{ambiguous}; nothing was written"
+        ))),
     }
 }
 

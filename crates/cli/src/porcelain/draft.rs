@@ -22,6 +22,15 @@ pub fn draft_setup(draft: &Draft) -> Vec<String> {
         .collect();
     lines.extend(draft.own.iter().map(own));
     lines.extend(draft.values.iter().map(value));
+    for instance in &draft.instances {
+        let label = instance.label();
+        lines.extend(
+            instance
+                .values
+                .iter()
+                .map(|(name, val)| record("draft-value", &[name, val, &label])),
+        );
+    }
     let mut pinned: Vec<(String, &TemplatePin)> = draft
         .instances
         .iter()

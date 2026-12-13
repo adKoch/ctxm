@@ -7,7 +7,7 @@ exit codes).
 ## Commands now
 | Command | Does |
 |---|---|
-| `ctxm apply <template>[@<version>] [--commit <id>] [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | shows what applying the template (its latest version, `<version>`, or pinned to the library commit `<id>`) to the project changes, asks, then writes the files and `.ctxm/` all or nothing; on a project with templates, adds it to them (below) |
+| `ctxm apply <template>[@<version>] [-p <preset>]... [--commit <id>] [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | shows what applying the template instance (its latest version, `<version>`, or pinned to the library commit `<id>`, with optional `-p`/`--preset` or quoted `<template>(p1,p2)[@<version>]` shorthand) to the project changes, asks, then writes the files and `.ctxm/` all or nothing; on a project with templates, adds it to them (below) |
 | `ctxm apply [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | with no template, applies the project's draft (`ctxm draft`): without `--var` it writes exactly what `ctxm draft show` showed; a `--var` value joins the draft's values for this apply and is not saved to the draft. Reviewed and asked as an apply (below) |
 | `ctxm templates` | lists the library's templates, sorted |
 | `ctxm show <template>[@<version>] [-p <preset>]... [--var <name>=<value>]...` | prints the template (as of `<version>` when named) flattened entries in apply order, with target (format-2 targets rendered with defaults, presets and `--var` values, or marked `(unrendered)` when a variable is unfilled), merge type and source, then its versions, latest first (or `unreleased`) |
@@ -15,16 +15,16 @@ exit codes).
 | `ctxm resolve <file>` | marks a conflicted file done once you fixed it: `<file>` is the path as `status` lists it. Refused (exit 1, nothing written) while the file still holds a conflict marker ctxm wrote (a `<<<<<<< ours` line, or a line ending with `\|\|\|\|\|\|\| original` or `>>>>>>> theirs`, as at the end of a file without a final newline; the error names the line), for a file that is not conflicted or not managed, and for one that cannot be read (a symlink). A conflicted file that is missing can be resolved. Only `.ctxm/ctxm.lock` changes; exits 2 while other conflicts are left, else 0 |
 | `ctxm diff [--local \| --incoming] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default. `--incoming` prints what `ctxm update` would change on disk instead (below) |
 | `ctxm diff --original <file>` | prints the file's stored original, as it was before the first apply (`a/<path>`), against the file on disk (`b/<path>`, or `/dev/null` when deleted): what `ctxm unapply --take-original <file>` gives back. A file ctxm created has no original (exit 1). Only the content is compared, not the executable flag |
-| `ctxm unapply [<file> \| --template <name>] [--take-original] [--dry-run \| --yes <identifier>]` | takes the project's templates out (or only `<file>`, or only the template `<name>` of several), giving the original files back with your edits kept where they merge cleanly; reviewed and asked as an apply (below) |
-| `ctxm update [<template>[@<version>] [--commit <id>]] [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library into the project, keeping local edits: every template to its latest version, or only `<template>` (to its latest, to `<version>`, or pinned to the library commit `<id>`); reviewed and asked as an apply (below) |
+| `ctxm unapply [<file> \| --template <name> [-p <preset>]...] [--take-original] [--dry-run \| --yes <identifier>]` | takes the project's templates out (or only `<file>`, or only the template instance `<name>` of several, selecting presets with `-p`/`--preset` or quoted `<name>(p1,p2)`), giving the original files back with your edits kept where they merge cleanly; reviewed and asked as an apply (below) |
+| `ctxm update [<template>[@<version>] [-p <preset>]... [--commit <id>]] [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | brings the library into the project, keeping local edits: every template instance to its latest version, or only the named instance (to its latest, to `<version>`, or pinned to the library commit `<id>`, selecting presets with `-p`/`--preset` or quoted `<name>(p1,p2)[@<version>]`); reviewed and asked as an apply (below) |
 | `ctxm update --all <template> [--var <name>=<value>]... [--dry-run]` | updates every project on this machine that uses the template, one after the other, each reviewed and asked; stops at the first one left with conflicts (below) |
 | `ctxm template new <name> [--description <text>]` | creates a local template with no files yet, as one library commit (below) |
 | `ctxm template add <name> <file> --target <path> --merge-type <type> [--render] [--as <path>]` | adds a file to a local template, its content read from `<file>`, as one library commit; marks it when it can run code (below) |
 | `ctxm template add <name> <folder> [--merge-type <type>] [--render]` | adds every file of `<folder>` to a local template, each targeted at its path in the folder with its format's merge type, as one library commit; marks what can run code (below) |
 | `ctxm template release <name> <version> [--dry-run \| --yes <identifier>]` | shows what changed in a local template since its latest version (every file for a first release), asks, then commits its released `template.toml` and tags that commit `<name>@<version>`; a version it has is refused, and a tag never moves (below) |
-| `ctxm draft add <template>[@<version>] [--commit <id>]`, `draft remove <template>` | adds a template, pinned to its latest version, `<version>` or the library commit `<id>`, at the end of the project's draft, or takes one out; starts the draft from the project's setup when there is none. Writes only `.ctxm/draft/` (below) |
+| `ctxm draft add <template>[@<version>] [-p <preset>]... [--commit <id>]`, `draft remove <template> [-p <preset>]...` | adds a template instance (with optional `-p`/`--preset` or quoted `<name>(p1,p2)[@<version>]`), pinned to its latest version, `<version>` or the library commit `<id>`, at the end of the project's draft, or takes one out; starts the draft from the project's setup when there is none. Writes only `.ctxm/draft/` (below) |
 | `ctxm draft add-file <file> --target <path> [--merge-type <type>] [--render]`, `draft remove-file <path>` | adds a file of the project's own to the draft, its content read from `<file>`, or takes one out (below) |
-| `ctxm draft set-var <name>=<value>`, `draft remove-var <name>` | sets a value for a template variable on the draft (it wins over the template's default), or takes it out; starts the draft from the project's setup when there is none (below) |
+| `ctxm draft set-var <name>=<value> [--template <name> [-p <preset>]...]`, `draft remove-var <name> [--template <name> [-p <preset>]...]` | sets a value for a template variable on the draft (project-wide by default, or scoped to one template instance with `--template` and optional `-p`/`--preset`), or takes it out; starts the draft from the project's setup when there is none (below) |
 | `ctxm draft show [<file> \| --out <dir>]` | lists every file applying the draft would write, or shows `<file>` with each line marked by where it comes from, or writes the result into `<dir>`; writes nothing in the project (below) |
 | `ctxm draft drop` | throws the draft away; the project and its applied setup stay as they are |
 | `ctxm library init` | creates the library: a git repository with `local/templates/`, `local/fragments/` and one commit; refuses, changing nothing, if the location is not an empty or missing folder |
@@ -63,8 +63,13 @@ the library came before or in between, the example says so. To keep them short, 
 the end of a line, left out.
 
 ### `ctxm apply`
-Applies a template from the library's `local/` section, to the project in the
-current directory (or `-C <dir>`). `--var name=value` sets a variable (repeat it; a later one wins).
+Applies a template instance from the library's `local/` section, to the project in the
+current directory (or `-C <dir>`). `-p`/`--preset` selects one or more presets (comma-separated or repeated; later
+wins), or pass quoted `<template>(p1,p2)[@<version>]` shorthand (combining both, empty lists, or duplicates is refused).
+Multiple instances of the same template with distinct preset combinations (order is significant) can be applied to one
+project; their canonical label is `<template>(p1,p2)` in status, reviews and porcelain (plain `<template>` without
+presets). `--var name=value` sets a variable (repeat it; a later one wins), scoped to that instance when a template is
+named.
 The template is applied at its latest version; `<template>@<version>` applies that version and `--commit <id>` pins it to
 that library commit (4 to 40 hex digits, never a branch, a tag or a revision; the lock records the full id). A template
 never released is applied only with `--commit`; without it, a version the template has no release of, a commit the
@@ -194,10 +199,12 @@ plan b6c4cecd…
 
 ### `ctxm update`
 Updates the templates applied to the project in the current directory (or `-C <dir>`). Without a template name every
-template moves to its latest version, a template never released to the library's current commit. `ctxm update
-<template>` moves only that template, to its latest; `<template>@<version>` to that version (an older one is a
-**downgrade**); `<template> --commit <id>` pins it to that library commit (4 to 40 hex digits, never a branch, a tag
-or a revision; the lock records the full id). The others keep their pins. A name is read with a version only when what
+template moves to its latest version, a template never released to the library's current commit. `ctxm update <template>` moves only that template instance, to its latest; `<template>@<version>` to that version
+(an older one is a **downgrade**); `<template> --commit <id>` pins it to that library commit (4 to 40 hex digits,
+never a branch, a tag or a revision; the lock records the full id). Select a preset instance with `-p`/`--preset` or
+quoted `<template>(p1,p2)[@<version>]`; a bare template name targets the plain instance if applied, otherwise refuses
+listing the applied preset instances and `-p`/`--preset`. With a template named, `--var name=value` scopes to that
+instance; without one it updates project-wide values. The others keep their pins. A name is read with a version only when what
 follows its last `@` is a version. A version with `--commit`, a version the template has no release of, a commit the
 library lacks, a template not applied, `--commit` without a template, and a template with `--all` are refused with
 exit 1; nothing is written. Each managed file is merged three ways: what ctxm wrote
@@ -300,8 +307,11 @@ content and executable flag (unknown for a history written before ctxm recorded 
 discarding your edits to it; reviewed and asked as above, then the file leaves the history (and the template with
 it when it was the last managed file).
 
-**Taking one template out.** `ctxm unapply --template <name>` takes only that template out of a project with
-several; the others stay. The library is opened at the commit the others are pinned to (not its current one), and
+**Taking one template out.** `ctxm unapply --template <name> [-p <preset>]...` (or quoted `<name>(p1,p2)`) takes only
+that template instance out of a project with several; the others stay. A bare template name targets the plain instance
+if applied, otherwise refuses listing the applied preset instances and `-p`/`--preset`. The project stays registered
+under the bare template name while another instance of that template remains applied, and leaves the registry once its
+last instance is removed. The library is opened at the commit the others are pinned to (not its current one), and
 they are joined again without it, as an update joins them: a file only that template wrote gets its original back
 (`restore`, `remove`, `unchanged` or `keep`, as above; a file you edited so its original cannot come back, or
 deleted, is kept as you left it and is no longer managed: its line says `kept as it is; no longer managed`, and the
@@ -546,21 +556,24 @@ project. The first step that changes it starts it from the project's applied tem
 empty in a new folder. Each step prints the draft: `Draft at library commit <c>:`, then `  templates: <names>`, then
 `  pins: ...` when the draft pins a template, `  the project's own: <path> (<merge type or default>[, rendered])...`
 when it has own files, and `  values: ...` when it has values, in that order.
-- `draft add <template>[@<version>] [--commit <id>]` puts a template the library has at the end, held at a pin as
-  `apply` pins it (its latest version, `<version>`, or the library commit `<id>`; a template never released needs
-  `--commit`); `draft show` and `apply` plan each template at its pin. The printout's `  pins: <name>@<version>,
-  <name> (commit <c>)` names the templates it pins, in the draft's order. `draft remove <template>` takes it out
-  with its pin.
+- `draft add <template>[@<version>] [-p <preset>]... [--commit <id>]` (or quoted `<template>(p1,p2)[@<version>]`) puts
+  a template instance the library has at the end, held at a pin as `apply` pins it (its latest version, `<version>`, or
+  the library commit `<id>`; a template never released needs `--commit`); `draft show` and `apply` plan each instance at
+  its pin. The printout's `  pins: <name>@<version>, <name> (commit <c>)` names the instances it pins, in the draft's
+  order. `draft remove <template> [-p <preset>]...` takes it out with its pin (bare names refuse ambiguously when only
+  preset instances are listed).
 - `draft add-file <file> --target <path> [--merge-type <type>] [--render]` stores `<file>`'s content (relative to the
   current directory, or `-C <dir>`; the only file ctxm reads) as the project's own part of `<path>`; without
   `--merge-type` the format's default applies, as for a template entry. A target the draft already has gets the
   new content and settings. `draft remove-file <path>` takes it out.
-- `draft set-var <name>=<value>` gives a variable of the templates a value on the draft, split at the first `=`;
-  a value already set is replaced, and the value wins over the template's default. `draft remove-var <name>` takes
-  it out, so the default applies again. `draft show` renders with the draft's values, the printout's
-  `  values: <name>=<value>, ...` names them (by name; a value holding `, ` or `=`, an empty one, and one starting
-  or ending with a space are quoted), and applying the draft keeps them in the lock. `--porcelain` adds a `draft-value` record
-  per value.
+- `draft set-var <name>=<value> [--template <name> [-p <preset>]...]` gives a variable a value on the draft, split at
+  the first `=` (project-wide by default, or scoped to one instance when `--template` is given; a value already set is
+  replaced, and instance values win over project-wide values, presets, and defaults). `draft remove-var <name>
+  [--template <name> [-p <preset>]...]` takes it out, so the next layer applies again. `draft show` renders with the
+  draft's values, the printout's `  values: <name>=<value>, ...` (and `  values (<instance>): ...` for scoped values)
+  names them (by name; a value holding `, ` or `=`, an empty one, and one starting or ending with a space are quoted),
+  and applying the draft keeps them in the lock. `--porcelain` adds a `draft-value` record per value (with the canonical
+  instance label as a trailing field for instance-scoped values).
 - `draft show` previews the draft with the planning an apply uses, each template at its pin (one without a pin at
   the library's current commit): the draft, a `The library changed since the draft was made: planned at commit <c>.`
   line when the commit moved and a template follows it, then
@@ -908,7 +921,7 @@ line (notes, prompts) goes to stderr.
 | `draft-template` | `draft-template`, template name | `draft add`, `remove`, `add-file`, `remove-file`, after `library`, one per template of the draft in its order; `draft show` without a file and `apply` with no template, after `draft` |
 | `draft-pin` | `draft-pin`, template name, `version` or `commit`, the version (empty for a commit pin), the commit | `draft add`, `remove`, `add-file`, `remove-file`, `set-var`, `remove-var`, after the `draft-value` records, one per template of the draft that holds a pin, by name; `draft show` without a file and `apply` with no template, in the same place |
 | `draft-own` | `draft-own`, target, merge type (`default` when none is set), `rendered` or `plain` | after the `draft-template` records, one per own file of the draft in the order added |
-| `draft-value` | `draft-value`, name, value | after the `draft-own` records, one per value of the draft, by name (`draft set-var`, `remove-var`; also in `draft show` and the review of applying the draft, where a value given with `--var` is one of them) |
+| `draft-value` | `draft-value`, name, value, then the canonical instance label for instance-scoped values (absent for project-wide values) | after the `draft-own` records, one per value of the draft, by name (`draft set-var`, `remove-var`; also in `draft show` and the review of applying the draft, where a value given with `--var` is one of them) |
 | `draft-file` | `draft-file`, path, change (as `update`'s), `conflicted` or `clean`, then one trailing field per source of its lines in the order they first occur: a template name, or `.` for the project's own | `draft show` without a file, after the `draft-*` records of the setup, one per file in the plan's order (each with its `no-longer-managed` record), then the `clash` records; `draft show <file>`, first after `library` |
 | `no-longer-managed` | `no-longer-managed`, path: a file the draft keeps as it is (`keep`) that the lock no longer names after applying it, left behind by a template or own file the draft drops | `draft show` (with or without a file), right after the file's `draft-file`; `apply` with no template, after the records of every file, one per such file in the plan's order |
 | `draft-line` | `draft-line`, path, line number (from 1), source (a template name, `.` for the project's own, empty for a line already in the file), the line's text without its line break | `draft show <file>`, after `draft-file`, one per line; none for a file that is not text or absent after |

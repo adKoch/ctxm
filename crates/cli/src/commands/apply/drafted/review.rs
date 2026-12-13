@@ -41,9 +41,21 @@ pub fn lines(plan: &DraftPlan, draft: &Draft, output: &Output) -> Vec<String> {
 
 /// The draft's values with the `--var` ones joined, when there are any: what the lock will keep.
 /// A line of the heading, at its margin: an indented line under a file is that file's note.
-fn values_review(draft: &Draft) -> Option<String> {
-    let values = &draft.values;
-    (!values.is_empty()).then(|| format!("values: {}", values_shown(values)))
+fn values_review(draft: &Draft) -> Vec<String> {
+    let mut lines = Vec::new();
+    if !draft.values.is_empty() {
+        lines.push(format!("values: {}", values_shown(&draft.values)));
+    }
+    for instance in &draft.instances {
+        if !instance.values.is_empty() {
+            lines.push(format!(
+                "values ({}): {}",
+                escaped(&instance.label()),
+                values_shown(&instance.values)
+            ));
+        }
+    }
+    lines
 }
 
 /// `apply the draft (commit c2, source local)`, or with the pins when a template is held at

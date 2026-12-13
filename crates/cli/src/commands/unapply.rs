@@ -99,13 +99,15 @@ struct Unapply<'a> {
 }
 
 impl Unapply<'_> {
-    /// On one template, 0.6's request, so its plan and identifier stay as they were.
+    /// On one plain template, 0.6's request, so its plan and identifier stay as they were.
     fn core_request(&self) -> UnapplyRequest<'_> {
         match (&self.request, self.templates.as_slice()) {
             (Request::Everything, [_, _, ..]) => UnapplyRequest::Everything,
-            (Request::Everything | Request::Template(_), _) => {
+            (Request::Everything, _) if self.first_template().presets.is_empty() => {
                 UnapplyRequest::Template(&self.first_template().name)
             }
+            (Request::Everything, _) => UnapplyRequest::Everything,
+            (Request::Template(target), _) => UnapplyRequest::Instance(target),
             (Request::File(path), _) => UnapplyRequest::File(path),
             (Request::TakeOriginal(path), _) => UnapplyRequest::TakeOriginal(path),
         }

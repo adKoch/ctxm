@@ -6,7 +6,7 @@ use super::*;
 
 fn named(name: &str) -> Named {
     Named {
-        name: name.to_string(),
+        instance: TemplateInstance::plain(name),
         to: UpdateTo::Latest,
     }
 }

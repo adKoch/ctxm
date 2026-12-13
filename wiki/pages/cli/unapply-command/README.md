@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/unapply.rs, crates/cli/src/commands/unapply/request.rs, crates/cli/src/commands/unapply/session.rs, crates/cli/src/commands/unapply/registered.rs, crates/cli/src/commands/apply/session.rs, tests/e2e/tests/cli_unapply*.rs, tests/e2e/src/unapply_sandbox.rs, tests/e2e/src/draft_sandbox.rs]
-reviewed: 2026-11-27
+reviewed: 2026-12-13
 ---
 # `ctxm unapply`
 
@@ -16,13 +16,14 @@ several at once since TSK-168 (REQ-009 §2.2). User-facing description: `docs/cl
 | `session.md` | The session shared by the three commands: `ReviewedPlan`, `Confirmation`, `session::run` |
 
 ## Flow (`commands/unapply.rs`)
-1. `Request::of` (`unapply/request.rs`): `--template <name>` one template (clap refuses it with a file or
-   `--take-original`), nothing `Everything`, `<file>` one file, `--take-original <file>` the original as it was;
-   `--take-original` without a file is refused first (clap would accept it).
+1. `Request::of` (`unapply/request.rs`): `--template <name> [-p <preset>]...` (or quoted `<name>(p1,p2)`, parsed via
+   `parse_instance_label`; clap refuses it with a file or `--take-original`), nothing `Everything`, `<file>` one file,
+   `--take-original <file>` the original as it was; `--take-original` without a file is refused first.
 2. The history is read as `update` reads it (`update::planner::applied_project`): no lock is "not managed by ctxm",
-   no template is refused. `Request::templates_in` picks the templates: every one for `Everything`, the named one
-   (an unlisted name is the core's `NotApplied` message plus "nothing was written", before any library is opened),
-   or a file's first template (named in the heading).
+   no template is refused. `Request::templates_in` picks the instances: every one for `Everything`, the targeted
+   instance via `History::resolve_instance` (a bare name with only preset instances applied refuses listing them and
+   `-p`/`--preset`; an unlisted instance is `NotApplied` plus "nothing was written", before any library is opened),
+   or a file's first instance label.
 3. `--template` with another template left (`Request::leaves_others`) goes to `taking_out.rs` (`taking-out.md`).
    Else `plan_unapply` from `.ctxm/` alone (`Unapply::core_request`): `Everything` on several templates is the
    core's `Everything` (TSK-168), on one 0.6's `Template(name)` (same identifier); `--template` on the only one too.
@@ -35,11 +36,10 @@ several at once since TSK-168 (REQ-009 §2.2). User-facing description: `docs/cl
    (`DefaultLeaves`): set a value on a draft first (`ctxm draft set-var`, then `ctxm apply`).
 4. `--yes` checked, review (`review.md`, or `porcelain::unapply_plan` naming the first template), dry-run hint,
    question, re-plan after `y`, write, registry: `unapply/session.rs` (below).
-5. The registry (`registered.rs`, `Unregistration`): the templates the history lists before and the plan's history
-   no longer does (whole, or with a last file, whatever the request). When there are any the registry is loaded
-   before the question, so an unreadable one refuses with nothing written; after the write each is removed with
-   its own `Registration::prepare` + `remove`, one after the other, so one save never overwrites another. As for
-   an apply, the summary is printed before a registry error (exit 1; `../update-all/registry-file.md`).
+5. The registry (`registered.rs`, `Unregistration`): the bare template names `before` lists and `after` no longer has
+   any instance of (so unapplying one preset instance keeps the project registered while a sibling instance of the same
+   template remains; duplicates are collapsed when removing several instances at once). Loaded before the question so
+   an unreadable registry refuses with nothing written; removed after the write, summary printed first.
 6. Exit 0 after a write, kept files or not; 3 unless the answer is `y`.
 
 ## The shared session

@@ -36,17 +36,24 @@ impl<'a> Planner<'a> {
     /// template never released, a version it has no release of and a commit it lacks, or one the
     /// template is not in, are refused as `Named` refuses them.
     pub fn plan(&self) -> Result<Applying, CliError> {
-        let values: BTreeMap<String, String> = self.arguments.values.iter().cloned().collect();
+        let empty = BTreeMap::new();
+        let instance_values: BTreeMap<String, String> =
+            self.arguments.values.iter().cloned().collect();
         let builtins = project_builtins()?;
         let commit = self.library.commit();
         let request = ApplyRequest {
-            template: &self.named.name,
+            template: self.named.name(),
             source: SOURCE,
             commit: &commit,
-            values: &values,
+            values: &empty,
             project: &builtins,
         };
-        let pinned = PinnedApply::plain(request, self.named.to.clone());
+        let pinned = PinnedApply {
+            request,
+            to: self.named.to.clone(),
+            presets: self.named.presets().to_vec(),
+            instance_values,
+        };
         plan_applying_to(Library::of(self.library), &project(), &pinned)
             .map_err(|error| self.named.refused(&error))
     }

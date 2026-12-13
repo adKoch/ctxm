@@ -23,7 +23,7 @@ pub fn lines(plan: &UpdatePlan, applied: &AppliedTemplate, style: Style) -> Vec<
     if nothing_managed(plan.history(), applied) {
         lines.push(format!(
             "No file of {} will be managed; the template is still recorded in .ctxm/ctxm.lock.",
-            escaped(&applied.name)
+            escaped(&applied.label())
         ));
     }
     lines.extend(conflicts::to_review(plan).map(|line| style.bold(&line)));
@@ -74,7 +74,7 @@ fn all_at_commit(templates: &[AppliedTemplate], commit: &str) -> bool {
 fn pins_named(templates: &[AppliedTemplate]) -> String {
     let pins: Vec<String> = templates
         .iter()
-        .map(|template| pin_named(&template.name, &template.pin))
+        .map(|template| pin_named(&template.label(), &template.pin))
         .collect();
     pins.join(", ")
 }

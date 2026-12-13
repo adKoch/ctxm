@@ -3,7 +3,7 @@
 //! ADR-022 §2).
 
 use ctxm_core::apply::ApplyPlan;
-use ctxm_core::history::{AppliedTemplate, History};
+use ctxm_core::history::{AppliedTemplate, History, TemplateInstance};
 use ctxm_core::library::PlanClashes;
 use ctxm_core::update::UpdatePlan;
 
@@ -25,11 +25,13 @@ pub trait AppliedPlan: ReviewedPlan {
     /// Whether the write leaves conflicts to resolve (ADR-014: exit code 2).
     fn leaves_conflicts(&self) -> bool;
 
-    /// The template the apply names, at the pin the plan records: the one source of the pin the
-    /// review, the written line, the porcelain record and the registry name.
-    fn applied(&self, name: &str) -> &AppliedTemplate {
+    /// The template instance the apply names, at the pin the plan records: the one source of the
+    /// pin the review, the written line, the porcelain record and the registry name.
+    fn applied(&self, instance: &TemplateInstance) -> &AppliedTemplate {
         let templates = &self.history().templates;
-        let named = templates.iter().find(|template| template.name == name);
+        let named = templates
+            .iter()
+            .find(|template| template.matches_instance(instance));
         named.expect("the plan records the template it applies")
     }
 

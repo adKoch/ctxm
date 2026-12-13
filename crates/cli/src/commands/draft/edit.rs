@@ -5,15 +5,17 @@
 use std::fs;
 use std::path::Path;
 
-use ctxm_core::draft::{compose_draft, pin_for_draft, read_draft, start_draft, Draft, OwnFragment};
+use ctxm_core::draft::{
+    compose_draft, pin_instance_for_draft, read_draft, start_draft, Draft, OwnFragment,
+};
 use ctxm_core::history::{ProjectFiles, TemplatePin};
 use ctxm_core::library::{escaped, Library};
 use ctxm_core::MergeType;
 use ctxm_library_git::GitLibrary;
 
-use super::arguments::{DraftAddArguments, DraftAddFileArguments};
+use super::arguments::{DraftAddArguments, DraftAddFileArguments, DraftRemoveArguments};
 use super::{failed, printed, refused};
-use crate::commands::named::Named;
+use crate::commands::named::{parse_instance_label, Named};
 use crate::commands::open_library;
 use crate::commands::status::project;
 use crate::environment::Environment;
@@ -21,36 +23,43 @@ use crate::error::CliError;
 use crate::exit::ExitStatus;
 use crate::output::Output;
 
-/// Adds a template at the end of the draft's templates, pinned to the version or commit the user
-/// named, or to its latest version.
+/// Adds a template instance at the end of the draft's templates, pinned to the version or commit
+/// the user named, or to its latest version.
 pub fn add(
     arguments: &DraftAddArguments,
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
-    let named = Named::read(&arguments.template, arguments.commit.as_deref())?;
+    let named = Named::read(
+        &arguments.template,
+        &arguments.presets,
+        arguments.commit.as_deref(),
+    )?;
     let library = open_library(environment, output)?;
     let pin = chosen_pin(&library, &named)?;
     let mut draft = current(&library)?;
-    draft.add_template(named.name, pin).map_err(refused)?;
+    draft
+        .add_instance(named.instance, Some(pin))
+        .map_err(refused)?;
     store(&draft, output)
 }
 
-/// The pin the core chooses for the named template, which it has read there; a refusal says that
-/// nothing was written, as `apply`'s does.
+/// The pin the core chooses for the named template instance, which it has read there; a refusal
+/// says that nothing was written, as `apply`'s does.
 fn chosen_pin(library: &GitLibrary, named: &Named) -> Result<TemplatePin, CliError> {
-    pin_for_draft(Library::of(library), &named.name, &named.to)
+    pin_instance_for_draft(Library::of(library), &named.instance, &named.to)
         .map_err(|error| named.refused(&error))
 }
 
 pub fn remove(
-    template: &str,
+    arguments: &DraftRemoveArguments,
     environment: &Environment,
     output: &Output,
 ) -> Result<ExitStatus, CliError> {
+    let instance = parse_instance_label(&arguments.template, &arguments.presets)?;
     let library = open_library(environment, output)?;
     let mut draft = current(&library)?;
-    draft.remove_template(template).map_err(refused)?;
+    draft.remove_instance(&instance).map_err(refused)?;
     store(&draft, output)
 }
 

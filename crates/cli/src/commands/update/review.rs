@@ -146,21 +146,21 @@ fn heading(pins: &Pins) -> String {
 /// `template rust`, or `templates a, b` in the project's order.
 pub fn templates_named(templates: &[AppliedTemplate]) -> String {
     match templates {
-        [one] => format!("template {}", escaped(&one.name)),
+        [one] => format!("template {}", escaped(&one.label())),
         several => format!("templates {}", names(several)),
     }
 }
 
-/// `a, b`: the templates' names in the project's order.
+/// `a, b`: the template instances' canonical labels in the project's order.
 pub fn names(templates: &[AppliedTemplate]) -> String {
-    let names: Vec<String> = templates.iter().map(|t| escaped(&t.name)).collect();
+    let names: Vec<String> = templates.iter().map(|t| escaped(&t.label())).collect();
     names.join(", ")
 }
 
 /// Nothing new in the library for the templates; conflicts not resolved yet are named.
 pub fn up_to_date(plan: &UpdatePlan, target: &[AppliedTemplate]) -> Vec<String> {
     let named = match target {
-        [one] => format!("Template {} is", escaped(&one.name)),
+        [one] => format!("Template {} is", escaped(&one.label())),
         several => format!("Templates {} are", names(several)),
     };
     let first = target
