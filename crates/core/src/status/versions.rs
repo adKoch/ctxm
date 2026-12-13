@@ -47,7 +47,7 @@ fn versions_listed(
     let mut warnings = Vec::new();
     for (template, read) in templates.iter().zip(&listed) {
         warnings.extend(release_state::warning_of(library, template)?);
-        warnings.extend(older_links::warnings_of(library, read)?);
+        warnings.extend(older_links::warnings_of(library, read, &template.label())?);
     }
     let found = clashes_listed(library, &listed)?;
     Ok(ProjectVersions {

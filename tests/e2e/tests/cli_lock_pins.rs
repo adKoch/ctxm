@@ -54,7 +54,7 @@ fn unapplying_one_template_of_a_project_locked_by_0_7_writes_the_other_as_a_comm
 
     assert_eq!(exit_code(&output), 0, "{}", stderr_of(&output));
     let lock = sandbox.read(LOCK);
-    assert!(lock.starts_with("version = 8\n"), "{lock}");
+    assert!(lock.starts_with("version = 9\n"), "{lock}");
     let pin = format!("name = \"coding\"\nsource = \"local\"\ncommit = \"{commit}\"\n");
     assert!(lock.contains(&pin), "{lock}");
     assert!(!lock.contains("\"nix\""), "{lock}");

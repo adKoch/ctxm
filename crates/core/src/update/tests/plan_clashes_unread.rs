@@ -26,7 +26,7 @@ fn plan_on(library: &TwoVersions) -> UpdatePlan {
         project: &project_builtins,
     };
     let scope = UpdateScope::Only(UpdateTo::Latest);
-    let scoped = ScopedUpdate { request, scope };
+    let scoped = ScopedUpdate::plain(request, scope);
     plan_scoped_update(library.library(), &project, &scoped).expect("the plan itself succeeds")
 }
 

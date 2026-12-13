@@ -4,13 +4,15 @@ use std::fmt;
 
 use crate::apply::ApplyError;
 use crate::handler::HandlerError;
-use crate::history::{HistoryError, PinError, ProjectError};
-use crate::library::{escaped, LibraryError, StoreError};
+use crate::history::{AmbiguousInstance, HistoryError, PinError, ProjectError};
+use crate::library::{escaped, LibraryError, PresetError, StoreError};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum UpdateError {
     /// The project has no history of the template: it is applied first.
     NotApplied(String),
+    /// A bare template name matched no plain instance while preset instances exist.
+    Ambiguous(AmbiguousInstance),
     /// A template of the project is pinned to a version whose release moved or is gone: checked
     /// for every template before any moves, so a moved or deleted tag is never followed.
     Pin(PinError),
@@ -26,6 +28,7 @@ impl fmt::Display for UpdateError {
                 "template `{}` is not applied to this project; use `ctxm apply` first",
                 escaped(template)
             ),
+            Self::Ambiguous(error) => error.fmt(formatter),
             Self::Pin(error) => error.fmt(formatter),
             Self::Plan(error) => error.fmt(formatter),
         }
@@ -48,6 +51,12 @@ impl From<PinError> for UpdateError {
 
 impl From<LibraryError> for UpdateError {
     fn from(error: LibraryError) -> Self {
+        Self::Plan(error.into())
+    }
+}
+
+impl From<PresetError> for UpdateError {
+    fn from(error: PresetError) -> Self {
         Self::Plan(error.into())
     }
 }

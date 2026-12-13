@@ -1,7 +1,8 @@
-//! Planning a whole (ADR-022 §1–2, §4): the project's templates after the plan, in the order they
-//! are flattened, with the own layer on top, rendered, combined onto each file and merged three
-//! ways with the disk, then recorded. Every plan takes these steps: update, adding or taking out
-//! a template, and applying or previewing a draft.
+//! Planning a whole (ADR-022 §1–2, §4; REQ-014 §3): each template instance is flattened and
+//! rendered with its own walk and 5-layer `RenderContext`, identical shared targets across
+//! instances are deduplicated while recording all emitting instances in `ManagedFile.templates`,
+//! the own layer renders on top with project-wide values and defaults, and every target is
+//! combined and merged three ways with the disk.
 
 mod disk;
 mod recording;
@@ -14,12 +15,11 @@ use std::collections::BTreeMap;
 
 use crate::apply::attribution::LineMark;
 use crate::apply::fragments::{Fragment, RenderedFragment};
+use crate::apply::render_instance::{deduplicate_shared, render_instance, InstanceRender};
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
 use crate::history::{own_layer_defaults, History, ProjectFiles};
-use crate::library::{
-    clashes_of_plan, flatten_listed_with_own, FlatEntry, Library, Listed, OwnLayer, PlanClashes,
-};
+use crate::library::{clashes_of_plan, own_entries, Library, Listed, OwnLayer, PlanClashes};
 use crate::rendering::RenderContext;
 
 use super::files::{decide, Before, Decided, FileUpdate};
@@ -28,7 +28,7 @@ use super::plan::{compose, Parts};
 use super::writers::Writers;
 use super::{UpdatePlan, UpdateRequest};
 
-/// The project's templates after the plan, in the order they are flattened, and where they go.
+/// The project's template instance labels after the plan, in project order, and where they go.
 pub(super) struct Whole<'a> {
     pub before: History,
     pub templates: Vec<String>,
@@ -92,19 +92,25 @@ struct Planned {
 }
 
 /// The whole's files, and the clashes found from the very templates they were flattened from.
-// One step per stage of the whole reads better than parts taking four arguments each: 22 lines.
+// One step per stage of the whole reads better than parts taking four arguments each: 24 lines.
 fn plan_files(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     whole: &Whole,
 ) -> Result<Planned, ApplyError> {
     let mut history = history_after(whole);
-    check_value_names(&history.values)?;
+    check_all_values(&history)?;
     let listed = listed_at(library, &history.templates, whole.request.commit)?;
-    let rendered = render(library, whole, &listed, &history.values)?;
+    let rendered = render(
+        library,
+        &WholeRender {
+            whole,
+            listed: &listed,
+            history: &history,
+        },
+    )?;
     history.defaults = own_layer_defaults(whole.own, &rendered.template_variables);
-    let writers = Writers::read(library, &listed, &rendered.context)?;
-    let reading = reading_before(project, whole, &writers);
+    let reading = reading_before(project, whole, &rendered.writers);
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered.fragments)?;
     let files = decide(&reading, theirs)?;
     history.folders.extend(created_folders(project, &files)?);
@@ -114,6 +120,14 @@ fn plan_files(
         files,
         clashes: clashes_of_plan(library, &listed, whole.request.commit),
     })
+}
+
+fn check_all_values(history: &History) -> Result<(), ApplyError> {
+    check_value_names(&history.values)?;
+    for instance in &history.templates {
+        check_value_names(&instance.values)?;
+    }
+    Ok(())
 }
 
 /// What the files are decided from: the project and the history before, the writers read.
@@ -133,8 +147,7 @@ fn reading_before<'a>(
 }
 
 /// The history before with the whole's templates in its order, at the pins the plan records
-/// (`Recording::pins_after`), and the values after. The files are left out, as each is recorded
-/// on its own, and the kept template defaults, known once the whole is flattened.
+/// (`Recording::pins_after`), and the values after.
 fn history_after(whole: &Whole) -> History {
     let (before, request) = (&whole.before, whole.request);
     History {
@@ -146,54 +159,71 @@ fn history_after(whole: &Whole) -> History {
     }
 }
 
-/// A whole's fragments rendered, the templates' variable defaults, and the active render context.
+/// A whole's deduplicated rendered fragments, accumulated template defaults, and writers map.
 struct RenderedWhole {
     fragments: Vec<RenderedFragment>,
     template_variables: BTreeMap<String, String>,
-    context: RenderContext,
+    writers: Writers,
 }
 
-/// The whole's fragments, each template read as `listed` says, rendered with the history's values
-/// (ADR-007).
-fn render(
-    library: Library<'_>,
+/// Inputs for rendering a whole's instances and own layer.
+struct WholeRender<'a> {
+    whole: &'a Whole<'a>,
+    listed: &'a [Listed],
+    history: &'a History,
+}
+
+/// Flattens and renders each instance with its own walk and 5-layer `RenderContext`, builds
+/// `Writers` before deduplicating identical shared targets, and renders `.ctxm/own/` on top with
+/// project-wide values and accumulated template defaults.
+fn render(library: Library<'_>, input: &WholeRender<'_>) -> Result<RenderedWhole, ApplyError> {
+    let mut all_fragments = Vec::new();
+    let mut template_variables = BTreeMap::new();
+    for (entry, instance) in input.listed.iter().zip(&input.history.templates) {
+        let output = render_instance(
+            library,
+            &InstanceRender {
+                listed: entry,
+                instance,
+                project_values: &input.history.values,
+                project: input.whole.request.project,
+            },
+        )?;
+        all_fragments.extend(output.fragments);
+        template_variables.extend(output.template_variables);
+    }
+    let writers = Writers::from_fragments(&all_fragments);
+    let own_rendered = render_own(input.whole, &template_variables, &input.history.values)?;
+    all_fragments.extend(own_rendered);
+    Ok(RenderedWhole {
+        fragments: deduplicate_shared(all_fragments),
+        template_variables,
+        writers,
+    })
+}
+
+fn render_own(
     whole: &Whole,
-    listed: &[Listed],
-    values: &BTreeMap<String, String>,
-) -> Result<RenderedWhole, ApplyError> {
+    template_variables: &BTreeMap<String, String>,
+    project_values: &BTreeMap<String, String>,
+) -> Result<Vec<RenderedFragment>, ApplyError> {
+    if whole.own.is_empty() {
+        return Ok(Vec::new());
+    }
     let own = OwnLayer {
         fragments: whole.own,
         folder: whole.recording.own_folder(),
     };
-    let flattened = flatten_listed_with_own(library, listed, own)?;
-    let context = RenderContext::new(&flattened.variables, values, whole.request.project);
-    let entries = fragments::render_targets(&flattened.entries, &context)?;
-    let fragments = read_fragments(library, entries, whole.own)?;
-    Ok(RenderedWhole {
-        fragments: fragments::render(fragments, &context)?,
-        template_variables: flattened.variables,
-        context,
-    })
-}
-
-/// A template's fragments come from the library; the own layer's, last and in its order
-/// (`flatten_with_own`), from the draft or `.ctxm/own/`. An own fragment is never executable.
-fn read_fragments(
-    library: Library<'_>,
-    entries: Vec<FlatEntry>,
-    own: &[OwnFragment],
-) -> Result<Vec<Fragment>, ApplyError> {
-    let (own_entries, template_entries): (Vec<_>, Vec<_>) =
-        entries.into_iter().partition(FlatEntry::is_own);
-    let mut fragments = fragments::read(library, &template_entries)?;
-    let own_fragments = own_entries
+    let entries = own_entries(own)?;
+    let context = RenderContext::new(template_variables, project_values, whole.request.project);
+    let fragments: Vec<Fragment> = entries
         .into_iter()
-        .zip(own)
+        .zip(whole.own)
         .map(|(entry, fragment)| Fragment {
             entry,
             bytes: fragment.content.clone(),
             executable: false,
-        });
-    fragments.extend(own_fragments);
-    Ok(fragments)
+        })
+        .collect();
+    fragments::render(fragments, &context)
 }

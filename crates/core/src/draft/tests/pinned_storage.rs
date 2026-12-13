@@ -82,13 +82,17 @@ fn a_template_taken_out_of_a_draft_leaves_no_pin_behind() {
         &library,
         &[("nix", version_pin("1.0", &library.commits[0]))],
     );
-    draft.templates.retain(|name| name != "nix");
+    draft.instances.retain(|item| item.name != "nix");
     let mut project = MemoryProject::default();
 
     stored(&mut project, &draft);
 
     let read = read_draft(&project).unwrap().unwrap();
-    assert!(read.pins.is_empty(), "{:?}", read.pins);
+    assert!(
+        read.instances.iter().all(|i| i.pin.is_none()),
+        "{:?}",
+        read.instances
+    );
 }
 
 // catches: a store refused for the pin of a template taken out of the draft, a pin that is
@@ -100,11 +104,15 @@ fn a_bad_pin_of_a_template_taken_out_does_not_refuse_the_store() {
         &library,
         &[("nix", TemplatePin::Commit("HEAD~1".to_string()))],
     );
-    draft.templates.retain(|name| name != "nix");
+    draft.instances.retain(|item| item.name != "nix");
 
     let read = read_draft(&project_with(&draft)).unwrap().unwrap();
 
-    assert!(read.pins.is_empty(), "{:?}", read.pins);
+    assert!(
+        read.instances.iter().all(|i| i.pin.is_none()),
+        "{:?}",
+        read.instances
+    );
 }
 
 // catches: a pin by a branch or revision stored or read, so the template moves with it.

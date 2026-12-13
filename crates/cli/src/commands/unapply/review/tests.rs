@@ -22,11 +22,11 @@ fn unapplied(change: UnapplyChange) -> UnappliedFile {
 }
 
 fn pin() -> AppliedTemplate {
-    AppliedTemplate {
-        name: "rust".to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit("c1".to_string()),
-    }
+    AppliedTemplate::plain(
+        "rust".to_string(),
+        "local".to_string(),
+        TemplatePin::Commit("c1".to_string()),
+    )
 }
 
 #[test]

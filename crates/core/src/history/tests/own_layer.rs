@@ -1,8 +1,8 @@
 //! Lock format 6 and `.ctxm/own.toml` (TSK-167, REQ-009 §2a.8): a file names the own layer by
 //! its mark after its templates, and the layer's fragments are kept in `.ctxm/` byte for byte.
 
-use super::applied_history;
 use super::memory_files::MemoryProject;
+use super::{applied_history, as_older_format};
 use crate::draft::OwnFragment;
 use crate::history::{
     compose_own_layer, own_layer_content_path, parse_lock, read_own_layer, render_lock, FileChange,
@@ -45,9 +45,7 @@ fn a_file_of_the_own_layer_reads_back_with_its_mark_last() {
 
 #[test]
 fn the_own_layers_mark_is_refused_before_format_6_and_before_a_template() {
-    let older = render_lock(&with_own_part())
-        .unwrap()
-        .replace("version = 8", "version = 5");
+    let older = as_older_format(&render_lock(&with_own_part()).unwrap(), 5);
     let mut first = with_own_part();
     first.files[1].templates.reverse();
 

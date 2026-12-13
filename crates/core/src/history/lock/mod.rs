@@ -3,7 +3,8 @@
 //! in, REQ-009 §2.1); files are sorted by path, values by name.
 //!
 //! ```toml
-//! version = 8
+//! version = 9
+//! ctxm_version = "0.8.1"
 //! folders = [".claude"]
 //!
 //! [values]
@@ -45,7 +46,9 @@
 //! the templates' variable defaults the own layer's rendered parts read (REQ-011 §3), written only
 //! when there are some; an older lock reads as having none. Version 8 added a template's `version`:
 //! with it the pin is that released version and `commit` the commit its release named, without it
-//! the pin is the commit (`history/pin.rs`); every older lock reads as commit pins.
+//! the pin is the commit (`history/pin.rs`); every older lock reads as commit pins. Version 9 added
+//! top-level `ctxm_version` and per-instance `presets` and `values` on `[[templates]]`, with
+//! canonical `template(p1,p2)` labels in `[[files]].templates`.
 
 mod convert;
 mod versions;
@@ -60,12 +63,15 @@ use crate::library::escaped_keeping_lines;
 use versions::{check_version, check_version_keys};
 
 /// The version written.
-const FORMAT_VERSION: u32 = 8;
+const FORMAT_VERSION: u32 = 9;
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct LockFile {
     version: u32,
+    /// Version 9: the ctxm binary version that wrote this lock.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ctxm_version: Option<String>,
     /// Version 4: the folders the apply created, written only when there are some.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     folders: Vec<String>,
@@ -90,6 +96,12 @@ struct LockTemplate {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     version: Option<String>,
     commit: String,
+    /// Version 9: ordered preset names applied to this instance, written only when non-empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    presets: Vec<String>,
+    /// Version 9: instance-scoped variable values, written only when non-empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    values: BTreeMap<String, String>,
 }
 
 #[derive(Serialize, Deserialize)]

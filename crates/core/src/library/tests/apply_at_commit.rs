@@ -94,10 +94,7 @@ pub(crate) fn plan_applying_at_any_commit(
         ..library
     };
     let to = UpdateTo::Commit(request.commit.to_string());
-    let pinned = PinnedApply {
-        request: *request,
-        to,
-    };
+    let pinned = PinnedApply::plain(*request, to);
     plan_applying_to(library, project, &pinned)
 }
 

@@ -8,7 +8,7 @@ use super::error::HistoryError;
 use super::layout::is_in_history_folder;
 use super::model::{AppliedTemplate, History, ManagedFile};
 use super::pin::{is_commit_id, is_full_commit_id, PinProblem, TemplatePin};
-use crate::library::{check_relative, problem_with, VariableProblem, OWN_LAYER};
+use crate::library::{check_preset_list, check_relative, problem_with, VariableProblem, OWN_LAYER};
 
 impl AppliedTemplate {
     /// A source name or commit id, of the lock or a draft: printable ASCII without spaces, not
@@ -46,26 +46,45 @@ fn unusable_name(variables: &BTreeMap<String, String>) -> Option<(String, Variab
 }
 
 fn check_templates(templates: &[AppliedTemplate]) -> Result<(), HistoryError> {
-    let mut seen = BTreeSet::new();
+    let mut seen_instances = BTreeSet::new();
+    let mut seen_labels = BTreeSet::new();
     for template in templates {
-        check_path(&template.name)?;
-        check_pin(template)?;
-        if !seen.insert(template.name.as_str()) {
-            let name = template.name.clone();
+        check_template(template)?;
+        let label = template.label();
+        if !seen_instances.insert(template.instance()) || !seen_labels.insert(label.clone()) {
             return Err(HistoryError::Duplicate {
                 kind: "template",
-                name,
+                name: label,
             });
         }
     }
     Ok(())
 }
 
-/// A file names the templates it belongs to, or the own layer by its mark (`OWN_LAYER`), which no
-/// template can be named.
+fn check_template(template: &AppliedTemplate) -> Result<(), HistoryError> {
+    check_path(&template.name)?;
+    check_pin(template)?;
+    if !template.presets.is_empty() {
+        check_preset_list(&template.presets).map_err(|problem| HistoryError::InvalidPreset {
+            template: template.name.clone(),
+            problem,
+        })?;
+    }
+    if let Some((name, problem)) = unusable_name(&template.values) {
+        return Err(HistoryError::InvalidValue { name, problem });
+    }
+    Ok(())
+}
+
+/// A file names the template instances it belongs to by canonical label, or the own layer by its
+/// mark (`OWN_LAYER`), which no template can be named.
 fn check_files(history: &History) -> Result<(), HistoryError> {
-    let mut applied: BTreeSet<&str> = history.templates.iter().map(|t| t.name.as_str()).collect();
-    applied.insert(OWN_LAYER);
+    let mut applied: BTreeSet<String> = history
+        .templates
+        .iter()
+        .map(AppliedTemplate::label)
+        .collect();
+    applied.insert(OWN_LAYER.to_string());
     for file in &history.files {
         check_file(&applied, file)?;
     }
@@ -76,7 +95,7 @@ fn check_files(history: &History) -> Result<(), HistoryError> {
     }
 }
 
-fn check_file(applied: &BTreeSet<&str>, file: &ManagedFile) -> Result<(), HistoryError> {
+fn check_file(applied: &BTreeSet<String>, file: &ManagedFile) -> Result<(), HistoryError> {
     check_path(&file.path)?;
     if is_in_history_folder(&file.path) {
         return Err(HistoryError::InsideHistoryFolder(file.path.clone()));
@@ -90,7 +109,10 @@ fn check_file(applied: &BTreeSet<&str>, file: &ManagedFile) -> Result<(), Histor
 }
 
 /// A file belongs to at least one template, each applied to the project and listed once.
-fn check_file_templates(applied: &BTreeSet<&str>, file: &ManagedFile) -> Result<(), HistoryError> {
+fn check_file_templates(
+    applied: &BTreeSet<String>,
+    file: &ManagedFile,
+) -> Result<(), HistoryError> {
     if file.templates.is_empty() {
         return Err(HistoryError::NoTemplate(file.path.clone()));
     }

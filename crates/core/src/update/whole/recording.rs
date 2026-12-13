@@ -119,20 +119,20 @@ impl Recording {
 }
 
 /// The templates of `before` the whole keeps, as `before` records them. The whole is `before`'s
-/// templates in its order but the one taken out.
+/// templates in its order but the one taken out (matched by canonical instance label).
 fn kept_pins(before: &History, templates: &[String]) -> Vec<AppliedTemplate> {
     let kept = before
         .templates
         .iter()
-        .filter(|t| templates.contains(&t.name));
+        .filter(|t| templates.contains(&t.label()));
     kept.cloned().collect()
 }
 
 /// The templates of `history` in its order, then those of `before` it left out: a draft adds
 /// templates, and `finish_taken_out` keeps only templates of its `before`.
 fn listed_first(before: &History, history: &History) -> History {
-    let listed = |name: &str| history.templates.iter().any(|t| t.name == name);
-    let left_out = before.templates.iter().filter(|t| !listed(&t.name));
+    let listed = |label: &str| history.templates.iter().any(|t| t.label() == label);
+    let left_out = before.templates.iter().filter(|t| !listed(&t.label()));
     let templates = history.templates.iter().chain(left_out).cloned();
     History {
         templates: templates.collect(),

@@ -13,11 +13,11 @@ use crate::update::pinned::{listed_at, listed_at_pins};
 #[test]
 fn a_version_pin_at_the_opened_commit_is_the_layer_a_link_to_it_reads() {
     let library = Pinned::new();
-    let pinned = AppliedTemplate {
-        name: "a".to_string(),
-        source: "local".to_string(),
-        pin: library.release_pin("2.0", 1),
-    };
+    let pinned = AppliedTemplate::plain(
+        "a".to_string(),
+        "local".to_string(),
+        library.release_pin("2.0", 1),
+    );
 
     let opened = &library.commits[1];
     let listed = listed_at(library.library(), &[pinned], opened).unwrap();
@@ -31,11 +31,7 @@ fn a_version_pin_at_the_opened_commit_is_the_layer_a_link_to_it_reads() {
 }
 
 fn pinned_to(name: &str, pin: TemplatePin) -> AppliedTemplate {
-    AppliedTemplate {
-        name: name.to_string(),
-        source: "local".to_string(),
-        pin,
-    }
+    AppliedTemplate::plain(name.to_string(), "local".to_string(), pin)
 }
 
 fn commit_pin(commit: &str) -> TemplatePin {

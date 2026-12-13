@@ -75,7 +75,9 @@ fn a_target_that_is_the_folder_of_another_is_refused() {
 #[test]
 fn a_template_named_twice_is_refused_naming_it() {
     let mut draft = game_draft();
-    draft.templates.push("nix".to_string());
+    draft
+        .instances
+        .push(crate::draft::DraftInstance::plain("nix", None));
     let on_store = compose_draft(&MemoryProject::default(), &draft).unwrap_err();
     let on_read = read_edited(r#""game-code"]"#, r#""game-code", "nix"]"#);
     assert_eq!(on_store, on_read);
@@ -102,8 +104,8 @@ fn an_empty_commit_is_refused() {
 
 #[test]
 fn a_newer_format_version_is_named_as_such() {
-    let error = read_edited("version = 1", "version = 3\nnew_key = true");
-    assert_eq!(error, DraftError::UnsupportedVersion(3));
+    let error = read_edited("version = 1", "version = 4\nnew_key = true");
+    assert_eq!(error, DraftError::UnsupportedVersion(4));
 }
 
 #[test]

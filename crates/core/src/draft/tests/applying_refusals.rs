@@ -15,7 +15,7 @@ use crate::update::{plan_update, UpdateError, UpdateRequest};
 #[test]
 fn a_draft_without_templates_is_refused_saying_it_needs_one() {
     let mut draft = game_setup();
-    draft.templates.clear();
+    draft.instances.clear();
     let project = project_with(&draft);
     let project_builtins = builtins();
     let request = PreviewRequest {

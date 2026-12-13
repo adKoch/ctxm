@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/draft/start.rs, crates/core/src/draft/preview.rs, crates/core/src/update/mod.rs, crates/core/src/update/whole.rs, crates/core/src/update/files.rs]
-reviewed: 2026-11-28
+reviewed: 2026-12-13
 ---
 # Starting and previewing a draft
 
@@ -20,11 +20,12 @@ its difference to the file on disk, written nowhere (TSK-160; REQ-009 §2.4–2.
 `preview_draft(library, project, &PreviewRequest { draft, source, commit, project })` is `plan_draft`'s files and
 marks (`draft-apply.md`): it checks the draft (`Draft::validate`, `PreviewError::Draft`), then plans it with
 `update::plan_drafted` (`PreviewError::Plan`, an `ApplyError`). `DraftPreview.id` is the apply plan's identifier.
-- **One planning path (REQ-009 §3):** `plan_drafted` runs the steps of `plan_whole` (`../plans/update/whole.md`): the
-  draft's templates and own layer flattened with `flatten_with_own` (`../../library/templates/flattening.md`), rendered,
-  combined onto each managed file's stored base or a new target's file on disk, then merged three ways with the
-  disk, then recorded as an apply of the draft (nothing is written). The history before is the project's, or an
-  empty one for a new folder, which plans every target as a first apply does.
+- **One planning path (REQ-009 §3, REQ-014 §3):** `plan_drafted` runs the steps of `plan_whole`
+  (`../plans/update/whole.md`): each draft instance is flattened and rendered on its own walk and 5-layer
+  `RenderContext` (`../instances.md`), identical shared targets are deduplicated across instances, differing shared
+  targets combine in project order with per-instance `LineMark` attribution, and the own layer renders on top with
+  project-wide values and accumulated template defaults. The history before is the project's, or an empty one for a new
+  folder, which plans every target as a first apply does.
 - An own entry's bytes come from the draft (`OwnFragment::content`), never from the library; an own fragment is
   never executable.
 - The draft's values replace the history's: the draft is the whole setup (`draft-apply.md`).

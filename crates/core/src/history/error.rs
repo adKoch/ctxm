@@ -5,7 +5,7 @@ use std::fmt;
 
 use super::pin::PinProblem;
 use super::port::ProjectError;
-use crate::library::{escaped, PathProblem, VariableProblem};
+use crate::library::{escaped, PathProblem, PresetError, VariableProblem};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HistoryError {
@@ -76,6 +76,15 @@ pub enum HistoryError {
         template: String,
         problem: PinProblem,
     },
+    /// A template's preset list in the lock breaks the preset grammar or repeats a preset
+    /// (lock format 9).
+    InvalidPreset {
+        template: String,
+        problem: PresetError,
+    },
+    /// The top-level `ctxm_version` string in the lock is empty or has unusable characters
+    /// (lock format 9).
+    InvalidCtxmVersion(String),
     /// A save that disagrees with the history it belongs to, or a file entry with itself.
     Inconsistent {
         path: String,
@@ -169,6 +178,16 @@ impl fmt::Display for HistoryError {
                 formatter,
                 "template `{}` in ctxm.lock: {problem}",
                 escaped(template)
+            ),
+            Self::InvalidPreset { template, problem } => write!(
+                formatter,
+                "template `{}` in ctxm.lock: {problem}",
+                escaped(template)
+            ),
+            Self::InvalidCtxmVersion(value) => write!(
+                formatter,
+                "ctxm_version `{}` in ctxm.lock is empty or has unusable characters",
+                escaped(value)
             ),
             Self::Inconsistent { path, reason } => {
                 write!(formatter, "file `{}`: {reason}", escaped(path))

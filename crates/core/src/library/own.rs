@@ -51,7 +51,7 @@ pub fn flatten_listed_with_own(
     Ok(whole)
 }
 
-fn own_entries(own: OwnLayer<'_>) -> Result<Vec<FlatEntry>, LibraryError> {
+pub(crate) fn own_entries(own: OwnLayer<'_>) -> Result<Vec<FlatEntry>, LibraryError> {
     let mut targets = HashSet::new();
     for (index, fragment) in own.fragments.iter().enumerate() {
         let label = format!("own fragment {}", index + 1);

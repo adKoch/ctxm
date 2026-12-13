@@ -20,10 +20,7 @@ fn applying(library: &TwoVersions, project: &MemoryProject, template: &str) -> A
         values: &values,
         project: &project_builtins,
     };
-    let pinned = PinnedApply {
-        request,
-        to: UpdateTo::Latest,
-    };
+    let pinned = PinnedApply::plain(request, UpdateTo::Latest);
     plan_applying_to(library.library(), project, &pinned).unwrap()
 }
 

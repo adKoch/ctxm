@@ -12,6 +12,7 @@ pub(crate) mod identity;
 mod pin;
 mod pinned;
 mod plan;
+pub(crate) mod render_instance;
 pub(crate) mod targets;
 
 #[cfg(test)]
@@ -29,9 +30,11 @@ pub use pinned::{plan_applying_to, PinnedApply};
 pub(crate) use plan::{applied_file, managed_file, planned_file};
 pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 
-use crate::history::{load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles};
-use crate::library::{clashes_of_plan, flatten_listed, problem_with, Library, PlanClashes};
-use crate::rendering::{ProjectBuiltins, RenderContext};
+use crate::history::{
+    load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles, TemplateInstance,
+};
+use crate::library::{clashes_of_plan, problem_with, Library, PlanClashes};
+use crate::rendering::ProjectBuiltins;
 use crate::update::{listed_at, UpdatePlan, UpdateRequest};
 
 /// What to apply and with which values. `source` and `commit` pin the library the store reads
@@ -78,13 +81,18 @@ fn plan_apply_at(
 ) -> Result<ApplyPlan, ApplyError> {
     let ApplyingAt { request, template } = at;
     let values = project_values(project, &request)?;
+    check_value_names(&template.values)?;
     let listed = listed_at(library, std::slice::from_ref(&template), request.commit)?;
-    let flattened = flatten_listed(library, &listed)?;
-    let context = RenderContext::new(&flattened.variables, &values, request.project);
-    let entries = fragments::render_targets(&flattened.entries, &context)?;
-    let fragments = fragments::read(library, &entries)?;
-    let rendered = fragments::render(fragments, &context)?;
-    let targets = targets::combine(&|path| Ok(project.read(path)?), &rendered)?;
+    let rendered = render_instance::render_instance(
+        library,
+        &render_instance::InstanceRender {
+            listed: &listed[0],
+            instance: &template,
+            project_values: &values,
+            project: request.project,
+        },
+    )?;
+    let targets = targets::combine(&|path| Ok(project.read(path)?), &rendered.fragments)?;
     let folders = missing_folders(project, created_paths(&targets))?;
     let after = ProjectAfter {
         values,
@@ -93,7 +101,7 @@ fn plan_apply_at(
         template,
         clashes: clashes_of_plan(library, &listed, request.commit),
     };
-    plan::compose(&request, &rendered, after)
+    plan::compose(&request, &rendered.fragments, after)
 }
 
 /// What the apply leaves in the project, and the clash warning of the templates it reads.
@@ -128,10 +136,16 @@ fn project_values(
     Ok(values)
 }
 
-/// The same template again is an update's job.
-fn refuse_applied(applied: &[AppliedTemplate], requested: &str) -> Result<(), ApplyError> {
-    if applied.iter().any(|template| template.name == requested) {
-        return Err(ApplyError::AlreadyApplied(requested.to_string()));
+/// The same `(template, presets)` instance again is an update's job.
+fn refuse_applied(
+    applied: &[AppliedTemplate],
+    requested: &TemplateInstance,
+) -> Result<(), ApplyError> {
+    if applied
+        .iter()
+        .any(|template| template.matches_instance(requested))
+    {
+        return Err(ApplyError::AlreadyApplied(requested.label()));
     }
     Ok(())
 }

@@ -49,9 +49,12 @@ fn rendered(path: &str, piece: &Piece) -> RenderedFragment {
         bytes: piece.text.as_bytes().to_vec(),
         executable: false,
     };
+    let source = fragment.entry.source.clone();
     RenderedFragment {
         rendered: fragment.bytes.clone(),
         fragment,
+        owner: source.clone(),
+        mark: source,
     }
 }
 

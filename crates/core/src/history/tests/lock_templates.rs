@@ -1,7 +1,7 @@
 //! Lock format 5 (TSK-152, ADR-022 §3): a managed file lists every template it belongs to, and
 //! a lock of format 4 or older, with one `template` per file, still reads.
 
-use super::{applied_history, older_lock, template};
+use super::{applied_history, as_older_format, older_lock, template};
 use crate::history::{parse_lock, render_lock, History, HistoryError};
 
 /// `applied_history` with `rust` applied too, and CLAUDE.md belonging to both, `rust` first.
@@ -26,7 +26,7 @@ fn a_history_read_from_a_format_4_lock_is_written_as_the_current_format() {
 
     let text = render_lock(&history).unwrap();
 
-    assert!(text.starts_with("version = 8\n"), "{text}");
+    assert!(text.starts_with("version = 9\n"), "{text}");
     assert!(text.contains("\ntemplates = [\"go\"]\n"), "{text}");
     assert!(!text.contains("\ntemplate = "), "{text}");
 }
@@ -105,9 +105,7 @@ fn a_file_listing_one_template_twice_is_refused_on_save_and_read() {
 #[test]
 fn each_template_key_is_read_only_in_its_own_format_versions() {
     let single_in_5 = older_lock(4).replace("version = 4", "version = 5");
-    let list_in_4 = render_lock(&applied_history())
-        .unwrap()
-        .replace("version = 8", "version = 4");
+    let list_in_4 = as_older_format(&render_lock(&applied_history()).unwrap(), 4);
 
     let single = parse_lock(&single_in_5).unwrap_err();
     let list = parse_lock(&list_in_4).unwrap_err();

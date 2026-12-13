@@ -15,13 +15,20 @@ use super::record;
 /// <merge-type|default> <rendered|plain>` per file of the project's own, in the order added, then
 /// `draft-value <name> <value>` per value, by name, then `draft-pin` per pinned template, by name.
 pub fn draft_setup(draft: &Draft) -> Vec<String> {
-    let templates = draft.templates.iter();
-    let mut lines: Vec<String> = templates
-        .map(|name| record("draft-template", &[name]))
+    let mut lines: Vec<String> = draft
+        .instances
+        .iter()
+        .map(|instance| record("draft-template", &[&instance.label()]))
         .collect();
     lines.extend(draft.own.iter().map(own));
     lines.extend(draft.values.iter().map(value));
-    lines.extend(draft.listed_pins().map(pin));
+    let mut pinned: Vec<(String, &TemplatePin)> = draft
+        .instances
+        .iter()
+        .filter_map(|instance| Some((instance.label(), instance.pin.as_ref()?)))
+        .collect();
+    pinned.sort_by(|a, b| a.0.cmp(&b.0));
+    lines.extend(pinned.into_iter().map(|(name, p)| pin((&name, p))));
     lines
 }
 

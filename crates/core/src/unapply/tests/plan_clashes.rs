@@ -17,10 +17,7 @@ fn the_templates_left_warn_of_their_clash() {
         released(&library, "godot", "1.0"),
     ]);
     let project_builtins = builtins();
-    let request = TakeOut {
-        template: "extra",
-        project: &project_builtins,
-    };
+    let request = TakeOut::plain("extra", &project_builtins);
 
     let Unapplying::Others(plan) = plan_unapplying(library.library(), &project, &request).unwrap()
     else {

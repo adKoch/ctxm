@@ -46,10 +46,7 @@ impl<'a> Planner<'a> {
             values: &values,
             project: &builtins,
         };
-        let pinned = PinnedApply {
-            request,
-            to: self.named.to.clone(),
-        };
+        let pinned = PinnedApply::plain(request, self.named.to.clone());
         plan_applying_to(Library::of(self.library), &project(), &pinned)
             .map_err(|error| self.named.refused(&error))
     }

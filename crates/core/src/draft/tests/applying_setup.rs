@@ -3,14 +3,16 @@
 
 use super::preview_library::{planned_at, C1};
 use super::{own, project_with};
-use crate::draft::{Draft, DraftPlan};
+use crate::draft::{Draft, DraftInstance, DraftPlan};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, FileChange, History, ProjectFiles, WritePlan};
 
 pub(super) fn game_setup() -> Draft {
     Draft {
-        templates: vec!["game-code".to_string(), "nix".to_string()],
-        pins: Default::default(),
+        instances: vec![
+            DraftInstance::plain("game-code", None),
+            DraftInstance::plain("nix", None),
+        ],
         values: [
             ("engine".to_string(), "unity".to_string()),
             ("team".to_string(), "core".to_string()),

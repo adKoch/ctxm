@@ -26,9 +26,7 @@ fn edited_where_the_library_changed() -> MemoryProject {
 fn a_conflicts_markers_and_the_owners_side_are_marked_as_in_the_file() {
     let project = edited_where_the_library_changed();
     let mut draft = start_draft(&project, C2).unwrap();
-    draft
-        .pins
-        .insert("game-code".to_string(), TemplatePin::Commit(C2.to_string()));
+    draft.instances[0].pin = Some(TemplatePin::Commit(C2.to_string()));
 
     let preview = preview_at(&project, &draft, C2);
 

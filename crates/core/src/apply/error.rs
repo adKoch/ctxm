@@ -4,7 +4,7 @@ use std::fmt;
 
 use crate::handler::HandlerError;
 use crate::history::{HistoryError, PinError, ProjectError};
-use crate::library::{escaped, LibraryError, StoreError};
+use crate::library::{escaped, LibraryError, PresetError, StoreError};
 use crate::rendering::RenderError;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -17,6 +17,8 @@ pub enum ApplyError {
     /// A template is pinned to a version whose release moved or is gone: it is not read.
     Pin(Box<PinError>),
     Library(LibraryError),
+    /// A preset list or preset definition could not be resolved (REQ-014 §2).
+    Preset(PresetError),
     /// Every fragment that failed to render (ADR-007: reported before anything is written).
     Render(Vec<RenderError>),
     /// A merge type the target's handler does not offer (ADR-011).
@@ -43,6 +45,7 @@ impl fmt::Display for ApplyError {
             ),
             Self::Pin(error) => error.fmt(formatter),
             Self::Library(error) => error.fmt(formatter),
+            Self::Preset(error) => error.fmt(formatter),
             Self::Render(errors) => write_render_errors(formatter, errors),
             Self::Handler(error) => error.fmt(formatter),
             Self::Project(error) => error.fmt(formatter),
@@ -64,6 +67,12 @@ impl std::error::Error for ApplyError {}
 impl From<LibraryError> for ApplyError {
     fn from(error: LibraryError) -> Self {
         Self::Library(error)
+    }
+}
+
+impl From<PresetError> for ApplyError {
+    fn from(error: PresetError) -> Self {
+        Self::Preset(error)
     }
 }
 

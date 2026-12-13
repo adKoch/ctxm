@@ -51,11 +51,11 @@ fn write_history(project: &Path, history: &History, applied: &[AppliedFile]) {
 }
 
 fn history(paths: &[&str]) -> History {
-    let template = AppliedTemplate {
-        name: TEMPLATE.to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit(COMMIT.to_string()),
-    };
+    let template = AppliedTemplate::plain(
+        TEMPLATE.to_string(),
+        "local".to_string(),
+        TemplatePin::Commit(COMMIT.to_string()),
+    );
     let managed = |path: &&str| ManagedFile {
         path: path.to_string(),
         templates: vec![TEMPLATE.to_string()],

@@ -190,7 +190,8 @@ impl MarkedLines {
     }
 }
 
-/// The mark of the lines `fragment` adds: its entry's source, a template or the own layer.
+/// The mark of the lines `fragment` adds: the emitting instance label (when presets are used),
+/// the entry's source template (for plain templates), or `OWN_LAYER` for the own layer.
 fn mark_of(fragment: &RenderedFragment) -> LineMark {
-    LineMark::Layer(fragment.fragment.entry.source.clone())
+    LineMark::Layer(fragment.mark.clone())
 }

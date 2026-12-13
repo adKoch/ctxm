@@ -57,8 +57,8 @@ pub(super) fn choose(
     };
     let mut chosen = Chosen::default();
     for template in &before.templates {
-        match scoped.destination_of(&template.name) {
-            Some(to) => chosen.move_to(&mover, template, &to)?,
+        match scoped.destination_of(&template.instance()) {
+            Some(to) => chosen.move_to(&mover, template, (&to, scoped))?,
             None => chosen.pins.push(template.clone()),
         }
     }
@@ -76,7 +76,7 @@ impl Chosen {
         &mut self,
         mover: &Mover<'_>,
         template: &AppliedTemplate,
-        to: &UpdateTo,
+        (to, scoped): (&UpdateTo, &ScopedUpdate),
     ) -> Result<(), UpdateError> {
         let name = TemplateName::parse(&template.name)?;
         let releases = Releases::of_template(mover.library.releases, &name)?;
@@ -86,10 +86,14 @@ impl Chosen {
             UpdateTo::Commit(text) => apply::commit_pin(mover.library, &template.name, text)?,
         };
         self.downgrades.extend(downgrade(&releases, template, &pin));
-        self.pins.push(AppliedTemplate {
+        let mut updated = AppliedTemplate {
             pin,
             ..template.clone()
-        });
+        };
+        if matches!(scoped.scope, super::UpdateScope::Only(_)) {
+            updated.values.extend(scoped.instance_values.clone());
+        }
+        self.pins.push(updated);
         Ok(())
     }
 }
@@ -114,7 +118,7 @@ fn downgrade(
         listed.position(|release| &release.version == version)
     };
     (place(to)? > place(from)?).then(|| Downgrade {
-        template: template.name.clone(),
+        template: template.label(),
         from: from.clone(),
         to: to.clone(),
     })

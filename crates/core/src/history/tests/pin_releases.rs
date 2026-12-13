@@ -20,11 +20,7 @@ fn released_at_second_commit() -> (MemoryLibrary, String) {
 }
 
 fn coding(pin: TemplatePin) -> AppliedTemplate {
-    AppliedTemplate {
-        name: "coding".to_string(),
-        source: "local".to_string(),
-        pin,
-    }
+    AppliedTemplate::plain("coding".to_string(), "local".to_string(), pin)
 }
 
 /// catches: a version pin whose release still names the recorded commit is refused, also when

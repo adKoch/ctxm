@@ -64,17 +64,14 @@ fn a_preview_and_the_plan_applying_it_have_one_identifier() {
 /// The applied project's draft without nix, with another value.
 pub(super) fn without_nix(project: &MemoryProject) -> Draft {
     let mut draft = start_draft(project, C1).unwrap();
-    draft.templates.retain(|name| name != "nix");
+    draft.instances.retain(|item| item.name != "nix");
     draft.values = [("engine".to_string(), "godot".to_string())].into();
     draft
 }
 
 fn nix_taken_out(project: &MemoryProject) -> UpdatePlan {
     let (project_builtins, template) = (builtins(), "nix");
-    let request = TakeOut {
-        template,
-        project: &project_builtins,
-    };
+    let request = TakeOut::plain(template, &project_builtins);
     match plan_unapplying(Library::of(&library()), project, &request).unwrap() {
         Unapplying::Others(plan) => plan,
         Unapplying::Last(_) => panic!("nix is not the last template"),

@@ -21,7 +21,7 @@ fn a_given_value_wins_over_the_drafts_and_a_later_one_over_an_earlier_one() {
 
     let expected = given(&[("engine", "bevy"), ("team", "core")]);
     assert_eq!(planned.values, expected.into_iter().collect());
-    assert_eq!(planned.templates, game_draft().templates);
+    assert_eq!(planned.instances, game_draft().instances);
 }
 
 /// catches: a given name no template could reach is planned, or refused as the draft's value,

@@ -6,7 +6,7 @@ use super::super::taking_out::setup::builtins;
 use super::super::{history_paths, unapplying, write};
 use super::setup::unapplied;
 use crate::apply::ApplyError;
-use crate::draft::{compose_draft, plan_draft, Draft, OwnFragment, PreviewRequest};
+use crate::draft::{compose_draft, plan_draft, Draft, DraftInstance, OwnFragment, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, ProjectFiles, LOCK_PATH};
 use crate::library::tests::memory_store::MemoryStore;
@@ -31,8 +31,7 @@ fn library(engine: &str) -> MemoryStore {
 /// A draft of `a` with an own part of CLAUDE.md reading `engine`, and no value for it.
 fn draft_reading_the_default() -> Draft {
     Draft {
-        templates: vec!["a".to_string()],
-        pins: Default::default(),
+        instances: vec![DraftInstance::plain("a", None)],
         values: Default::default(),
         commit: "c1c1".to_string(),
         own: vec![OwnFragment {
@@ -82,8 +81,10 @@ fn updated(mut project: MemoryProject, engine: &str) -> MemoryProject {
 fn applied_by_0_7() -> MemoryProject {
     let mut project = applied();
     let lock = project.text(LOCK_PATH).unwrap();
+    let ctxm_line = format!("ctxm_version = \"{}\"\n", env!("CARGO_PKG_VERSION"));
     let older = lock
-        .replace("version = 8", "version = 6")
+        .replace("version = 9", "version = 6")
+        .replace(&ctxm_line, "")
         .replace("[defaults]\nengine = \"godot\"\n\n", "");
     assert!(!older.contains("defaults"), "{older}");
     write(&mut project, LOCK_PATH, older.as_bytes(), false);

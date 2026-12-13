@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::applied_history;
+use super::{applied_history, as_older_format};
 use crate::draft::OwnFragment;
 use crate::history::{own_layer_defaults, parse_lock, render_lock, History, HistoryError};
 use crate::library::VariableProblem;
@@ -42,7 +42,7 @@ fn kept_defaults_read_back() {
 fn kept_defaults_are_refused_before_format_7() {
     let text = render_lock(&with_default("engine")).unwrap();
 
-    let older = parse_lock(&text.replace("version = 8", "version = 6")).unwrap_err();
+    let older = parse_lock(&as_older_format(&text, 6)).unwrap_err();
     assert!(matches!(
         &older,
         HistoryError::NeedsVersion {

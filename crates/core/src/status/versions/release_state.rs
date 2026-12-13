@@ -20,7 +20,7 @@ pub(super) fn warning_of(
     Ok(match &template.pin {
         TemplatePin::Version { version, .. } if *version != latest.version => {
             Some(ProjectWarning::NewerVersion {
-                template: template.name.clone(),
+                template: template.label(),
                 pinned: version.clone(),
                 latest: latest.version.clone(),
             })
@@ -31,7 +31,7 @@ pub(super) fn warning_of(
 
 fn unreleased(template: &AppliedTemplate) -> ProjectWarning {
     ProjectWarning::Unreleased {
-        template: template.name.clone(),
+        template: template.label(),
         commit: template.pin.commit().to_string(),
     }
 }

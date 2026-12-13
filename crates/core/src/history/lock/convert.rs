@@ -10,6 +10,7 @@ impl From<History> for LockFile {
     fn from(history: History) -> Self {
         Self {
             version: FORMAT_VERSION,
+            ctxm_version: Some(env!("CARGO_PKG_VERSION").to_string()),
             folders: history.folders,
             values: history.values,
             defaults: history.defaults,
@@ -26,6 +27,8 @@ impl From<AppliedTemplate> for LockTemplate {
             source: template.source,
             version: template.pin.version().map(ToString::to_string),
             commit: template.pin.commit().to_string(),
+            presets: template.presets,
+            values: template.values,
         }
     }
 }
@@ -49,6 +52,11 @@ impl TryFrom<LockFile> for History {
     type Error = HistoryError;
 
     fn try_from(lock: LockFile) -> Result<Self, HistoryError> {
+        if let Some(version) = &lock.ctxm_version {
+            if !AppliedTemplate::is_pin_field(version) {
+                return Err(HistoryError::InvalidCtxmVersion(version.clone()));
+            }
+        }
         let templates = lock
             .templates
             .into_iter()
@@ -78,6 +86,8 @@ impl TryFrom<LockTemplate> for AppliedTemplate {
             name: template.name,
             source: template.source,
             pin,
+            presets: template.presets,
+            values: template.values,
         })
     }
 }

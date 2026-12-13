@@ -10,7 +10,7 @@ use super::memory_library::MemoryLibrary;
 use super::memory_store::MemoryStore;
 use super::version_support::version;
 use crate::apply::ApplyRequest;
-use crate::draft::{plan_draft, preview_draft, Draft, PreviewRequest};
+use crate::draft::{plan_draft, preview_draft, Draft, DraftInstance, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::ProjectFiles;
 use crate::library::{
@@ -62,8 +62,7 @@ fn apply_request<'a>(
 
 fn draft() -> Draft {
     Draft {
-        templates: vec!["go".to_string()],
-        pins: Default::default(),
+        instances: vec![DraftInstance::plain("go", None)],
         values: BTreeMap::new(),
         commit: "c1c1".to_string(),
         own: Vec::new(),

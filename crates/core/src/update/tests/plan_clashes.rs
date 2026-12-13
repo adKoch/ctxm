@@ -25,7 +25,7 @@ fn clashes_of(
         values: &values,
         project: &project_builtins,
     };
-    let scoped = ScopedUpdate { request, scope };
+    let scoped = ScopedUpdate::plain(request, scope);
     let plan = plan_scoped_update(library.library(), project, &scoped).unwrap();
     read_groups(plan.clashes()).to_vec()
 }
@@ -145,7 +145,7 @@ fn a_commit_pin_at_the_opened_commit_and_a_link_to_a_version_released_there_do_n
         project: &project_builtins,
     };
     let scope = UpdateScope::Only(UpdateTo::Latest);
-    let scoped = ScopedUpdate { request, scope };
+    let scoped = ScopedUpdate::plain(request, scope);
     let project = project_of(templates);
     let plan = plan_scoped_update(library.library(), &project, &scoped).unwrap();
     assert_eq!(plan.clashes(), &PlanClashes::Read(Vec::new()));

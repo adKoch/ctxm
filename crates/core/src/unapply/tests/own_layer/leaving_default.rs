@@ -3,7 +3,7 @@
 //! template's own pin, not at the pin of the templates left.
 
 use super::super::taking_out::setup::builtins;
-use crate::draft::{compose_draft, plan_draft, Draft, OwnFragment, PreviewRequest};
+use crate::draft::{compose_draft, plan_draft, Draft, DraftInstance, OwnFragment, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::tests::pin_support::repinned;
 use crate::history::{ProjectFiles, TemplatePin};
@@ -38,8 +38,10 @@ fn library(default: &str) -> MemoryStore {
 fn applied(default: &str) -> MemoryProject {
     let mut project = MemoryProject::default().with_file("CLAUDE.md", "# Mine\n\nMy notes.\n");
     let draft = Draft {
-        templates: vec!["engine".to_string(), "notes".to_string()],
-        pins: Default::default(),
+        instances: vec![
+            DraftInstance::plain("engine", None),
+            DraftInstance::plain("notes", None),
+        ],
         values: Default::default(),
         commit: "c1c1".to_string(),
         own: vec![OwnFragment {
@@ -83,10 +85,7 @@ fn the_default_the_refusal_gives_is_read_at_the_leaving_templates_own_pin() {
         store: &now,
         releases: &releases,
     };
-    let request = TakeOut {
-        template: "engine",
-        project: &project_builtins,
-    };
+    let request = TakeOut::plain("engine", &project_builtins);
 
     let error = plan_unapplying(library, &project, &request).unwrap_err();
 
