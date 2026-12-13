@@ -15,6 +15,7 @@ mod plan_clashes;
 mod plan_clashes_unread;
 mod refusals;
 mod released_pins;
+mod target_rendering;
 mod together;
 mod up_to_date;
 

@@ -12,6 +12,7 @@ mod pinned_refusals;
 mod plan_clashes;
 mod refusals;
 mod shapes;
+mod target_rendering;
 mod variables;
 
 use std::collections::BTreeMap;

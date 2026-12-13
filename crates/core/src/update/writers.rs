@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 
 use crate::apply::{fragments, ApplyError};
 use crate::history::ManagedFile;
+use crate::rendering::RenderContext;
 use std::slice;
 
 use crate::library::{flatten_listed, Library, Listed};
@@ -16,10 +17,14 @@ use crate::library::{flatten_listed, Library, Listed};
 pub(super) struct Writers(BTreeMap<String, Vec<String>>);
 
 impl Writers {
-    pub fn read(library: Library<'_>, templates: &[Listed]) -> Result<Self, ApplyError> {
+    pub fn read(
+        library: Library<'_>,
+        templates: &[Listed],
+        context: &RenderContext,
+    ) -> Result<Self, ApplyError> {
         let mut writers: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for template in templates {
-            for target in targets_of(library, template)? {
+            for target in targets_of(library, template, context)? {
                 let names = writers.entry(target).or_default();
                 if names.last() != Some(&template.name) {
                     names.push(template.name.clone());
@@ -42,8 +47,13 @@ impl Writers {
 }
 
 /// Every target file of `template`'s fragments, a directory fragment's files included.
-fn targets_of(library: Library<'_>, template: &Listed) -> Result<Vec<String>, ApplyError> {
+fn targets_of(
+    library: Library<'_>,
+    template: &Listed,
+    context: &RenderContext,
+) -> Result<Vec<String>, ApplyError> {
     let entries = flatten_listed(library, slice::from_ref(template))?.entries;
+    let entries = fragments::render_targets(&entries, context)?;
     let files = fragments::read(library, &entries)?;
     Ok(files.into_iter().map(|file| file.entry.target).collect())
 }

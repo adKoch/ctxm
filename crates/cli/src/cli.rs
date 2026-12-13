@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
+use crate::assignment::variable_value;
 use crate::commands::{
     ApplyArguments, ConfigCommand, DiffArguments, DraftCommand, LibraryCommand, TemplateCommand,
     UnapplyArguments, UpdateArguments,
@@ -36,9 +37,15 @@ pub enum Command {
     Templates,
     /// Show what a template would apply: its flattened entries, in order, and its versions.
     Show {
-        /// The template's name, or `<name>@<version>` for what that version would apply.
+        /// The template's name, `<name>@<version>`, or quoted `<name>(p1,p2)[@<version>]`.
         #[arg(value_name = "TEMPLATE[@VERSION]")]
         template: String,
+        /// Apply preset(s) when rendering format-2 targets (comma-separated or repeated; later wins).
+        #[arg(short = 'p', long = "preset", value_name = "PRESET")]
+        presets: Vec<String>,
+        /// A variable value for rendering format-2 targets (repeat for more; a later one wins).
+        #[arg(long = "var", value_name = "NAME=VALUE", value_parser = variable_value)]
+        values: Vec<(String, String)>,
     },
     /// List the project's templates with their versions, warnings of the versions they are at
     /// (never released, a newer version, a link to an older one, two versions writing one entry),

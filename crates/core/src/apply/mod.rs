@@ -70,7 +70,7 @@ fn as_update<'a>(request: &ApplyRequest<'a>) -> UpdateRequest<'a> {
 
 /// The plan of the project's first template, read at the pin `at` records (`choose_pin`), with
 /// the clashes found from the very templates it flattened.
-// One step per stage of the apply reads better than parts taking four arguments each: 23 lines.
+// One step per stage of the apply reads better than parts taking four arguments each: 24 lines.
 fn plan_apply_at(
     library: Library<'_>,
     project: &dyn ProjectFiles,
@@ -80,8 +80,9 @@ fn plan_apply_at(
     let values = project_values(project, &request)?;
     let listed = listed_at(library, std::slice::from_ref(&template), request.commit)?;
     let flattened = flatten_listed(library, &listed)?;
-    let fragments = fragments::read(library, &flattened.entries)?;
     let context = RenderContext::new(&flattened.variables, &values, request.project);
+    let entries = fragments::render_targets(&flattened.entries, &context)?;
+    let fragments = fragments::read(library, &entries)?;
     let rendered = fragments::render(fragments, &context)?;
     let targets = targets::combine(&|path| Ok(project.read(path)?), &rendered)?;
     let folders = missing_folders(project, created_paths(&targets))?;

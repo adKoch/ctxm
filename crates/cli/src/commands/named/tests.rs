@@ -47,3 +47,40 @@ fn the_note_comes_once_after_the_core_text_on_its_own_line_for_several_lines() {
         "rendering failed:\n  first\n  second\nnothing was written"
     );
 }
+
+// catches: apply-with-presets — preset shorthand, versioned shorthand, or comma/repeated -p flags
+// misparsed.
+#[test]
+fn template_with_presets_parses_shorthand_flags_and_versions() {
+    let shorthand = TemplateWithPresets::parse("agent(claude,rust)@1.0", &[]).unwrap();
+    assert_eq!(shorthand.reference.to_string(), "agent@1.0");
+    assert_eq!(shorthand.presets, vec!["claude", "rust"]);
+
+    let flags =
+        TemplateWithPresets::parse("agent", &["claude,rust".to_string(), "extra".to_string()])
+            .unwrap();
+    assert_eq!(flags.reference.to_string(), "agent");
+    assert_eq!(flags.presets, vec!["claude", "rust", "extra"]);
+}
+
+// catches: apply-with-presets — combining template(p1) shorthand with -p, malformed parens, or
+// empty/duplicate/invalid preset lists accepted.
+#[test]
+fn template_with_presets_refuses_combined_shorthand_and_invalid_lists() {
+    let cases = [
+        ("agent(claude)", vec!["rust".to_string()]),
+        ("agent()", vec![]),
+        ("agent(a,a)", vec![]),
+        ("agent(../evil)", vec![]),
+        ("agent(claude", vec![]),
+        ("agent", vec!["a".to_string(), "a".to_string()]),
+        ("agent", vec!["".to_string()]),
+        ("agent", vec!["a,".to_string()]),
+    ];
+    for (text, flags) in cases {
+        assert!(
+            TemplateWithPresets::parse(text, &flags).is_err(),
+            "{text} {flags:?}"
+        );
+    }
+}

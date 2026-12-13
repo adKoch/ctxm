@@ -10,7 +10,7 @@ exit codes).
 | `ctxm apply <template>[@<version>] [--commit <id>] [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | shows what applying the template (its latest version, `<version>`, or pinned to the library commit `<id>`) to the project changes, asks, then writes the files and `.ctxm/` all or nothing; on a project with templates, adds it to them (below) |
 | `ctxm apply [--var <name>=<value>]... [--dry-run \| --yes <identifier>]` | with no template, applies the project's draft (`ctxm draft`): without `--var` it writes exactly what `ctxm draft show` showed; a `--var` value joins the draft's values for this apply and is not saved to the draft. Reviewed and asked as an apply (below) |
 | `ctxm templates` | lists the library's templates, sorted |
-| `ctxm show <template>[@<version>]` | prints the template (as of `<version>` when named) flattened entries in apply order, with target, merge type and source, then its versions, latest first (or `unreleased`) |
+| `ctxm show <template>[@<version>] [-p <preset>]... [--var <name>=<value>]...` | prints the template (as of `<version>` when named) flattened entries in apply order, with target (format-2 targets rendered with defaults, presets and `--var` values, or marked `(unrendered)` when a variable is unfilled), merge type and source, then its versions, latest first (or `unreleased`) |
 | `ctxm status` | names the applied templates with their commits, in the order they were added (a version pin as `coding@2.1-b`, a commit pin as the bare name beside its commit), then the version warnings (below), and lists each managed file (in a project with several templates, or with its own layer, followed by the templates it belongs to and `the project's own` last, as in `CLAUDE.md (game-code, nix, the project's own)`) as `conflicted` (an update left a conflict that `ctxm resolve` has not marked done; shown whatever is on disk), `unchanged`, `modified`, `missing` (deleted locally) or `unreadable` (a symlink, which ctxm never follows, or a folder; the reason follows); exits 2 while a file is conflicted, else 0; exits 1 when a version's release moved or is gone |
 | `ctxm resolve <file>` | marks a conflicted file done once you fixed it: `<file>` is the path as `status` lists it. Refused (exit 1, nothing written) while the file still holds a conflict marker ctxm wrote (a `<<<<<<< ours` line, or a line ending with `\|\|\|\|\|\|\| original` or `>>>>>>> theirs`, as at the end of a file without a final newline; the error names the line), for a file that is not conflicted or not managed, and for one that cannot be read (a symlink). A conflicted file that is missing can be resolved. Only `.ctxm/ctxm.lock` changes; exits 2 while other conflicts are left, else 0 |
 | `ctxm diff [--local \| --incoming] [<file>]` | prints a unified diff from what ctxm wrote (`a/<path>`) to what is on disk (`b/<path>`, or `/dev/null` for a deleted file), for every changed managed file or only `<file>` (a path relative to the project); nothing for unchanged files. `--local` is the default. `--incoming` prints what `ctxm update` would change on disk instead (below) |
@@ -746,7 +746,12 @@ library-warning	links-older	tools	coding	1.0	2.0
 ### `ctxm show`
 `ctxm show <template>` lists the template's versions after its entries, the latest first by number and then by
 release time, as `  2.1-b (commit <c>)`, or the word `unreleased`. `ctxm show <template>@<version>` shows the
-template as it was released at that version; here 1.0, which has no `docs/review.md` yet:
+template as it was released at that version; here 1.0, which has no `docs/review.md` yet. For a format-2 template,
+`entry.target` expressions are rendered using the template's defaults, any presets passed with `-p`/`--preset`
+(comma-separated or repeated; later wins) or quoted `<template>(p1,p2)[@<version>]` shorthand (combining both is
+refused), and any `--var name=value` overrides (later wins). When a target still references an unfilled variable
+(such as `project.name`), human output prints the raw expression followed by `(unrendered)` and `--porcelain` keeps
+the raw expression in the existing `entry` target field rather than failing:
 ```
 $ ctxm show coding
 template coding

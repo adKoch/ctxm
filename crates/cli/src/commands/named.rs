@@ -7,7 +7,9 @@ use std::fmt::Display;
 
 use ctxm_core::apply::ApplyError;
 use ctxm_core::history::{AppliedTemplate, TemplatePin};
-use ctxm_core::library::{escaped, LibraryError, TemplateReference};
+use ctxm_core::library::{
+    check_preset_list, escaped, parse_preset_list, LibraryError, TemplateReference, Version,
+};
 use ctxm_core::update::UpdateTo;
 
 use crate::error::CliError;
@@ -99,6 +101,85 @@ pub fn named_at_pin(applied: &AppliedTemplate) -> String {
         Some(version) => format!("{}@{version}", escaped(&applied.name)),
         None => escaped(&applied.name),
     }
+}
+
+/// A template reference and its ordered preset list, parsed from `<template>[@<version>]` or
+/// `<template>(p1,p2)[@<version>]` plus optional `-p`/`--preset` flags.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TemplateWithPresets {
+    pub reference: TemplateReference,
+    pub presets: Vec<String>,
+}
+
+impl TemplateWithPresets {
+    /// Parses `<template>[@<version>]` or `<template>(p1,p2)[@<version>]` alongside `-p`/`--preset`
+    /// flags, refusing combining shorthand with flags, malformed parentheses, invalid preset names,
+    /// empty lists, or duplicate presets.
+    pub fn parse(text: &str, flag_presets: &[String]) -> Result<Self, CliError> {
+        let (base, version) = split_version(text);
+        let (name, shorthand) = split_shorthand(base)?;
+        let presets = combine_presets(shorthand, flag_presets)?;
+        let reference = match version {
+            Some(version) => TemplateReference::at(name, version)?,
+            None => TemplateReference::parse(name)?,
+        };
+        Ok(Self { reference, presets })
+    }
+}
+
+fn split_version(text: &str) -> (&str, Option<Version>) {
+    let Some((name, last)) = text.rsplit_once('@') else {
+        return (text, None);
+    };
+    match Version::parse(last) {
+        Ok(version) => (name, Some(version)),
+        Err(_) => (text, None),
+    }
+}
+
+fn split_shorthand(base: &str) -> Result<(&str, Option<Vec<String>>), CliError> {
+    if !base.contains(['(', ')']) {
+        return Ok((base, None));
+    }
+    let Some((name, rest)) = base.split_once('(') else {
+        return Err(malformed_shorthand(base));
+    };
+    let Some(inner) = rest.strip_suffix(')') else {
+        return Err(malformed_shorthand(base));
+    };
+    let presets = parse_preset_list(inner).map_err(|error| CliError::Failed(error.to_string()))?;
+    Ok((name, Some(presets)))
+}
+
+fn malformed_shorthand(base: &str) -> CliError {
+    CliError::Failed(format!(
+        "malformed preset shorthand in `{}`: expected `<template>(<preset>,...)`",
+        escaped(base)
+    ))
+}
+
+fn combine_presets(
+    shorthand: Option<Vec<String>>,
+    flag_presets: &[String],
+) -> Result<Vec<String>, CliError> {
+    if shorthand.is_some() && !flag_presets.is_empty() {
+        return Err(CliError::Failed(
+            "cannot combine preset shorthand `template(preset,...)` with `-p`/`--preset`"
+                .to_string(),
+        ));
+    }
+    if let Some(presets) = shorthand {
+        return Ok(presets);
+    }
+    if flag_presets.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut all = Vec::new();
+    for item in flag_presets {
+        all.extend(parse_preset_list(item).map_err(|error| CliError::Failed(error.to_string()))?);
+    }
+    check_preset_list(&all).map_err(|error| CliError::Failed(error.to_string()))?;
+    Ok(all)
 }
 
 #[cfg(test)]

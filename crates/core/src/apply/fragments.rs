@@ -1,11 +1,11 @@
 //! The fragments of a flattened template, one per target file, read and rendered (ADR-007:
 //! render first, then merge).
 
-use crate::history::ProjectError;
+use crate::history::{is_in_history_folder, HistoryError, ProjectError};
 use crate::library::{
     check_relative, escaped, FlatEntry, Library, LibraryStore, OpenedOnce, StoreError,
 };
-use crate::rendering::{FragmentText, RenderContext, Renderer};
+use crate::rendering::{FragmentText, RenderContext, RenderError, Renderer};
 
 use super::error::ApplyError;
 
@@ -25,6 +25,53 @@ pub(crate) struct Fragment {
 pub(crate) struct RenderedFragment {
     pub fragment: Fragment,
     pub rendered: Vec<u8>,
+}
+
+/// Renders every format-2 `entry.target` with the strict sandbox regardless of `entry.render`,
+/// collecting all render failures before failing, then checks every rendered target with
+/// `check_relative` and `.ctxm/` exclusion before directory expansion or grouping (REQ-014 §1.2).
+pub(crate) fn render_targets(
+    entries: &[FlatEntry],
+    context: &RenderContext,
+) -> Result<Vec<FlatEntry>, ApplyError> {
+    let renderer = Renderer::new();
+    let results: Vec<Result<FlatEntry, RenderError>> = entries
+        .iter()
+        .map(|entry| render_entry_target(&renderer, entry, context))
+        .collect();
+    if !results.iter().all(Result::is_ok) {
+        let errors = results.into_iter().filter_map(Result::err).collect();
+        return Err(ApplyError::Render(errors));
+    }
+    let rendered: Vec<FlatEntry> = results.into_iter().flatten().collect();
+    for entry in &rendered {
+        check_target_path(&entry.target)?;
+    }
+    Ok(rendered)
+}
+
+fn render_entry_target(
+    renderer: &Renderer,
+    entry: &FlatEntry,
+    context: &RenderContext,
+) -> Result<FlatEntry, RenderError> {
+    let target = renderer.render_target(entry, context)?;
+    Ok(FlatEntry {
+        target,
+        ..entry.clone()
+    })
+}
+
+/// Refuses any target path that is not canonical relative or lies inside `.ctxm/`.
+pub(crate) fn check_target_path(path: &str) -> Result<(), ApplyError> {
+    check_relative(path).map_err(|problem| ProjectError::UnsafePath {
+        path: path.to_string(),
+        problem,
+    })?;
+    if is_in_history_folder(path) {
+        return Err(HistoryError::InsideHistoryFolder(path.to_string()).into());
+    }
+    Ok(())
 }
 
 /// Every fragment file of `entries`, in template order, each read where its entry says
@@ -81,10 +128,7 @@ fn entry_for_file(directory: &FlatEntry, file: &str) -> Result<FlatEntry, ApplyE
         .and_then(|rest| rest.strip_prefix('/'))
         .ok_or_else(|| outside_directory(file))?;
     let target = format!("{}/{inside}", directory.target);
-    check_relative(&target).map_err(|problem| ProjectError::UnsafePath {
-        path: target.clone(),
-        problem,
-    })?;
+    check_target_path(&target)?;
     Ok(FlatEntry {
         fragment: file.to_string(),
         target,

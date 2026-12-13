@@ -103,7 +103,7 @@ fn plan_files(
     let listed = listed_at(library, &history.templates, whole.request.commit)?;
     let rendered = render(library, whole, &listed, &history.values)?;
     history.defaults = own_layer_defaults(whole.own, &rendered.template_variables);
-    let writers = Writers::read(library, &listed)?;
+    let writers = Writers::read(library, &listed, &rendered.context)?;
     let reading = reading_before(project, whole, &writers);
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered.fragments)?;
     let files = decide(&reading, theirs)?;
@@ -146,10 +146,11 @@ fn history_after(whole: &Whole) -> History {
     }
 }
 
-/// A whole's fragments rendered, and the templates' variable defaults they were rendered with.
+/// A whole's fragments rendered, the templates' variable defaults, and the active render context.
 struct RenderedWhole {
     fragments: Vec<RenderedFragment>,
     template_variables: BTreeMap<String, String>,
+    context: RenderContext,
 }
 
 /// The whole's fragments, each template read as `listed` says, rendered with the history's values
@@ -165,11 +166,13 @@ fn render(
         folder: whole.recording.own_folder(),
     };
     let flattened = flatten_listed_with_own(library, listed, own)?;
-    let fragments = read_fragments(library, flattened.entries, whole.own)?;
     let context = RenderContext::new(&flattened.variables, values, whole.request.project);
+    let entries = fragments::render_targets(&flattened.entries, &context)?;
+    let fragments = read_fragments(library, entries, whole.own)?;
     Ok(RenderedWhole {
         fragments: fragments::render(fragments, &context)?,
         template_variables: flattened.variables,
+        context,
     })
 }
 
