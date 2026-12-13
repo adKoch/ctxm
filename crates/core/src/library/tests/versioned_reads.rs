@@ -9,7 +9,7 @@ use super::changed_since_release::{
     released_copies, released_targets, ChangedSinceRelease, ReadFile,
 };
 use crate::apply::ApplyRequest;
-use crate::draft::{preview_draft, Draft, PreviewRequest};
+use crate::draft::{preview_draft, Draft, DraftInstance, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::ProjectFiles;
 use crate::library::{compose_copy, CopyError, CopyRequest};
@@ -102,8 +102,7 @@ fn updating_reads_the_release_as_applying_does() {
 fn a_draft_preview_reads_the_release() {
     let (library, project) = (ChangedSinceRelease::new(), builtins());
     let draft = Draft {
-        templates: vec!["game".to_string()],
-        pins: Default::default(),
+        instances: vec![DraftInstance::plain("game", None)],
         values: BTreeMap::new(),
         commit: "c1c1".to_string(),
         own: Vec::new(),

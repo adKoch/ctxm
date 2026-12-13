@@ -3,7 +3,7 @@
 
 use super::super::taking_out::setup::{builtins, library};
 use super::super::unapplying;
-use crate::draft::{compose_draft, plan_draft, Draft, OwnFragment, PreviewRequest};
+use crate::draft::{compose_draft, plan_draft, Draft, DraftInstance, OwnFragment, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::ProjectFiles;
 use crate::library::Library;
@@ -16,8 +16,10 @@ pub const OWN_RULE: &str = ".claude/rules/project.md";
 pub fn applied(templates: &[&str]) -> MemoryProject {
     let mut project = MemoryProject::default().with_file("CLAUDE.md", "# Mine\n\nMy notes.\n");
     let draft = Draft {
-        templates: templates.iter().map(|name| name.to_string()).collect(),
-        pins: Default::default(),
+        instances: templates
+            .iter()
+            .map(|name| DraftInstance::plain(*name, None))
+            .collect(),
         values: [("team".to_string(), "core".to_string())].into(),
         commit: "c1c1".to_string(),
         own: vec![

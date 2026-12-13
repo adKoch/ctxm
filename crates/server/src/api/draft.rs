@@ -75,7 +75,7 @@ fn answer(project: &Project, draft: &Draft, preview: DraftPreview) -> DraftPrevi
     let own = draft.own.iter().map(|fragment| Label::of(&fragment.target));
     DraftPreviewAnswer {
         project: Label::of(&project.path),
-        templates: Label::all(&draft.templates),
+        templates: Label::all(&draft.template_labels()),
         own: own.collect(),
         library_changed: preview.library_changed(),
         changed_templates: Label::all(&preview.changed_templates),

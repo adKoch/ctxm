@@ -10,11 +10,7 @@ use crate::library::tests::two_versions_support::{linking, TwoVersions};
 use crate::library::tests::version_support::version;
 
 fn applied(name: &str, pin: TemplatePin) -> AppliedTemplate {
-    AppliedTemplate {
-        name: name.to_string(),
-        source: "local".to_string(),
-        pin,
-    }
+    AppliedTemplate::plain(name.to_string(), "local".to_string(), pin)
 }
 
 fn at_version(library: &TwoVersions, template: &str, text: &str) -> AppliedTemplate {

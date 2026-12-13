@@ -22,8 +22,8 @@ mod tests;
 
 pub use apply::{plan_draft, DraftPlan};
 pub use error::DraftError;
-pub use model::{Draft, OwnFragment};
-pub use pinned::pin_for_draft;
+pub use model::{Draft, DraftInstance, OwnFragment};
+pub use pinned::{pin_for_draft, pin_instance_for_draft};
 pub use preview::{preview_draft, DraftPreview, PreviewError, PreviewFile, PreviewRequest};
 pub use start::start_draft;
 pub use store::{compose_draft, compose_draft_removal, read_draft};

@@ -66,19 +66,19 @@ fn value_shown(value: &str) -> String {
 }
 
 fn templates(draft: &Draft) -> String {
-    if draft.templates.is_empty() {
+    if draft.instances.is_empty() {
         return "none yet (add one with `ctxm draft add <template>`)".to_string();
     }
-    let names = draft.templates.iter().map(|name| escaped(name));
+    let names = draft.instances.iter().map(|i| escaped(&i.label()));
     names.collect::<Vec<_>>().join(", ")
 }
 
 /// `  pins: coding@2.1-b, nix (commit <c>)`: the pin of each template the draft holds one for, in
 /// the draft's order; none when no template is pinned.
 fn pins_line(draft: &Draft) -> Option<String> {
-    let pinned = draft.templates.iter().filter_map(|name| {
-        let pin = draft.pins.get(name)?;
-        Some(pin_named(name, pin))
+    let pinned = draft.instances.iter().filter_map(|instance| {
+        let pin = instance.pin.as_ref()?;
+        Some(pin_named(&instance.label(), pin))
     });
     let pinned: Vec<String> = pinned.collect();
     (!pinned.is_empty()).then(|| format!("  pins: {}", pinned.join(", ")))

@@ -3,8 +3,8 @@
 
 use std::fmt;
 
-use crate::history::{PinProblem, ProjectError};
-use crate::library::{escaped, PathProblem, VariableProblem};
+use crate::history::{AmbiguousInstance, PinProblem, ProjectError};
+use crate::library::{escaped, PathProblem, PresetError, VariableProblem};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DraftError {
@@ -14,6 +14,12 @@ pub enum DraftError {
     /// A key the draft holds is read only from the format version that added it.
     NeedsVersion {
         key: &'static str,
+        version: u32,
+    },
+    /// A key from an older format version is replaced by `by` from format version `version`.
+    KeyReplaced {
+        key: &'static str,
+        by: &'static str,
         version: u32,
     },
     UnsupportedVersion(u32),
@@ -33,6 +39,13 @@ pub enum DraftError {
         template: String,
         problem: PinProblem,
     },
+    /// A drafted instance's preset list breaks the preset grammar or repeats a preset.
+    InvalidPreset {
+        template: String,
+        problem: PresetError,
+    },
+    /// A bare template name matched no plain instance while preset instances exist.
+    Ambiguous(AmbiguousInstance),
     /// A commit that is empty or has characters a commit id never has.
     InvalidCommit(String),
     /// A value name a template could not reach, or a reserved one (`library::variables`).
@@ -80,6 +93,10 @@ impl fmt::Display for DraftError {
                 formatter,
                 "draft.toml is invalid: `{key}` needs format version {version}"
             ),
+            Self::KeyReplaced { key, by, version } => write!(
+                formatter,
+                "draft.toml is invalid: `{key}` is replaced by `{by}` from format version {version}"
+            ),
             Self::UnsupportedVersion(found) => write!(
                 formatter,
                 "draft.toml has format version {found}, which this ctxm cannot read"
@@ -99,6 +116,12 @@ impl fmt::Display for DraftError {
                 "draft template `{}` has a pin that is refused: {problem}",
                 escaped(template)
             ),
+            Self::InvalidPreset { template, problem } => write!(
+                formatter,
+                "draft template `{}` has presets that are refused: {problem}",
+                escaped(template)
+            ),
+            Self::Ambiguous(error) => error.fmt(formatter),
             Self::DuplicateTemplate(name) => write!(
                 formatter,
                 "draft template `{}` is listed twice",

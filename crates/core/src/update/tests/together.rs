@@ -90,11 +90,11 @@ fn applied_together() -> MemoryProject {
 
 fn list_b(project: &mut MemoryProject) {
     let mut history = load_history(project).unwrap().unwrap();
-    history.templates.push(AppliedTemplate {
-        name: "b".to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit("c1c1".to_string()),
-    });
+    history.templates.push(AppliedTemplate::plain(
+        "b".to_string(),
+        "local".to_string(),
+        TemplatePin::Commit("c1c1".to_string()),
+    ));
     let lock = compose_update(&history.sorted(), &UpdatedFiles::default()).unwrap();
     project.write_all(&lock).unwrap();
 }

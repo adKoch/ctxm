@@ -12,6 +12,7 @@ TSK-167); several templates per project: ADR-022, REQ-009; the commands that use
 | Item | What it covers |
 |---|---|
 | `ctxm-folder/` | `.ctxm/`: lock, base, rendered, current; what the lock holds |
+| `instances.md` | Structured `(template, presets)` identity, bare-name resolution, per-instance planning, and shared targets |
 | `version-pins/` | Each template's pin: a version and its commit, or a commit; the lock's format 8, its checks, a moved release refused |
 | `project-files/` | The `ProjectFiles` port: all-or-nothing writes, paths that stay inside the project (`README.md`); what a write refuses and how it rolls back (`write-refusals.md`); the folders an apply created (`created-folders.md`) |
 | `plans/` | Planning an apply, an update, an unapply: what each plan holds and refuses |

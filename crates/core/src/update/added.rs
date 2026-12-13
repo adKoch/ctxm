@@ -31,6 +31,7 @@ pub(crate) fn plan_added_at(
     added_at: AddedAt,
 ) -> Result<UpdatePlan, ApplyError> {
     let AddedAt { added, template } = added_at;
+    let label = template.label();
     let mut pins = added.before.templates.clone();
     pins.push(template);
     let chosen = Chosen {
@@ -38,7 +39,7 @@ pub(crate) fn plan_added_at(
         downgrades: Vec::new(),
     };
     let mut templates = template_names(&added.before);
-    templates.push(added.request.template.to_string());
+    templates.push(label);
     let own = read_own_layer(project, &added.before)?;
     let whole = Whole {
         before: added.before,

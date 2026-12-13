@@ -67,11 +67,11 @@ fn a_resolved_record_escapes_the_path_and_counts_what_is_left() {
 }
 
 fn rust() -> AppliedTemplate {
-    AppliedTemplate {
-        name: "rust".to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit("b2".to_string()),
-    }
+    AppliedTemplate::plain(
+        "rust".to_string(),
+        "local".to_string(),
+        TemplatePin::Commit("b2".to_string()),
+    )
 }
 
 #[test]

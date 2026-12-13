@@ -37,11 +37,7 @@ pub fn at_commit(name: &str, commit: &str) -> AppliedTemplate {
 }
 
 fn pinned(name: &str, pin: TemplatePin) -> AppliedTemplate {
-    AppliedTemplate {
-        name: name.to_string(),
-        source: "local".to_string(),
-        pin,
-    }
+    AppliedTemplate::plain(name.to_string(), "local".to_string(), pin)
 }
 
 /// A project whose lock lists `templates` in order and manages no file.

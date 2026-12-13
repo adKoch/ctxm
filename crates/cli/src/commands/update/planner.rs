@@ -99,16 +99,16 @@ impl<'a> Planner<'a> {
     /// The core moves the templates the request names to the pins it chooses.
     pub fn plan(&self) -> Result<UpdatePlan, CliError> {
         let builtins = project_builtins()?;
-        let scoped = ScopedUpdate {
-            request: UpdateRequest {
+        let scoped = ScopedUpdate::plain(
+            UpdateRequest {
                 template: &self.requested.name,
                 source: &self.requested.source,
                 commit: &self.commit,
                 values: &self.values,
                 project: &builtins,
             },
-            scope: self.moves.scope(),
-        };
+            self.moves.scope(),
+        );
         plan_scoped_update(Library::of(self.library), &project(), &scoped).map_err(refused)
     }
 

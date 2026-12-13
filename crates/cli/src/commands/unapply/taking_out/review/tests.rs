@@ -21,11 +21,11 @@ fn updated(change: UpdateChange) -> UpdatedFile {
 }
 
 fn applied(name: &str) -> AppliedTemplate {
-    AppliedTemplate {
-        name: name.to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit("c1".to_string()),
-    }
+    AppliedTemplate::plain(
+        name.to_string(),
+        "local".to_string(),
+        TemplatePin::Commit("c1".to_string()),
+    )
 }
 
 #[test]

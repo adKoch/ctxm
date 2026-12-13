@@ -91,6 +91,7 @@ impl Unapplying for TakingOut<'_> {
         let builtins = project_builtins()?;
         let request = TakeOut {
             template: &self.template.name,
+            presets: &self.template.presets,
             project: &builtins,
         };
         match plan_unapplying(Library::of(self.library), &project(), &request) {

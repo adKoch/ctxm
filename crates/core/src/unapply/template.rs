@@ -1,14 +1,15 @@
-//! Taking one template out of a project (REQ-009 §2.2, ADR-022 §2). With other templates left,
-//! they are planned as one whole like an update, at their pin: files only the template wrote get
-//! their originals back, or stay as the owner left them and are no longer managed (REQ-009 §6.2:
-//! the template always leaves), shared files keep the others' parts and the owner's edits. The
-//! last template is unapplied as before, without the library.
+//! Taking one template instance out of a project (REQ-009 §2.2, ADR-022 §2, REQ-014 §3). With
+//! other instances left, they are planned as one whole like an update, at their pins: files only
+//! the leaving instance wrote are given back, shared files keep the others' parts and the owner's
+//! edits. The last instance is unapplied as before, without the library.
 
 use std::collections::BTreeMap;
 use std::slice;
 
 use crate::apply::ApplyError;
-use crate::history::{check_version_pins, load_history, AppliedTemplate, History, ProjectFiles};
+use crate::history::{
+    check_version_pins, load_history, AppliedTemplate, History, ProjectFiles, TemplateInstance,
+};
 use crate::library::{flatten_listed, Library};
 use crate::rendering::ProjectBuiltins;
 use crate::update::{listed_at, plan_taken_out, TakenOut, UpdatePlan, UpdateRequest};
@@ -18,44 +19,61 @@ use super::given_back::release;
 use super::plan::UnapplyPlan;
 use super::{plan_unapply, refuse_conflicted, UnapplyRequest};
 
-/// A template to take out of a project.
+/// A template instance to take out of a project.
 #[derive(Debug, Clone, Copy)]
 pub struct TakeOut<'a> {
     pub template: &'a str,
+    /// Ordered presets of the instance to take out; empty targets the plain instance.
+    pub presets: &'a [String],
     /// Renders the templates left, as their update does.
     pub project: &'a ProjectBuiltins,
 }
 
-/// The plan of taking a template out.
+impl<'a> TakeOut<'a> {
+    /// A plain template instance to take out (no presets).
+    pub fn plain(template: &'a str, project: &'a ProjectBuiltins) -> Self {
+        Self {
+            template,
+            presets: &[],
+            project,
+        }
+    }
+
+    pub fn instance(&self) -> TemplateInstance {
+        TemplateInstance::new(self.template, self.presets.to_vec())
+    }
+}
+
+/// The plan of taking a template instance out.
 #[derive(Debug)]
 pub enum Unapplying {
-    /// It was the project's last template: the unapply of every file of it.
+    /// It was the project's last instance: the unapply of every file of it.
     Last(UnapplyPlan),
-    /// The templates left, planned as their update at their pin: shared files can be left
+    /// The instances left, planned as their update at their pins: shared files can be left
     /// conflicted, as an update leaves them.
     Others(UpdatePlan),
 }
 
-/// The plan of taking `request.template` out of the project, or the one reason it cannot be
-/// planned. `library` must be at the pin of the templates left (`pin_after`); it is not read
-/// when the template is the last. A template left that is pinned to a version is checked against
-/// the version's release first (`check_version_pins`). Nothing is written: the project is only
-/// read.
+/// The plan of taking `request` out of the project, or the one reason it cannot be planned.
+/// `library` must be at the pin of the templates left (`pin_after_instance`); it is not read when
+/// the instance is the last. Nothing is written: the project is only read.
 pub fn plan_unapplying(
     library: Library<'_>,
     project: &dyn ProjectFiles,
     request: &TakeOut,
 ) -> Result<Unapplying, UnapplyError> {
-    let unapply = UnapplyRequest::Template(request.template);
+    let target = request.instance();
+    let unapply = UnapplyRequest::Instance(&target);
     let before = unappliable_history(project, unapply)?;
-    let others = templates_left(&before, request.template);
+    let others = templates_left(&before, &target);
     let Some(first_left) = others.first() else {
         return plan_unapply(project, unapply, request.project).map(Unapplying::Last);
     };
     check_version_pins(library.releases, &others).map_err(UnapplyError::Pin)?;
-    let leaving = read_leaving(&before, request.template, first_left);
+    let leaving = read_leaving(&before, &target, first_left);
     let values = BTreeMap::new();
     let out = TakenOut {
+        target,
         request: update_request(request, first_left, &values),
         before,
         give_back: release,
@@ -65,7 +83,7 @@ pub fn plan_unapplying(
     Ok(Unapplying::Others(plan))
 }
 
-/// The update of the templates left, read at the pin of the first of them (`pin_after`).
+/// The update of the templates left, read at the pin of the first of them (`pin_after_instance`).
 fn update_request<'a>(
     request: &TakeOut<'a>,
     first_left: &'a AppliedTemplate,
@@ -80,8 +98,7 @@ fn update_request<'a>(
     }
 }
 
-/// The history, when it lists the template and none of its files is left conflicted by an
-/// update (as `plan_unapply` refuses them).
+/// The history, when it lists the instance and none of its files is left conflicted by an update.
 fn unappliable_history(
     project: &dyn ProjectFiles,
     unapply: UnapplyRequest,
@@ -91,59 +108,70 @@ fn unappliable_history(
     Ok(before)
 }
 
-/// The pin the templates left after `template` is taken out are planned at: that of the first
-/// of them, the library being opened at its commit; each of the others is read at its own pin.
-/// `None` when no other template is left.
+/// The pin the templates left after plain `template` is taken out are planned at.
 pub fn pin_after<'h>(history: &'h History, template: &str) -> Option<&'h AppliedTemplate> {
-    let mut templates = history.templates.iter();
-    templates.find(|applied| applied.name != template)
+    pin_after_instance(history, &TemplateInstance::plain(template))
 }
 
-/// The templates of `history` but `template`, in its order: the templates left once it is out.
-fn templates_left(history: &History, template: &str) -> Vec<AppliedTemplate> {
-    let others = history
+/// The pin the templates left after `target` is taken out are planned at: that of the first of
+/// them, the library being opened at its commit; each of the others is read at its own pin.
+/// `None` when no other instance is left.
+pub fn pin_after_instance<'h>(
+    history: &'h History,
+    target: &TemplateInstance,
+) -> Option<&'h AppliedTemplate> {
+    history
         .templates
         .iter()
-        .filter(|applied| applied.name != template);
-    others.cloned().collect()
+        .find(|applied| !applied.matches_instance(target))
 }
 
-/// The template taken out, as the project records it, and the commit the library is opened at
-/// for the templates left (`pin_after`).
+/// The instances of `history` except `target`, in project order.
+fn templates_left(history: &History, target: &TemplateInstance) -> Vec<AppliedTemplate> {
+    history
+        .templates
+        .iter()
+        .filter(|applied| !applied.matches_instance(target))
+        .cloned()
+        .collect()
+}
+
+/// The instance taken out, as the project records it, and the commit the library is opened at
+/// for the instances left (`pin_after_instance`).
 struct Leaving<'a> {
     template: AppliedTemplate,
     opened: &'a str,
 }
 
-/// The template `name` as `history` records it, read beside `first_left`.
-fn read_leaving<'a>(history: &History, name: &str, first_left: &'a AppliedTemplate) -> Leaving<'a> {
-    let mut templates = history.templates.iter();
-    let template = templates.find(|applied| applied.name == name).cloned();
+fn read_leaving<'a>(
+    history: &History,
+    target: &TemplateInstance,
+    first_left: &'a AppliedTemplate,
+) -> Leaving<'a> {
+    let template = history
+        .templates
+        .iter()
+        .find(|applied| applied.matches_instance(target))
+        .cloned();
     Leaving {
         template: template
-            .expect("`unappliable_history` refused a template the history does not list"),
+            .expect("`unappliable_history` refused an instance the history does not list"),
         opened: first_left.pin.commit(),
     }
 }
 
-/// A failure of planning the templates left. A variable nothing fills once the template is out
-/// was filled by its default, as the last plan read the template at its own pin: that refusal
-/// says how to keep a value for it, and the default that keeps the text as rendered.
 fn planning_error(library: Library<'_>, leaving: &Leaving, error: ApplyError) -> UnapplyError {
     let unfilled = unfilled_variables(&error);
     if unfilled.is_empty() {
         return UnapplyError::Plan(error);
     }
     UnapplyError::DefaultLeaves {
-        template: leaving.template.name.clone(),
+        template: leaving.template.label(),
         defaults: defaults_of(library, leaving, &unfilled),
         error: Box::new(error),
     }
 }
 
-/// The default the leaving template gives each of `names`, read at its own pin: the templates
-/// left may be pinned where its default differs. A name it declares none for is left out, and so
-/// is every name when the template cannot be read there (the advice still stands without them).
 fn defaults_of(
     library: Library<'_>,
     leaving: &Leaving,

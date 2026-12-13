@@ -37,8 +37,13 @@ pub(super) fn identify(inputs: &UnapplyInputs) -> String {
 }
 
 fn hash_request(hash: &mut Fingerprint, request: UnapplyRequest) {
+    let label;
     let (kind, name) = match request {
         UnapplyRequest::Template(name) => ("template", name),
+        UnapplyRequest::Instance(instance) => {
+            label = instance.label();
+            ("template", label.as_str())
+        }
         UnapplyRequest::Everything => ("everything", ""),
         UnapplyRequest::File(path) => ("file", path),
         UnapplyRequest::TakeOriginal(path) => ("take-original", path),

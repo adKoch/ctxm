@@ -6,6 +6,7 @@ mod attribution;
 mod attribution_merge_types;
 mod code_marks;
 mod identity;
+mod instances;
 mod pinned;
 mod pinned_added;
 mod pinned_refusals;

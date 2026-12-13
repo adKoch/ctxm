@@ -88,7 +88,7 @@ fn changed_templates(request: &PreviewRequest) -> Vec<String> {
     if draft.commit == request.commit {
         return Vec::new();
     }
-    draft.unpinned().cloned().collect()
+    draft.unpinned().collect()
 }
 
 /// The rules of a stored draft, and at least one template: a lock without templates is an
@@ -96,7 +96,7 @@ fn changed_templates(request: &PreviewRequest) -> Vec<String> {
 /// unapplied. A stored draft may still be empty while it is being made.
 fn check_applicable(draft: &Draft) -> Result<(), PreviewError> {
     draft.validate().map_err(PreviewError::Draft)?;
-    match draft.templates.is_empty() {
+    match draft.instances.is_empty() {
         true => Err(PreviewError::NoTemplate),
         false => Ok(()),
     }
@@ -132,16 +132,20 @@ fn drafting(
 
 fn pins_of(request: &PreviewRequest) -> Vec<AppliedTemplate> {
     let draft = request.draft;
-    let pinned = draft.templates.iter().map(|name| AppliedTemplate {
-        name: name.clone(),
-        source: request.source.to_string(),
-        pin: draft
-            .pins
-            .get(name)
-            .cloned()
-            .unwrap_or_else(|| TemplatePin::Commit(request.commit.to_string())),
-    });
-    pinned.collect()
+    draft
+        .instances
+        .iter()
+        .map(|instance| AppliedTemplate {
+            name: instance.name.clone(),
+            source: request.source.to_string(),
+            pin: instance
+                .pin
+                .clone()
+                .unwrap_or_else(|| TemplatePin::Commit(request.commit.to_string())),
+            presets: instance.presets.clone(),
+            values: instance.values.clone(),
+        })
+        .collect()
 }
 
 /// The draft's templates and own layer as one whole onto the project's history, the draft's
@@ -154,7 +158,7 @@ fn drafted<'a>(
     let draft = request.draft;
     Ok(Drafted {
         before: load_history(project)?.unwrap_or_default(),
-        templates: draft.templates.clone(),
+        templates: draft.template_labels(),
         own: &draft.own,
         request: UpdateRequest {
             template: "",

@@ -20,11 +20,14 @@ pub(crate) struct Fragment {
     pub executable: bool,
 }
 
-/// A fragment with the bytes that are merged into its target.
+/// A fragment with the bytes that are merged into its target, plus the canonical instance label
+/// that emitted it (`owner`) and the attribution label for `LineMark::Layer` (`mark`).
 #[derive(Debug, Clone)]
 pub(crate) struct RenderedFragment {
     pub fragment: Fragment,
     pub rendered: Vec<u8>,
+    pub owner: String,
+    pub mark: String,
 }
 
 /// Renders every format-2 `entry.target` with the strict sandbox regardless of `entry.render`,
@@ -162,7 +165,15 @@ pub(crate) fn render(
     Ok(fragments
         .into_iter()
         .zip(outputs)
-        .map(|(fragment, rendered)| RenderedFragment { fragment, rendered })
+        .map(|(fragment, rendered)| {
+            let source = fragment.entry.source.clone();
+            RenderedFragment {
+                fragment,
+                rendered,
+                owner: source.clone(),
+                mark: source,
+            }
+        })
         .collect())
 }
 

@@ -148,9 +148,10 @@ pub fn resolve(error: ResolveError) -> ApiError {
 /// named, so a new one fails to build here until it has its word.
 pub fn update(error: UpdateError) -> ApiError {
     match &error {
-        UpdateError::Pin(_) | UpdateError::NotApplied(_) | UpdateError::Plan(_) => {
-            plan_refused(error.to_string())
-        }
+        UpdateError::Pin(_)
+        | UpdateError::NotApplied(_)
+        | UpdateError::Ambiguous(_)
+        | UpdateError::Plan(_) => plan_refused(error.to_string()),
     }
 }
 

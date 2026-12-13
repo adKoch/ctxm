@@ -118,10 +118,8 @@ fn a_template_left_after_taking_one_out_is_read_at_its_own_pin() {
     let library = Pinned::new();
     let current = TemplatePin::Commit(library.commits[2].clone());
     let project = repinned(library.applied(), "b", current);
-    let request = TakeOut {
-        template: "a",
-        project: &super::builtins(),
-    };
+    let project_builtins = super::builtins();
+    let request = TakeOut::plain("a", &project_builtins);
 
     let planned = plan_unapplying(library.library(), &project, &request).unwrap();
 
@@ -140,10 +138,8 @@ fn a_version_pin_left_after_taking_one_out_is_read_at_its_release() {
     let library = Pinned::new();
     let to_second = only(UpdateTo::Version(version("2.0")));
     let project = library.updated(library.applied_in(["b", "a", "c"]), "a", to_second);
-    let request = TakeOut {
-        template: "c",
-        project: &super::builtins(),
-    };
+    let project_builtins = super::builtins();
+    let request = TakeOut::plain("c", &project_builtins);
 
     let planned = plan_unapplying(library.library_at_first(), &project, &request).unwrap();
 

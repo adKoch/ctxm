@@ -41,11 +41,11 @@ fn a_new_target_gets_its_fragment_as_it_is_and_has_no_base() {
 fn the_history_names_the_template_its_commit_and_the_project_values() {
     let plan = plan_go(&go_library(), &project_with_claude_md()).unwrap();
 
-    let template = AppliedTemplate {
-        name: "go".to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit("c0ffee1".to_string()),
-    };
+    let template = AppliedTemplate::plain(
+        "go".to_string(),
+        "local".to_string(),
+        TemplatePin::Commit("c0ffee1".to_string()),
+    );
     assert_eq!(plan.history().templates, vec![template]);
     assert_eq!(plan.history().values, values(&[("lang", "go")]));
 }

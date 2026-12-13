@@ -82,10 +82,7 @@ pub fn plan_out<Adapter: LibraryStore + ReleaseStore>(
     template: &str,
 ) -> Result<Unapplying, UnapplyError> {
     let project_builtins = builtins();
-    let request = TakeOut {
-        template,
-        project: &project_builtins,
-    };
+    let request = TakeOut::plain(template, &project_builtins);
     plan_unapplying(Library::of(library), project, &request)
 }
 

@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::apply::ApplyError;
-use crate::history::{HistoryError, PinError, ProjectError};
+use crate::history::{AmbiguousInstance, HistoryError, PinError, ProjectError};
 use crate::library::escaped;
 use crate::rendering::RenderError;
 
@@ -12,6 +12,8 @@ use crate::rendering::RenderError;
 pub enum UnapplyError {
     /// The project has no history of the template.
     NotApplied(String),
+    /// A bare template name matched no plain instance while preset instances exist.
+    Ambiguous(AmbiguousInstance),
     /// The project has no history: there is no template to take out.
     NothingApplied,
     /// The history lists no such file.
@@ -55,6 +57,7 @@ impl fmt::Display for UnapplyError {
                 "template `{}` is not applied to this project",
                 escaped(template)
             ),
+            Self::Ambiguous(error) => error.fmt(formatter),
             Self::NothingApplied => formatter.write_str("no template is applied to this project"),
             Self::NotManaged(path) => write!(
                 formatter,

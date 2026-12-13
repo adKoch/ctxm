@@ -57,6 +57,7 @@ pub use layer::LayerPin;
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
 pub use manifest::{FragmentItem, Item, Manifest, TemplateFormat};
 pub(crate) use opened_once::OpenedOnce;
+pub(crate) use own::own_entries;
 pub use own::{flatten_listed_with_own, flatten_with_own, OwnLayer, OWN_LAYER};
 pub use paths::{check_relative, check_storable, escaped, escaped_within, PathProblem};
 pub use presets::{

@@ -1,51 +1,59 @@
 //! Checks a draft before it is stored and after it is read: a committed draft is input from
 //! outside the program, so it gets the checks a lock does (ADR-008).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::error::DraftError;
-use super::model::Draft;
+use super::model::{Draft, DraftInstance};
 use crate::history::{
     is_in_history_folder, pin_problem, AppliedTemplate, FileChange, ProjectError, WritePlan,
 };
-use crate::library::{check_relative, problem_with};
+use crate::library::{check_preset_list, check_relative, problem_with};
 
 impl Draft {
     pub fn validate(&self) -> Result<(), DraftError> {
-        check_templates(&self.templates)?;
-        check_pins(self)?;
+        check_instances(&self.instances)?;
         check_commit(&self.commit)?;
-        check_values(self)?;
+        check_values(&self.values)?;
         check_targets(self)
     }
 }
 
-/// Template names follow the lock's rule (`check_relative`); each is added once.
-fn check_templates(templates: &[String]) -> Result<(), DraftError> {
-    let mut seen = BTreeSet::new();
-    for name in templates {
-        check_relative(name).map_err(|problem| DraftError::InvalidTemplate {
-            name: name.clone(),
-            problem,
-        })?;
-        if !seen.insert(name.as_str()) {
-            return Err(DraftError::DuplicateTemplate(name.clone()));
+/// Template names follow the lock's rule (`check_relative`), presets follow `[A-Za-z0-9_-]+`,
+/// pins follow the lock's rule, and each `(template, presets)` pair appears at most once.
+fn check_instances(instances: &[DraftInstance]) -> Result<(), DraftError> {
+    let mut seen_instances = BTreeSet::new();
+    let mut seen_labels = BTreeSet::new();
+    for instance in instances {
+        check_instance(instance)?;
+        let label = instance.label();
+        if !seen_instances.insert(instance.instance()) || !seen_labels.insert(label.clone()) {
+            return Err(DraftError::DuplicateTemplate(label));
         }
     }
     Ok(())
 }
 
-/// Each pin of a listed template follows the rules a lock's pin is held to. A pin of a template
-/// the draft does not list counts for nothing and is not stored (`format.rs`), so removing a
-/// template needs no second edit, and its pin is not checked.
-fn check_pins(draft: &Draft) -> Result<(), DraftError> {
-    for (name, pin) in draft.listed_pins() {
+fn check_instance(instance: &DraftInstance) -> Result<(), DraftError> {
+    check_relative(&instance.name).map_err(|problem| DraftError::InvalidTemplate {
+        name: instance.name.clone(),
+        problem,
+    })?;
+    if !instance.presets.is_empty() {
+        check_preset_list(&instance.presets).map_err(|problem| DraftError::InvalidPreset {
+            template: instance.name.clone(),
+            problem,
+        })?;
+    }
+    if let Some(pin) = &instance.pin {
         if let Some(problem) = pin_problem(pin) {
-            let template = name.clone();
-            return Err(DraftError::InvalidPin { template, problem });
+            return Err(DraftError::InvalidPin {
+                template: instance.name.clone(),
+                problem,
+            });
         }
     }
-    Ok(())
+    check_values(&instance.values)
 }
 
 /// The commit the draft was made at is only shown and compared, never opened or recorded (a lock's
@@ -57,8 +65,8 @@ fn check_commit(commit: &str) -> Result<(), DraftError> {
     Err(DraftError::InvalidCommit(commit.to_string()))
 }
 
-fn check_values(draft: &Draft) -> Result<(), DraftError> {
-    for name in draft.values.keys() {
+fn check_values(values: &BTreeMap<String, String>) -> Result<(), DraftError> {
+    for name in values.keys() {
         if let Some(problem) = problem_with(name) {
             let name = name.clone();
             return Err(DraftError::InvalidValue { name, problem });

@@ -8,6 +8,7 @@ mod applying_kept;
 mod applying_refusals;
 mod applying_setup;
 mod given;
+mod instances;
 mod pinned;
 mod pinned_adding;
 mod pinned_started;
@@ -21,7 +22,7 @@ mod removal;
 mod round_trip;
 mod start;
 
-use crate::draft::{compose_draft, Draft, OwnFragment};
+use crate::draft::{compose_draft, Draft, DraftInstance, OwnFragment};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::ProjectFiles;
 use crate::MergeType;
@@ -41,8 +42,10 @@ fn own(target: &str, content: &[u8]) -> OwnFragment {
 /// Templates in an order that is not sorted, so a round trip that sorted them would show.
 fn game_draft() -> Draft {
     Draft {
-        templates: vec!["nix".to_string(), "game-code".to_string()],
-        pins: Default::default(),
+        instances: vec![
+            DraftInstance::plain("nix", None),
+            DraftInstance::plain("game-code", None),
+        ],
         values: [("engine".to_string(), "godot".to_string())].into(),
         commit: "0123abc".to_string(),
         own: vec![own("CLAUDE.md", CLAUDE_SECTION)],

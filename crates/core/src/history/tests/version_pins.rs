@@ -2,8 +2,8 @@
 //! the commit its release named are saved and read back, an older lock reads as commit pins, and
 //! a pin that reads as no pin is refused naming its template.
 
-use super::applied_history;
 use super::pin_support::version_pin;
+use super::{applied_history, as_older_format};
 use crate::history::{parse_lock, render_lock, HistoryError, PinProblem, TemplatePin};
 
 const FULL_ID: &str = "0123456789abcdef0123456789abcdef01234567";
@@ -30,8 +30,8 @@ fn a_version_pin_reads_back_with_its_version_and_commit() {
 fn a_lock_from_before_format_8_reads_every_template_as_a_commit_pin() {
     let text = render_lock(&applied_history()).unwrap();
 
-    for older in ["version = 6", "version = 7"] {
-        let history = parse_lock(&text.replace("version = 8", older)).unwrap();
+    for older in [6, 7, 8] {
+        let history = parse_lock(&as_older_format(&text, older)).unwrap();
 
         let pin = &history.templates[0].pin;
         assert_eq!(pin, &TemplatePin::Commit("c0ffee1".to_string()), "{older}");
@@ -43,9 +43,7 @@ fn a_lock_from_before_format_8_reads_every_template_as_a_commit_pin() {
 fn a_version_in_a_lock_before_format_8_is_refused() {
     let mut history = applied_history();
     history.templates[0].pin = version_pin("2.0", FULL_ID);
-    let text = render_lock(&history)
-        .unwrap()
-        .replace("version = 8", "version = 7");
+    let text = as_older_format(&render_lock(&history).unwrap(), 7);
 
     let error = parse_lock(&text).unwrap_err();
 

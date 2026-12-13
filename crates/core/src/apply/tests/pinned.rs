@@ -30,7 +30,7 @@ pub(super) fn applying(
         values: &values,
         project: &builtins,
     };
-    plan_applying_to(library.library(), project, &PinnedApply { request, to })
+    plan_applying_to(library.library(), project, &PinnedApply::plain(request, to))
 }
 
 /// The history and file `path` after the plan, whether it was the first template or an added one.

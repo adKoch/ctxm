@@ -116,7 +116,11 @@ impl Pinned {
             values: &values,
             project: &project_builtins,
         };
-        plan_scoped_update(self.library(), project, &ScopedUpdate { request, scope })
+        plan_scoped_update(
+            self.library(),
+            project,
+            &ScopedUpdate::plain(request, scope),
+        )
     }
 
     /// `project` after `scope` was planned and written.

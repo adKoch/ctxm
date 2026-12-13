@@ -81,11 +81,11 @@ fn only_written_or_removed_files_have_a_diff() {
 
 #[test]
 fn the_heading_names_both_commits_escaped() {
-    let previous = AppliedTemplate {
-        name: "ru\nst".to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit("c1".to_string()),
-    };
+    let previous = AppliedTemplate::plain(
+        "ru\nst".to_string(),
+        "local".to_string(),
+        TemplatePin::Commit("c1".to_string()),
+    );
     let target = AppliedTemplate {
         pin: TemplatePin::Commit("c2".to_string()),
         ..previous.clone()
@@ -102,10 +102,12 @@ fn the_heading_names_both_commits_escaped() {
 
 #[test]
 fn the_heading_names_every_template_in_the_projects_order() {
-    let at = |name: &str, commit: &str| AppliedTemplate {
-        name: name.to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit(commit.to_string()),
+    let at = |name: &str, commit: &str| {
+        AppliedTemplate::plain(
+            name.to_string(),
+            "local".to_string(),
+            TemplatePin::Commit(commit.to_string()),
+        )
     };
     let pins = Pins {
         previous: &[at("game-code", "c1"), at("nix", "c1")],

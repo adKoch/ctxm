@@ -95,11 +95,11 @@ fn the_mark_is_painted_on_a_terminal() {
 }
 
 fn applied(name: &str) -> AppliedTemplate {
-    AppliedTemplate {
-        name: name.to_string(),
-        source: "local".to_string(),
-        pin: TemplatePin::Commit("c0ffee1".to_string()),
-    }
+    AppliedTemplate::plain(
+        name.to_string(),
+        "local".to_string(),
+        TemplatePin::Commit("c0ffee1".to_string()),
+    )
 }
 
 fn history_with_file_of(template: &str) -> History {

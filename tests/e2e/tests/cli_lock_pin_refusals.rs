@@ -65,10 +65,12 @@ fn a_malformed_version_in_the_lock_is_refused_by_every_command() {
 #[test]
 fn a_lock_of_a_later_format_is_refused_by_every_command() {
     let sandbox = locked_by_0_7();
-    let lock = sandbox.read(LOCK).replacen("version = 6", "version = 9", 1);
+    let lock = sandbox
+        .read(LOCK)
+        .replacen("version = 6", "version = 10", 1);
     sandbox.project_file(LOCK, lock.as_bytes());
 
-    refused_by_every_reader(&sandbox, "format version 9");
+    refused_by_every_reader(&sandbox, "format version 10");
 }
 
 /// Runs `command` with a Yes ready and expects exit 1 naming both `commits` (a commit, or a

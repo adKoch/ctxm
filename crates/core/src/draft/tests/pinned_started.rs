@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use super::pinned::{builtins, previewed_on};
 use crate::apply::{plan_applying_to, ApplyRequest, Applying, PinnedApply};
-use crate::draft::{plan_draft, start_draft, Draft, DraftPlan, PreviewRequest};
+use crate::draft::{plan_draft, start_draft, Draft, DraftInstance, DraftPlan, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::{load_history, ProjectFiles, TemplatePin, WritePlan};
 use crate::library::tests::pinned_templates_support::PinnedTemplates;
@@ -37,9 +37,9 @@ fn a_started_draft_keeps_every_pin_and_applying_it_leaves_each_template_where_it
     let draft = start_draft(&project, library.opened()).unwrap();
 
     let held: Vec<_> = draft
-        .templates
+        .instances
         .iter()
-        .map(|name| &draft.pins[name])
+        .map(|instance| instance.pin.as_ref().unwrap())
         .collect();
     let pins_before: Vec<_> = recorded.templates.iter().map(|t| &t.pin).collect();
     assert_eq!(held, pins_before);
@@ -63,7 +63,7 @@ fn a_started_draft_is_made_at_the_librarys_commit_whatever_its_templates_are_pin
     let project = applied_at_old_pins(&library);
 
     let mut draft = start_draft(&project, library.opened()).unwrap();
-    draft.templates.push("nix".to_string());
+    draft.instances.push(DraftInstance::plain("nix", None));
 
     assert_eq!(draft.commit, library.opened());
     let preview = previewed_on(&library, &project, &draft).unwrap();
@@ -99,7 +99,7 @@ fn applied(
         values: &values,
         project: &builtins,
     };
-    match plan_applying_to(library.library(), project, &PinnedApply { request, to }).unwrap() {
+    match plan_applying_to(library.library(), project, &PinnedApply::plain(request, to)).unwrap() {
         Applying::First(plan) => plan.write_plan().clone(),
         Applying::Added(plan) => plan.write_plan().clone(),
     }

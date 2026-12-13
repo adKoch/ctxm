@@ -10,7 +10,7 @@ use super::{unreadable, LockEntry, LockFile, FORMAT_VERSION};
 use crate::history::error::HistoryError;
 use crate::library::OWN_LAYER;
 
-const READ_VERSIONS: [u32; 8] = [1, 2, 3, 4, 5, 6, 7, FORMAT_VERSION];
+const READ_VERSIONS: [u32; 9] = [1, 2, 3, 4, 5, 6, 7, 8, FORMAT_VERSION];
 
 /// Read first and leniently, so a lock of a newer format that adds keys is reported as a newer
 /// version, not as an invalid file.
@@ -46,7 +46,7 @@ fn check_added_keys(lock: &LockFile) -> Result<(), HistoryError> {
 }
 
 /// Each key that a format version added, that version, and whether the lock holds the key.
-fn added_keys(lock: &LockFile) -> [(&'static str, u32, bool); 7] {
+fn added_keys(lock: &LockFile) -> [(&'static str, u32, bool); 10] {
     let any_file = |has: fn(&LockEntry) -> bool| lock.files.iter().any(has);
     let own_layer = |entry: &LockEntry| entry.templates.iter().any(|name| name == OWN_LAYER);
     [
@@ -68,6 +68,17 @@ fn added_keys(lock: &LockFile) -> [(&'static str, u32, bool); 7] {
             "version",
             8,
             lock.templates.iter().any(|t| t.version.is_some()),
+        ),
+        ("ctxm_version", 9, lock.ctxm_version.is_some()),
+        (
+            "presets",
+            9,
+            lock.templates.iter().any(|t| !t.presets.is_empty()),
+        ),
+        (
+            "values",
+            9,
+            lock.templates.iter().any(|t| !t.values.is_empty()),
         ),
     ]
 }

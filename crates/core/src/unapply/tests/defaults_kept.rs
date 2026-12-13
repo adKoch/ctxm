@@ -21,11 +21,11 @@ fn held_file(template: &str) -> ManagedFile {
 
 fn holding(template: &str) -> History {
     History {
-        templates: vec![AppliedTemplate {
-            name: "a".to_string(),
-            source: "local".to_string(),
-            pin: TemplatePin::Commit("c1c1".to_string()),
-        }],
+        templates: vec![AppliedTemplate::plain(
+            "a".to_string(),
+            "local".to_string(),
+            TemplatePin::Commit("c1c1".to_string()),
+        )],
         defaults: [("engine".to_string(), "godot".to_string())].into(),
         files: vec![held_file(template)],
         ..History::default()

@@ -44,11 +44,16 @@ fn touched_templates(
     names
 }
 
-/// The templates the request takes out as a whole: none for a file.
+/// The template instance labels the request takes out as a whole: none for a file.
 fn requested_templates(before: &History, request: UnapplyRequest) -> Vec<String> {
     match request {
         UnapplyRequest::Template(name) => vec![name.to_string()],
-        UnapplyRequest::Everything => before.templates.iter().map(|t| t.name.clone()).collect(),
+        UnapplyRequest::Instance(instance) => vec![instance.label()],
+        UnapplyRequest::Everything => before
+            .templates
+            .iter()
+            .map(AppliedTemplate::label)
+            .collect(),
         UnapplyRequest::File(_) | UnapplyRequest::TakeOriginal(_) => Vec::new(),
     }
 }
@@ -61,10 +66,12 @@ fn drop_defaults_without_own_parts(history: &mut History) {
     }
 }
 
-/// A held file still names its template, which therefore stays listed.
-fn remove_template_without_files(history: &mut History, name: &str) {
-    if !history.files.iter().any(|file| file.belongs_to(name)) {
-        history.templates.retain(|template| template.name != name);
+/// A held file still names its template instance, which therefore stays listed.
+fn remove_template_without_files(history: &mut History, label: &str) {
+    if !history.files.iter().any(|file| file.belongs_to(label)) {
+        history
+            .templates
+            .retain(|template| template.label() != label);
     }
 }
 
@@ -84,16 +91,16 @@ pub(crate) fn finish_taken_out(before: &History, history: &mut History) -> Vec<S
 /// The templates of `history`, and those of `before` a file of `history` still names, in
 /// `before`'s order.
 fn still_named(before: &History, history: &History) -> Vec<AppliedTemplate> {
-    let listed = |name: &str| {
+    let listed = |label: &str| {
         history
             .templates
             .iter()
-            .find(|template| template.name == name)
+            .find(|template| template.label() == label)
     };
-    let named = |name: &str| history.files.iter().any(|file| file.belongs_to(name));
+    let named = |label: &str| history.files.iter().any(|file| file.belongs_to(label));
     let kept = before.templates.iter().filter_map(|template| {
-        let name = template.name.as_str();
-        listed(name).or_else(|| named(name).then_some(template))
+        let label = template.label();
+        listed(&label).or_else(|| named(&label).then_some(template))
     });
     kept.cloned().collect()
 }

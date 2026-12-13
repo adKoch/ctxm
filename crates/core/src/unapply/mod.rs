@@ -29,9 +29,9 @@ pub(crate) use given_back::release;
 pub(crate) use identity::taken_out_id;
 pub use plan::{KeptReason, OriginalFlag, UnappliedFile, UnapplyChange, UnapplyPlan};
 pub(crate) use remaining::finish_taken_out;
-pub use template::{pin_after, plan_unapplying, TakeOut, Unapplying};
+pub use template::{pin_after, pin_after_instance, plan_unapplying, TakeOut, Unapplying};
 
-use crate::history::{load_history, History, ManagedFile, ProjectFiles};
+use crate::history::{load_history, History, ManagedFile, ProjectFiles, TemplateInstance};
 use crate::library::OWN_LAYER;
 use crate::rendering::ProjectBuiltins;
 use compose::Unapplied;
@@ -41,8 +41,11 @@ use own::OwnParts;
 /// What to unapply.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnapplyRequest<'a> {
-    /// Every file of the template, then the template itself.
+    /// Every file of the plain template instance, then the instance itself (bare-name resolution
+    /// refuses with `Ambiguous` when only preset instances of that template are applied).
     Template(&'a str),
+    /// Every file of the exact `(template, presets)` instance, then the instance itself.
+    Instance(&'a TemplateInstance),
     /// Every managed file, then every template (REQ-009 §2.2): each file goes back to its
     /// original as for `Template`, whichever templates wrote it. On a project with one template
     /// the plan is `Template`'s but for its identifier.
@@ -59,19 +62,38 @@ impl UnapplyRequest<'_> {
     /// The managed files the request covers, in the history's order: every one when no template
     /// is left, the own layer's included.
     fn select<'h>(&self, history: &'h History) -> Result<Vec<&'h ManagedFile>, UnapplyError> {
+        if let Some(target) = self.target_instance() {
+            let found = match history.resolve_instance(&target) {
+                Ok(Some(applied)) => applied,
+                Ok(None) => return Err(UnapplyError::NotApplied(target.label())),
+                Err(ambiguous) => return Err(UnapplyError::Ambiguous(ambiguous)),
+            };
+            if self.leaves_no_template(history) {
+                return Ok(history.files.iter().collect());
+            }
+            let label = found.label();
+            return Ok(history
+                .files
+                .iter()
+                .filter(|f| f.belongs_to(&label))
+                .collect());
+        }
         if self.leaves_no_template(history) {
             return Ok(history.files.iter().collect());
         }
         match *self {
-            Self::Template(name) if history.templates.iter().any(|t| t.name == name) => Ok(history
-                .files
-                .iter()
-                .filter(|f| f.belongs_to(name))
-                .collect()),
             Self::File(path) | Self::TakeOriginal(path) if history.file(path).is_some() => {
                 Ok(history.files.iter().filter(|f| f.path == path).collect())
             }
             _ => Err(self.not_found()),
+        }
+    }
+
+    pub(super) fn target_instance(&self) -> Option<TemplateInstance> {
+        match *self {
+            Self::Template(name) => Some(TemplateInstance::plain(name)),
+            Self::Instance(instance) => Some(instance.clone()),
+            Self::Everything | Self::File(_) | Self::TakeOriginal(_) => None,
         }
     }
 
@@ -81,7 +103,8 @@ impl UnapplyRequest<'_> {
     fn leaves_no_template(&self, history: &History) -> bool {
         match (*self, history.templates.as_slice()) {
             (Self::Everything, templates) => !templates.is_empty(),
-            (Self::Template(name), [only]) => only.name == name,
+            (Self::Template(name), [only]) => only.matches_instance(&TemplateInstance::plain(name)),
+            (Self::Instance(instance), [only]) => only.matches_instance(instance),
             (Self::File(path) | Self::TakeOriginal(path), _) => {
                 history.file(path).is_some() && only_own_layer_besides(history, path)
             }
@@ -92,6 +115,7 @@ impl UnapplyRequest<'_> {
     fn not_found(&self) -> UnapplyError {
         match *self {
             Self::Template(name) => UnapplyError::NotApplied(name.to_string()),
+            Self::Instance(instance) => UnapplyError::NotApplied(instance.label()),
             Self::Everything => UnapplyError::NothingApplied,
             Self::File(path) | Self::TakeOriginal(path) => {
                 UnapplyError::NotManaged(path.to_string())

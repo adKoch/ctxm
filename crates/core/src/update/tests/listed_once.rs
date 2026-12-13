@@ -29,10 +29,7 @@ fn updating_every_template_lists_the_stores_releases_once() {
         values: &values,
         project: &project_builtins,
     };
-    let scoped = ScopedUpdate {
-        request,
-        scope: UpdateScope::Every,
-    };
+    let scoped = ScopedUpdate::plain(request, UpdateScope::Every);
     let handle = Library {
         store: &library.now,
         releases: &counted,
@@ -63,7 +60,7 @@ fn updating_one_template_asks_for_its_releases_alone() {
         releases: &counted,
     };
 
-    plan_scoped_update(handle, &project, &ScopedUpdate { request, scope }).unwrap();
+    plan_scoped_update(handle, &project, &ScopedUpdate::plain(request, scope)).unwrap();
 
     assert_eq!(counted.listings().1, 0);
 }

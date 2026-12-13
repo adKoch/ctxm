@@ -28,10 +28,11 @@ impl OlderLink {
 pub(super) fn warnings_of(
     library: Library<'_>,
     template: &Listed,
+    label: &str,
 ) -> Result<Vec<ProjectWarning>, LibraryError> {
     let mut found: Vec<OlderLink> = Vec::new();
     for link in versioned_links(library, template)? {
-        found.extend(older_than_latest(library, template, &link)?);
+        found.extend(older_than_latest(library, label, &link)?);
     }
     found.sort_by(|one, other| one.order().cmp(&other.order()));
     found.dedup_by(|one, other| one.warning == other.warning);
@@ -58,7 +59,7 @@ fn versioned_links(
 
 fn older_than_latest(
     library: Library<'_>,
-    template: &Listed,
+    label: &str,
     link: &TemplateReference,
 ) -> Result<Option<OlderLink>, LibraryError> {
     let releases = Releases::of_template(library.releases, &TemplateName::of_reference(link))?;
@@ -69,7 +70,7 @@ fn older_than_latest(
         return Ok(None);
     };
     let warning = ProjectWarning::LinksOlder {
-        template: template.name.clone(),
+        template: label.to_string(),
         linked: link.name().to_string(),
         links: links.version.clone(),
         latest: latest.version.clone(),

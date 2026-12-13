@@ -4,11 +4,7 @@ use ctxm_core::library::Version;
 use super::{pins_told, read_at};
 
 fn at(name: &str, pin: TemplatePin) -> AppliedTemplate {
-    AppliedTemplate {
-        name: name.to_string(),
-        source: "local".to_string(),
-        pin,
-    }
+    AppliedTemplate::plain(name.to_string(), "local".to_string(), pin)
 }
 
 fn commit(id: &str) -> TemplatePin {

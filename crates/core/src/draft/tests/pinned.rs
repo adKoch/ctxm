@@ -1,7 +1,9 @@
 //! REQ-010 D8: a draft holds a pin per template; previewing and applying plan at those pins, and
 //! the library changed only for the templates that follow it.
 
-use crate::draft::{plan_draft, preview_draft, Draft, DraftPreview, PreviewError, PreviewRequest};
+use crate::draft::{
+    plan_draft, preview_draft, Draft, DraftInstance, DraftPreview, PreviewError, PreviewRequest,
+};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::tests::pin_support::version_pin;
 use crate::history::{PinError, TemplatePin};
@@ -16,12 +18,16 @@ pub(super) fn builtins() -> ProjectBuiltins {
 }
 
 pub(super) fn draft_of(library: &PinnedTemplates, pins: &[(&str, TemplatePin)]) -> Draft {
+    let pin_of = |name: &str| {
+        pins.iter()
+            .find(|(n, _)| *n == name)
+            .map(|(_, p)| p.clone())
+    };
     Draft {
-        templates: vec!["coding".to_string(), "nix".to_string()],
-        pins: pins
-            .iter()
-            .map(|(n, p)| (n.to_string(), p.clone()))
-            .collect(),
+        instances: vec![
+            DraftInstance::plain("coding", pin_of("coding")),
+            DraftInstance::plain("nix", pin_of("nix")),
+        ],
         commit: library.commits[0].clone(),
         ..Draft::default()
     }

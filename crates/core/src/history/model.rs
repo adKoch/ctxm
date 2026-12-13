@@ -2,16 +2,50 @@
 
 use std::collections::BTreeMap;
 
+use super::instance::{resolve_instance_index, AmbiguousInstance, TemplateInstance};
 use super::pin::TemplatePin;
 use crate::MergeType;
 
-/// A template applied to the project, with the pin it is read at: a released version and the
-/// commit its release named, or a library commit (lock format 8).
+/// A template instance applied to the project, with its pin (a released version and the commit its
+/// release named, or a library commit; lock format 8), ordered presets, and instance-scoped
+/// variable values (lock format 9).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppliedTemplate {
     pub name: String,
     pub source: String,
     pub pin: TemplatePin,
+    /// Ordered preset names applied to this instance (lock format 9); empty for a plain instance.
+    pub presets: Vec<String>,
+    /// Instance-scoped variable values (lock format 9); win over project-wide `History::values`.
+    pub values: BTreeMap<String, String>,
+}
+
+impl AppliedTemplate {
+    /// A plain template instance with no presets and no instance-scoped values.
+    pub fn plain(name: String, source: String, pin: TemplatePin) -> Self {
+        Self {
+            name,
+            source,
+            pin,
+            presets: Vec::new(),
+            values: BTreeMap::new(),
+        }
+    }
+
+    /// The structured `(template, presets)` identity of this applied instance.
+    pub fn instance(&self) -> TemplateInstance {
+        TemplateInstance::new(&self.name, self.presets.clone())
+    }
+
+    /// Canonical display and lock label: `name` when plain, `name(p1,p2)` with presets.
+    pub fn label(&self) -> String {
+        self.instance().label()
+    }
+
+    /// Whether this applied instance has the exact `(template, presets)` identity `target`.
+    pub fn matches_instance(&self, target: &TemplateInstance) -> bool {
+        self.name == target.template && self.presets == target.presets
+    }
 }
 
 /// A file ctxm manages. Its `base` and `rendered` copies are stored beside the lock; `has_base`
@@ -67,6 +101,19 @@ impl History {
 
     pub fn file(&self, path: &str) -> Option<&ManagedFile> {
         self.files.iter().find(|file| file.path == path)
+    }
+
+    /// Resolves `target` against the project's applied instances (`resolve_instance_index`).
+    pub fn resolve_instance(
+        &self,
+        target: &TemplateInstance,
+    ) -> Result<Option<&AppliedTemplate>, AmbiguousInstance> {
+        let instances: Vec<TemplateInstance> = self
+            .templates
+            .iter()
+            .map(AppliedTemplate::instance)
+            .collect();
+        resolve_instance_index(&instances, target).map(|index| index.map(|i| &self.templates[i]))
     }
 }
 

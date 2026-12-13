@@ -22,11 +22,11 @@ fn managed(path: &str) -> ManagedFile {
 
 fn history() -> History {
     History {
-        templates: vec![AppliedTemplate {
-            name: "rust".to_string(),
-            source: "local".to_string(),
-            pin: TemplatePin::Commit("c0ffee1".to_string()),
-        }],
+        templates: vec![AppliedTemplate::plain(
+            "rust".to_string(),
+            "local".to_string(),
+            TemplatePin::Commit("c0ffee1".to_string()),
+        )],
         values: Default::default(),
         defaults: Default::default(),
         files: vec![managed("a.md"), managed("b.md"), managed("c.md")],

@@ -28,10 +28,7 @@ fn b_taken_out(
     releases: &MemoryLibrary,
 ) -> Result<Unapplying, UnapplyError> {
     let (content, project_builtins) = (library(), builtins());
-    let request = TakeOut {
-        template: "b",
-        project: &project_builtins,
-    };
+    let request = TakeOut::plain("b", &project_builtins);
     let library = Library {
         store: &content,
         releases,

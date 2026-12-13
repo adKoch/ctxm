@@ -11,9 +11,10 @@ pub(super) fn history_of(
     values: BTreeMap<String, String>,
     targets: &[Target],
 ) -> History {
+    let label = template.label();
     let files = targets
         .iter()
-        .filter_map(|target| managed_file(std::slice::from_ref(&template.name), target))
+        .filter_map(|target| managed_file(std::slice::from_ref(&label), target))
         .collect();
     History {
         templates: vec![template],

@@ -26,9 +26,13 @@ pub fn pinned_to_version(lock: &str, template: &str, version: &str) -> String {
     in_version_pin_format(&lock.replacen(&table, &pinned, 1))
 }
 
-/// `lock` with its first line, the format version, made 8.
+/// `lock` with its first line, the format version, made 8 (stripping any v9 `ctxm_version`).
 fn in_version_pin_format(lock: &str) -> String {
     let (_, rest) = lock.split_once('\n').expect("a format line");
+    let rest = match rest.strip_prefix("ctxm_version = ") {
+        Some(after) => after.split_once('\n').map_or("", |(_, tail)| tail),
+        None => rest,
+    };
     format!("{VERSION_PIN_FORMAT}{rest}")
 }
 

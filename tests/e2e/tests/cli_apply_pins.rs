@@ -60,7 +60,7 @@ fn a_commit_pin_applies_a_template_never_released_through_the_normal_question() 
     assert!(unchanged, "a declined apply wrote");
     let lock = sandbox.read(LOCK);
     assert!(lock.contains(&format!("commit = \"{commit}\"")), "{lock}");
-    assert!(!lock.contains("version = \""), "{lock}");
+    assert!(!lock.contains("\nversion = \""), "{lock}");
 }
 
 /// catches: a template added moves the templates the project has to the added one's pin.

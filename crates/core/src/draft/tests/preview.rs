@@ -8,14 +8,16 @@ use super::preview_library::{
 };
 use super::{own, stored};
 use crate::apply::{Applying, LineMark};
-use crate::draft::{start_draft, Draft};
+use crate::draft::{start_draft, Draft, DraftInstance};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::update::UpdateChange;
 
 fn new_game_draft() -> Draft {
     Draft {
-        templates: vec!["game-code".to_string(), "nix".to_string()],
-        pins: Default::default(),
+        instances: vec![
+            DraftInstance::plain("game-code", None),
+            DraftInstance::plain("nix", None),
+        ],
         values: BTreeMap::new(),
         commit: C1.to_string(),
         own: vec![own("CLAUDE.md", b"# Project\n\nOur rules.\n")],
@@ -25,7 +27,7 @@ fn new_game_draft() -> Draft {
 /// The applied project's draft with nix added at the end.
 fn adding_nix(project: &MemoryProject) -> Draft {
     let mut draft = start_draft(project, C1).unwrap();
-    draft.templates.push("nix".to_string());
+    draft.instances.push(DraftInstance::plain("nix", None));
     draft
 }
 
@@ -76,7 +78,7 @@ fn a_new_folders_draft_previews_what_a_first_apply_writes() {
         panic!("game-code was not planned as the first template");
     };
     let draft = Draft {
-        templates: vec!["game-code".to_string()],
+        instances: vec![DraftInstance::plain("game-code", None)],
         own: Vec::new(),
         ..new_game_draft()
     };

@@ -10,7 +10,7 @@ use crate::history::TemplatePin;
 fn a_new_folders_draft_is_empty_at_the_librarys_commit() {
     let draft = start_draft(&MemoryProject::default(), C2).unwrap();
 
-    assert!(draft.templates.is_empty() && draft.values.is_empty() && draft.own.is_empty());
+    assert!(draft.instances.is_empty() && draft.values.is_empty() && draft.own.is_empty());
     assert_eq!(draft.commit, C2);
 }
 
@@ -24,13 +24,13 @@ fn an_applied_projects_draft_has_its_templates_in_order_and_their_pins_at_the_li
 
     let draft = start_draft(&project, C2).unwrap();
 
-    assert_eq!(draft.templates, ["nix", "game-code"]);
+    assert_eq!(draft.template_labels(), ["nix", "game-code"]);
     let at_c1 = TemplatePin::Commit(C1.to_string());
     let pins: Vec<_> = draft
-        .pins
+        .instances
         .iter()
-        .map(|(name, pin)| (name.as_str(), pin))
+        .map(|i| (i.name.as_str(), i.pin.as_ref().unwrap()))
         .collect();
-    assert_eq!(pins, [("game-code", &at_c1), ("nix", &at_c1)]);
+    assert_eq!(pins, [("nix", &at_c1), ("game-code", &at_c1)]);
     assert_eq!(draft.commit, C2);
 }

@@ -1,7 +1,7 @@
 //! A draft's preview and its apply plan carry the clash warning of the templates the draft
 //! reads at its pins (REQ-010 d).
 
-use crate::draft::{plan_draft, preview_draft, Draft, PreviewRequest};
+use crate::draft::{plan_draft, preview_draft, Draft, DraftInstance, PreviewRequest};
 use crate::history::tests::memory_files::MemoryProject;
 use crate::history::tests::plan_clash_support::{builtins, library, opened, read_groups, released};
 
@@ -10,13 +10,14 @@ fn clashing_draft() -> (
     Draft,
 ) {
     let library = library();
-    let pins = ["python", "godot"].map(|name| {
-        let applied = released(&library, name, "1.0");
-        (name.to_string(), applied.pin)
-    });
+    let instances = ["python", "godot"]
+        .map(|name| {
+            let applied = released(&library, name, "1.0");
+            DraftInstance::plain(name, Some(applied.pin))
+        })
+        .into();
     let draft = Draft {
-        templates: vec!["python".to_string(), "godot".to_string()],
-        pins: pins.into(),
+        instances,
         commit: opened(&library),
         ..Draft::default()
     };

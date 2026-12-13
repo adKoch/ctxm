@@ -35,7 +35,7 @@ pub use targets::Downgrade;
 
 use crate::apply::{ApplyError, ApplyRequest};
 use crate::draft::OwnFragment;
-use crate::history::{load_history, read_own_layer, History, ProjectFiles};
+use crate::history::{read_own_layer, AppliedTemplate, History, ProjectFiles, TemplateInstance};
 use crate::library::Library;
 use crate::rendering::ProjectBuiltins;
 
@@ -80,8 +80,9 @@ pub(crate) fn plan_taken_out(
     project: &dyn ProjectFiles,
     out: TakenOut,
 ) -> Result<UpdatePlan, ApplyError> {
+    let leaving = out.target.label();
     let mut templates = template_names(&out.before);
-    templates.retain(|name| name != out.request.template);
+    templates.retain(|label| label != &leaving);
     let own = read_own_layer(project, &out.before)?;
     let whole = Whole {
         before: out.before,
@@ -93,10 +94,12 @@ pub(crate) fn plan_taken_out(
     plan_whole(library, project, whole)
 }
 
-/// A template taken out of a project: the history before, the request naming it with the pin
-/// of the templates left, and how a file only it wrote is given back.
+/// A template instance taken out of a project: the history before, the target instance, the
+/// request naming it with the pin of the templates left, and how a file only it wrote is given
+/// back.
 pub(crate) struct TakenOut<'a> {
     pub before: History,
+    pub target: TemplateInstance,
     pub request: UpdateRequest<'a>,
     pub give_back: GiveBack,
 }
@@ -129,18 +132,11 @@ pub(crate) fn plan_drafted(
     plan_marked(library, project, whole)
 }
 
-/// The project's templates in the order the history keeps them. The whole is flattened from
-/// these names; its joined name is never recorded.
+/// The project's template instance labels in the order the history keeps them.
 pub(crate) fn template_names(history: &History) -> Vec<String> {
-    let names = history
+    history
         .templates
         .iter()
-        .map(|template| template.name.clone());
-    names.collect()
-}
-
-fn applied_history(project: &dyn ProjectFiles, template: &str) -> Result<History, UpdateError> {
-    let history = load_history(project)?;
-    let applied = history.filter(|history| history.templates.iter().any(|t| t.name == template));
-    applied.ok_or_else(|| UpdateError::NotApplied(template.to_string()))
+        .map(AppliedTemplate::label)
+        .collect()
 }
