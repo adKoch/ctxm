@@ -42,4 +42,12 @@ impl LibraryStore for TemplateOverlay<'_> {
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {
         self.inner.list_templates()
     }
+
+    fn read_preset(&self, name: &str) -> Result<Option<String>, StoreError> {
+        self.inner.read_preset(name)
+    }
+
+    fn list_presets(&self) -> Result<Vec<String>, StoreError> {
+        self.inner.list_presets()
+    }
 }

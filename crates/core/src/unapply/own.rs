@@ -93,6 +93,7 @@ fn fragment_of(own: &OwnFragment) -> Fragment {
         target: own.target.clone(),
         merge_type: own.merge_type,
         render: own.render,
+        target_format: crate::library::TemplateFormat::V1,
         source: OWN_LAYER.to_string(),
         read_from: ReadFrom::Now,
     };

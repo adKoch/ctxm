@@ -136,12 +136,14 @@ impl<'a> Planner<'a> {
         })
     }
 
-    /// The template after the save; what `forked-from` records stays.
+    /// The template after the save; what `forked-from`, `format`, and `presets` record stays.
     fn wanted(&self, current: &Manifest, resolution: &Resolution) -> Manifest {
         Manifest {
+            format: current.format,
             description: self.request.description.clone(),
             forked_from: current.forked_from.clone(),
             variables: self.request.variables.clone(),
+            presets: current.presets.clone(),
             items: resolution.items.clone(),
         }
     }

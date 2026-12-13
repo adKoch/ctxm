@@ -9,9 +9,10 @@ use crate::error::OpenError;
 use crate::library_at::LibraryAt;
 use crate::pin::{self, PinProblem};
 
-/// Where the `local/` section keeps its templates and fragments, as repository paths.
+/// Where the `local/` section keeps its templates, fragments, and presets, as repository paths.
 pub(crate) const TEMPLATES: &str = "local/templates";
 pub(crate) const FRAGMENTS: &str = "local/fragments";
+pub(crate) const PRESETS: &str = "local/presets";
 /// The commit the library reads, in its messages.
 const PINNED_COMMIT: &str = "the pinned commit";
 
@@ -105,5 +106,13 @@ impl LibraryStore for GitLibrary {
 
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {
         self.pinned().list_templates()
+    }
+
+    fn read_preset(&self, name: &str) -> Result<Option<String>, StoreError> {
+        self.pinned().read_preset(name)
+    }
+
+    fn list_presets(&self) -> Result<Vec<String>, StoreError> {
+        self.pinned().list_presets()
     }
 }

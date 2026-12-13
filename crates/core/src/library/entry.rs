@@ -2,7 +2,7 @@
 
 use super::error::{EntryProblem, LibraryError};
 use super::flattened::FlatEntry;
-use super::manifest::FragmentItem;
+use super::manifest::{FragmentItem, TemplateFormat};
 use super::paths::check_relative;
 use super::reading::Reading;
 use super::version::{RefusedName, TemplateReference};
@@ -11,11 +11,14 @@ use super::version::{RefusedName, TemplateReference};
 pub(crate) struct EntryChecker<'a> {
     pub reading: Reading<'a>,
     pub template: &'a str,
+    pub format: TemplateFormat,
 }
 
 impl EntryChecker<'_> {
     pub fn fragment(&self, entry: &str, item: &FragmentItem) -> Result<FlatEntry, LibraryError> {
-        self.check_path(entry, "target", &item.target)?;
+        if !self.format.renders_targets() {
+            self.check_path(entry, "target", &item.target)?;
+        }
         self.check_path(entry, "fragment", &item.fragment)?;
         self.check_fragment_exists(entry, &item.fragment)?;
         Ok(FlatEntry {
@@ -23,6 +26,7 @@ impl EntryChecker<'_> {
             target: item.target.clone(),
             merge_type: self.parse_merge_type(entry, item)?,
             render: item.render,
+            target_format: self.format,
             source: self.template.to_string(),
             read_from: self.reading.from.clone(),
         })

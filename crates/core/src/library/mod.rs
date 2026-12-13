@@ -24,6 +24,7 @@ mod opened_once;
 mod overlay;
 mod own;
 mod paths;
+mod presets;
 mod reading;
 mod release_plan;
 mod releases;
@@ -50,14 +51,18 @@ pub use copy::{
 };
 pub use error::{EntryProblem, LibraryError};
 pub use flatten::{flatten, flatten_at, flatten_list, flatten_listed, FlattenedAt, Listed};
-pub use flattened::{FlatEntry, Flattened};
+pub use flattened::{FlatEntry, Flattened, PreviewEntry};
 pub use handle::Library;
 pub use layer::LayerPin;
 pub use lineage::{lineage, Ancestor, AncestorKind, Lineage};
-pub use manifest::{FragmentItem, Item, Manifest};
+pub use manifest::{FragmentItem, Item, Manifest, TemplateFormat};
 pub(crate) use opened_once::OpenedOnce;
 pub use own::{flatten_listed_with_own, flatten_with_own, OwnLayer, OWN_LAYER};
 pub use paths::{check_relative, check_storable, escaped, escaped_within, PathProblem};
+pub use presets::{
+    check_preset_list, check_preset_name, parse_preset_list, PresetError, PresetFile,
+    PresetNameProblem, PresetScope, PresetSource, PresetSummary,
+};
 pub use reading::ReadFrom;
 pub use release_plan::{
     plan_release, CodeMark, FileState, ReleaseChange, ReleasePlan, ReleasePlanError,

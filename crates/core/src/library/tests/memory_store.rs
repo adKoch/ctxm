@@ -12,6 +12,7 @@ use crate::library::{
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct MemoryStore {
     templates: HashMap<String, String>,
+    presets: HashMap<String, String>,
     /// File fragments hold their bytes; a directory holds `None`.
     fragments: HashMap<String, Option<Vec<u8>>>,
     executables: HashSet<String>,
@@ -22,6 +23,11 @@ pub struct MemoryStore {
 impl MemoryStore {
     pub fn with_template(mut self, name: &str, text: &str) -> Self {
         self.templates.insert(name.to_string(), text.to_string());
+        self
+    }
+
+    pub fn with_preset(mut self, name: &str, text: &str) -> Self {
+        self.presets.insert(name.to_string(), text.to_string());
         self
     }
 
@@ -125,6 +131,16 @@ impl LibraryStore for MemoryStore {
 
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {
         let mut names: Vec<String> = self.templates.keys().cloned().collect();
+        names.sort();
+        Ok(names)
+    }
+
+    fn read_preset(&self, name: &str) -> Result<Option<String>, StoreError> {
+        Ok(self.presets.get(name).cloned())
+    }
+
+    fn list_presets(&self) -> Result<Vec<String>, StoreError> {
+        let mut names: Vec<String> = self.presets.keys().cloned().collect();
         names.sort();
         Ok(names)
     }

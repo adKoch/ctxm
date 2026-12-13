@@ -7,8 +7,8 @@ use ctxm_core::library::{LibraryStore, StoreError};
 use git2::{Oid, Repository, Tree};
 
 use crate::error::quoted;
-use crate::library::{FRAGMENTS, TEMPLATES};
-use crate::tree::{collect_files, failure, find, template_names, Node};
+use crate::library::{FRAGMENTS, PRESETS, TEMPLATES};
+use crate::tree::{collect_files, failure, find, preset_names, template_names, Node};
 
 /// One commit of a library repository, read as a library. It borrows the repository, so it
 /// lives no longer than the `GitLibrary` that gave it.
@@ -119,6 +119,33 @@ impl LibraryStore for LibraryAt<'_> {
             .find_tree(id)
             .map_err(|error| failure(TEMPLATES, error))?;
         let mut names = template_names(self.repository, &templates)?;
+        names.sort();
+        Ok(names)
+    }
+
+    fn read_preset(&self, name: &str) -> Result<Option<String>, StoreError> {
+        let root = self.root()?;
+        if !matches!(find(&root, PRESETS)?, Some(Node::Directory(_))) {
+            return Ok(None);
+        }
+        let path = format!("{PRESETS}/{name}.toml");
+        let Some(bytes) = self.file_bytes(&path)? else {
+            return Ok(None);
+        };
+        String::from_utf8(bytes)
+            .map(Some)
+            .map_err(|_| StoreError(format!("{} is not valid UTF-8", quoted(&path))))
+    }
+
+    fn list_presets(&self) -> Result<Vec<String>, StoreError> {
+        let Some(Node::Directory(id)) = find(&self.root()?, PRESETS)? else {
+            return Ok(Vec::new());
+        };
+        let presets = self
+            .repository
+            .find_tree(id)
+            .map_err(|error| failure(PRESETS, error))?;
+        let mut names = preset_names(&presets);
         names.sort();
         Ok(names)
     }

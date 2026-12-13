@@ -14,7 +14,9 @@ pub(super) fn listed(
     match error {
         LibraryError::Unreadable { .. }
         | LibraryError::InvalidEntry { .. }
-        | LibraryError::InvalidVariable { .. } => Ok(LibraryWarning::Unreadable {
+        | LibraryError::InvalidVariable { .. }
+        | LibraryError::UnsupportedFormat { .. }
+        | LibraryError::InvalidPresetName { .. } => Ok(LibraryWarning::Unreadable {
             template: template.name.to_string(),
             error,
         }),

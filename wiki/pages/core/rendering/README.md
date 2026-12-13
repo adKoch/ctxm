@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/rendering/**]
-reviewed: 2026-11-27
+reviewed: 2026-12-13
 ---
 # Rendering
 
@@ -17,9 +17,14 @@ files (applying it to files is the apply command's job).
   with `render = false` the fragment's own bytes (`{{ }}`, `{% raw %}` and invalid UTF-8 included), otherwise the
   rendered text. `Renderer::render_all` renders a list and returns either all outputs or the errors of every
   failing fragment and no output.
-- `RenderContext::new(template_variables, project_values, project)`: the flattened template's variables (defaults,
-  outer template already winning), then project values, then the built-ins; later wins. A variable named `project`
-  cannot shadow the built-in. All values are strings.
+- `Renderer::render_target(&entry, &RenderContext)` renders a format-2 `entry.target` expression through the same
+  strict sandbox regardless of `entry.render`, leaving format-1 targets literal
+  (`../library/templates/target-rendering.md`).
+- `RenderContext::from_layers(VariableLayers, Option<&ProjectBuiltins>)` applies 5-layer precedence, later wins:
+  `template defaults` < `instance presets (in order)` < `project-wide values` < `instance-scoped values` <
+  `project built-ins`. Passing `None` for `project` omits `project.*` (for previews without a project folder).
+  `RenderContext::new` keeps the 3-argument constructor for callers without presets or instance values. A variable
+  named `project` can never shadow the built-in. All values are strings.
 - Safety is set in `Renderer::new`: strict undefined variables, no loader, an allow-list of globals. What it
   refuses, what is not bounded yet (CPU, memory) and which names shadow a variable: `sandbox.md`.
 - Auto-escaping is off for every fragment name (MiniJinja would otherwise HTML-escape `.html`, `.htm`, `.xml`
@@ -51,4 +56,5 @@ files (applying it to files is the apply command's job).
 | `sandbox.md` | Statements and functions refused, what is not bounded yet, names that shadow a variable |
 | `j2-suffix.md` | Why only the `render = true` flag opts in, never a `.j2` suffix |
 
-See `../history/README.md`, `../library/templates/README.md`.
+See `../history/README.md`, `../library/templates/README.md`, `../library/templates/target-rendering.md`,
+`../library/templates/presets.md`.

@@ -9,6 +9,6 @@ mod renderer;
 #[cfg(test)]
 mod tests;
 
-pub use context::{ProjectBuiltins, RenderContext};
+pub use context::{ProjectBuiltins, RenderContext, VariableLayers};
 pub use error::{RenderError, RenderProblem};
 pub use renderer::{FragmentText, Renderer};

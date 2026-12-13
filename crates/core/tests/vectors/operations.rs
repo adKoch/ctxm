@@ -108,6 +108,7 @@ fn vector_entry() -> FlatEntry {
         target: "target".to_string(),
         merge_type: None,
         render: false,
+        target_format: ctxm_core::library::TemplateFormat::V1,
         source: "vector".to_string(),
         read_from: ReadFrom::Now,
     }

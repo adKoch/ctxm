@@ -12,6 +12,7 @@ fn entry(source: &str, fragment: &str, target: &str, merge_type: Option<MergeTyp
         target: target.to_string(),
         merge_type,
         render: false,
+        target_format: crate::library::TemplateFormat::V1,
         source: source.to_string(),
         read_from: ReadFrom::Now,
     }

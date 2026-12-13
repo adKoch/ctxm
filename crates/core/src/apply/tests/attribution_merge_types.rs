@@ -40,6 +40,7 @@ fn rendered(path: &str, piece: &Piece) -> RenderedFragment {
         target: path.to_string(),
         merge_type: piece.merge_type,
         render: false,
+        target_format: crate::library::TemplateFormat::V1,
         source: piece.source.to_string(),
         read_from: ReadFrom::Now,
     };

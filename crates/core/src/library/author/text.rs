@@ -87,9 +87,11 @@ impl Stored<'_> {
 }
 
 static EMPTY: Manifest = Manifest {
+    format: crate::library::TemplateFormat::V1,
     description: None,
     forked_from: Vec::new(),
     variables: std::collections::BTreeMap::new(),
+    presets: std::collections::BTreeMap::new(),
     items: Vec::new(),
 };
 

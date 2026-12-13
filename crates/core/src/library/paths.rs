@@ -24,6 +24,10 @@ pub enum PathProblem {
     /// A `.git` segment in a name the library stores (`check_storable`): git keeps that name for
     /// its own data and never stores a file below it. A target may have one (a code mark).
     GitFolder,
+    /// `(`, `)`, or `,` in a name the library stores (`check_storable`): reserved for preset
+    /// instance syntax `template(p1,p2)`. Existing templates and locks use `check_relative` and
+    /// stay readable.
+    ReservedCharacter,
 }
 
 impl fmt::Display for PathProblem {
@@ -37,19 +41,26 @@ impl fmt::Display for PathProblem {
             PathProblem::ControlCharacter => "the path contains a control or invisible character",
             PathProblem::TrailingDotOrSpace => "a path segment ends in a dot or a space",
             PathProblem::GitFolder => "a path segment is `.git`, which git keeps for itself",
+            PathProblem::ReservedCharacter => {
+                "the name contains `(`, `)`, or `,`, which are reserved for preset syntax"
+            }
         })
     }
 }
 
-/// `check_relative`, and no `.git` segment in any spelling of its case (git refuses `.GIT` too):
-/// for a name the library stores as a folder, such as a new template's.
+/// `check_relative`, no `.git` segment in any spelling of its case (git refuses `.GIT` too),
+/// and no `(`, `)`, or `,` (reserved for preset instance syntax `template(p1,p2)`): for a name
+/// the library stores as a folder, such as a new template's.
 pub fn check_storable(path: &str) -> Result<(), PathProblem> {
     check_relative(path)?;
     let is_git_folder = |segment: &str| segment.eq_ignore_ascii_case(".git");
-    match path.split('/').any(is_git_folder) {
-        true => Err(PathProblem::GitFolder),
-        false => Ok(()),
+    if path.split('/').any(is_git_folder) {
+        return Err(PathProblem::GitFolder);
     }
+    if path.contains(['(', ')', ',']) {
+        return Err(PathProblem::ReservedCharacter);
+    }
+    Ok(())
 }
 
 /// `check_storable` for the name of a template the library is to store: the one name check of

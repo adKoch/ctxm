@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use ctxm_core::library::{check_relative, escaped, StoreError};
+use ctxm_core::library::{check_preset_name, check_relative, escaped, StoreError};
 use git2::{ErrorCode, ObjectType, Oid, Repository, Tree, TreeEntry};
 
 use crate::error::quoted;
@@ -95,6 +95,21 @@ fn holds_template_file(folder: &Tree<'_>) -> bool {
     folder.get_name(TEMPLATE_FILE).is_some_and(|entry| {
         entry.kind() == Some(ObjectType::Blob) && entry.filemode_raw() != SYMLINK_MODE
     })
+}
+
+/// The names (without `.toml`) of regular, non-symlink `.toml` files directly inside
+/// `local/presets/` whose stem matches `check_preset_name`.
+pub(crate) fn preset_names(presets: &Tree<'_>) -> Vec<String> {
+    presets
+        .iter()
+        .filter(|entry| {
+            entry.kind() == Some(ObjectType::Blob) && entry.filemode_raw() != SYMLINK_MODE
+        })
+        .filter_map(|entry| {
+            let stem = entry.name()?.strip_suffix(".toml")?;
+            check_preset_name(stem).ok().map(|()| stem.to_string())
+        })
+        .collect()
 }
 
 /// Appends the path (`prefix` plus the names on the way) of every regular file below `folder`.

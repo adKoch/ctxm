@@ -17,6 +17,7 @@ mod modes;
 mod objects;
 mod opening;
 mod pins;
+mod presets;
 mod reading;
 mod release_store_contract;
 mod shared_digits;

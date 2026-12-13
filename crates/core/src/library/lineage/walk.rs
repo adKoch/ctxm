@@ -52,6 +52,7 @@ impl<'a> Walk<'a> {
         let asked = EntryChecker {
             reading: now,
             template,
+            format: manifest.format,
         };
         let direct = walk.list_links(&asked, manifest, |_| AncestorKind::Direct)?;
         for onward in direct {
@@ -103,6 +104,7 @@ impl<'a> Walk<'a> {
         let owner = EntryChecker {
             reading,
             template: name,
+            format: manifest.format,
         };
         let reached = self.list_links(&owner, &manifest, |via| AncestorKind::Indirect {
             via: via.to_string(),
