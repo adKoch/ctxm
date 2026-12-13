@@ -54,6 +54,7 @@ fn links_of(
     let checker = EntryChecker {
         reading: Reading::now(library.store),
         template: name,
+        format: manifest.format,
     };
     let mut links = Vec::new();
     for (number, item) in manifest.items.iter().enumerate() {

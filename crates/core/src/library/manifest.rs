@@ -6,19 +6,27 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 
 use super::error::{EntryProblem, LibraryError};
+use super::presets::check_preset_name;
 use super::variables::check_names;
 
 // Changing the description in the text: `manifest/description.rs`.
 mod description;
+mod format;
+
+pub use format::TemplateFormat;
 
 /// A parsed `template.toml`. Nothing here is checked against the library yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
+    /// Manifest format version (`[template] format`, defaulting to `V1`).
+    pub format: TemplateFormat,
     pub description: Option<String>,
     /// `<template>@<commit>` for each source of a join by copy, in copy order (TSK-022); recorded,
     /// never followed (ADR-003). Empty for a template that was not made by copy.
     pub forked_from: Vec<String>,
     pub variables: BTreeMap<String, String>,
+    /// Template-local `[presets.<name>]` tables (format `2` only; empty in format `1`).
+    pub presets: BTreeMap<String, BTreeMap<String, String>>,
     pub items: Vec<Item>,
 }
 
@@ -43,6 +51,7 @@ pub struct FragmentItem {
 #[derive(Deserialize, Default)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 struct RawHeader {
+    format: Option<i64>,
     description: Option<String>,
     forked_from: Option<Vec<String>>,
 }
@@ -64,6 +73,7 @@ struct RawManifest {
     template: RawHeader,
     #[serde(default)]
     variables: BTreeMap<String, String>,
+    presets: Option<BTreeMap<String, BTreeMap<String, String>>>,
     #[serde(default, rename = "entry")]
     entries: Vec<RawEntry>,
 }
@@ -76,6 +86,8 @@ impl Manifest {
                 template: template.to_string(),
                 message: error.to_string(),
             })?;
+        let format = TemplateFormat::parse_optional(template, raw.template.format)?;
+        let presets = parse_presets(template, format, raw.presets)?;
         let items = raw
             .entries
             .into_iter()
@@ -84,12 +96,39 @@ impl Manifest {
             .collect::<Result<_, _>>()?;
         check_names(template, &raw.variables)?;
         Ok(Self {
+            format,
             description: raw.template.description,
             forked_from: raw.template.forked_from.unwrap_or_default(),
             variables: raw.variables,
+            presets,
             items,
         })
     }
+}
+
+fn parse_presets(
+    template: &str,
+    format: TemplateFormat,
+    raw: Option<BTreeMap<String, BTreeMap<String, String>>>,
+) -> Result<BTreeMap<String, BTreeMap<String, String>>, LibraryError> {
+    let Some(presets) = raw else {
+        return Ok(BTreeMap::new());
+    };
+    if !format.renders_targets() {
+        return Err(LibraryError::Unreadable {
+            template: template.to_string(),
+            message: "`[presets]` requires `[template] format = 2`".to_string(),
+        });
+    }
+    for (name, variables) in &presets {
+        check_preset_name(name).map_err(|problem| LibraryError::InvalidPresetName {
+            template: template.to_string(),
+            name: name.clone(),
+            problem,
+        })?;
+        check_names(template, variables)?;
+    }
+    Ok(presets)
 }
 
 impl RawEntry {

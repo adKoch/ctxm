@@ -79,6 +79,7 @@ fn an_own_file_no_template_writes_is_an_entry_with_the_drafts_settings() {
         target: ".claude/rules/project.md".to_string(),
         merge_type: Some(MergeType::Append),
         render: true,
+        target_format: crate::library::TemplateFormat::V1,
         source: OWN_LAYER.to_string(),
         read_from: ReadFrom::Now,
     };

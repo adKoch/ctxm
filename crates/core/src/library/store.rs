@@ -30,6 +30,17 @@ pub trait LibraryStore {
 
     /// The names of all templates of the section, sorted.
     fn list_templates(&self) -> Result<Vec<String>, StoreError>;
+
+    /// The text of `local/presets/<name>.toml`, or `None` when the library has no such preset.
+    /// The core validates `name` (`check_preset_name`) before it reaches the store.
+    fn read_preset(&self, _name: &str) -> Result<Option<String>, StoreError> {
+        Ok(None)
+    }
+
+    /// The names of all library-level presets in `local/presets/`, sorted (without `.toml`).
+    fn list_presets(&self) -> Result<Vec<String>, StoreError> {
+        Ok(Vec::new())
+    }
 }
 
 /// The store could not answer (an unreadable repository, for example); not a problem of a template.

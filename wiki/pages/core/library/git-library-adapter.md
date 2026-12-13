@@ -1,6 +1,6 @@
 ---
 covers: [crates/library-git/**]
-reviewed: 2026-11-29
+reviewed: 2026-12-13
 ---
 # The git adapter of the library
 
@@ -15,12 +15,15 @@ pinned commit (ADR-005, ADR-009; pins: `storage-and-pins.md`).
   `unapply --template` words a refused lock pin in the core's words, naming the template and no path
   (`versions/port/commit-pins.md`). `commit()` returns the pinned id for a lock file.
 - It reads committed content only (the commit's tree): uncommitted and untracked files never show.
-- Layout: `local/templates/<name>/template.toml` and `local/fragments/<path>`. A template name may be nested
-  (`group/inner`); `list_templates` returns every folder under `local/templates` holding a `template.toml`, sorted,
-  skipping names `check_relative` refuses (they could not be flattened and could forge terminal output).
+- Layout: `local/templates/<name>/template.toml`, `local/fragments/<path>`, and `local/presets/<name>.toml`. A
+  template name may be nested (`group/inner`); `list_templates` returns every folder under `local/templates` holding
+  a `template.toml`, sorted, skipping names `check_relative` refuses (they could not be flattened and could forge
+  terminal output). `list_presets` returns the sorted stems of regular `.toml` blobs directly under `local/presets/`
+  matching `check_preset_name`; `read_preset` reads committed UTF-8 text at the pinned commit (`LibraryAt`).
   `fragment_exists` answers from the tree entry without loading the object.
-- Symlinks are never followed. A symlink as a template file or fragment is a `StoreError`; one in the middle of a path
-  leads nowhere (the path is missing); a symlinked `template.toml` is not listed.
+- Symlinks are never followed. A symlink as a template file, fragment, preset file, or `local/presets` directory is
+  a `StoreError`; one in the middle of a path leads nowhere (the path is missing); a symlinked `template.toml` or
+  preset `.toml` is not listed.
 - The executable bit is read from the tree entry (mode 100755; `LibraryStore::is_executable`, TSK-025); every
   other blob mode counts as not executable. Symlinks and submodules inside a directory fragment still refuse the copy.
 - Tests build repositories with `git2` in temp dirs and pass with `git` absent from `PATH` (`docs/setup.md`).

@@ -85,6 +85,7 @@ fn own_entry(fragment: &OwnFragment, folder: OwnFolder) -> FlatEntry {
         target: fragment.target.clone(),
         merge_type: fragment.merge_type,
         render: fragment.render,
+        target_format: super::TemplateFormat::V1,
         source: OWN_LAYER.to_string(),
         read_from: ReadFrom::Now,
     }

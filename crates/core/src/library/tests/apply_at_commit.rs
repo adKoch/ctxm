@@ -68,6 +68,14 @@ impl LibraryStore for Held<'_> {
     fn list_templates(&self) -> Result<Vec<String>, StoreError> {
         self.0.list_templates()
     }
+
+    fn read_preset(&self, name: &str) -> Result<Option<String>, StoreError> {
+        self.0.read_preset(name)
+    }
+
+    fn list_presets(&self) -> Result<Vec<String>, StoreError> {
+        self.0.list_presets()
+    }
 }
 
 /// The plan of applying `request.template` at `request.commit` of `library`, as the first

@@ -163,6 +163,7 @@ impl<'a> Walk<'a> {
         let mut level = Level::new(EntryChecker {
             reading,
             template: name,
+            format: manifest.format,
         });
         for (index, item) in manifest.items.iter().enumerate() {
             self.add_item(&mut level, index + 1, item)?;

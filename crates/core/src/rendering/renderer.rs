@@ -58,6 +58,25 @@ impl Renderer {
         self.render_text(fragment, context).map(String::into_bytes)
     }
 
+    /// Renders a format-2 `entry.target` expression with the same strict sandbox used for
+    /// fragment content, regardless of `entry.render`. Format-1 entries keep their literal target
+    /// unchanged.
+    pub fn render_target(
+        &self,
+        entry: &FlatEntry,
+        context: &RenderContext,
+    ) -> Result<String, RenderError> {
+        if !entry.renders_target() {
+            return Ok(entry.target.clone());
+        }
+        let name = &entry.fragment;
+        self.engine
+            .render_named_str(name, &entry.target, context.as_value())
+            .map_err(|error| {
+                RenderError::from_engine(name, &error, self.unfilled(&entry.target, context))
+            })
+    }
+
     /// Renders every fragment; when any fails, returns the errors of all of them and no output,
     /// so the caller can report them before writing anything (ADR-007).
     pub fn render_all(

@@ -24,9 +24,23 @@ impl ProjectBuiltins {
     }
 }
 
-/// Everything a fragment can read. Precedence, later wins: the flattened template's variables
-/// (defaults, the outer template already winning), then the project's values, then the
-/// built-ins, so a variable can never shadow `project`.
+/// The four string-valued variable layers of one template instance, from lowest to highest
+/// precedence before `project` built-ins:
+/// 1. `template_defaults` — flattened template `[variables]` defaults
+/// 2. `preset_values` — composed instance presets (already merged in order, later wins)
+/// 3. `project_values` — project-wide values
+/// 4. `instance_values` — instance-scoped values
+#[derive(Debug, Default, Clone)]
+pub struct VariableLayers<'a> {
+    pub template_defaults: Option<&'a BTreeMap<String, String>>,
+    pub preset_values: Option<&'a BTreeMap<String, String>>,
+    pub project_values: Option<&'a BTreeMap<String, String>>,
+    pub instance_values: Option<&'a BTreeMap<String, String>>,
+}
+
+/// Everything a fragment or format-2 target expression can read. Precedence, later wins:
+/// `template defaults` < `instance presets (in order)` < `project-wide values`
+/// < `instance-scoped values` < `project built-ins`, so a variable can never shadow `project`.
 #[derive(Debug, Clone)]
 pub struct RenderContext {
     values: BTreeMap<String, Value>,
@@ -38,11 +52,36 @@ impl RenderContext {
         project_values: &BTreeMap<String, String>,
         project: &ProjectBuiltins,
     ) -> Self {
+        Self::from_layers(
+            VariableLayers {
+                template_defaults: Some(template_variables),
+                project_values: Some(project_values),
+                ..Default::default()
+            },
+            Some(project),
+        )
+    }
+
+    /// Builds a context with the 5-layer precedence (`template defaults` < `instance presets` <
+    /// `project-wide values` < `instance-scoped values` < `project built-ins`). When `project` is
+    /// `None` (for example in `ctxm show`, which has no project folder), `project.*` is omitted so
+    /// expressions reading `project.name` report it as unfilled.
+    pub fn from_layers(layers: VariableLayers<'_>, project: Option<&ProjectBuiltins>) -> Self {
         let mut values = BTreeMap::new();
-        for (name, value) in template_variables.iter().chain(project_values) {
-            values.insert(name.clone(), Value::from(value.as_str()));
+        for layer in [
+            layers.template_defaults,
+            layers.preset_values,
+            layers.project_values,
+            layers.instance_values,
+        ]
+        .into_iter()
+        .flatten()
+        {
+            insert_strings(&mut values, layer);
         }
-        values.insert("project".to_string(), project_value(project));
+        if let Some(project) = project {
+            values.insert("project".to_string(), project_value(project));
+        }
         Self { values }
     }
 
@@ -53,6 +92,14 @@ impl RenderContext {
 
     pub(crate) fn as_value(&self) -> Value {
         Value::from_iter(self.values.clone())
+    }
+}
+
+fn insert_strings(target: &mut BTreeMap<String, Value>, layer: &BTreeMap<String, String>) {
+    for (name, value) in layer {
+        if name != "project" {
+            target.insert(name.clone(), Value::from(value.as_str()));
+        }
     }
 }
 

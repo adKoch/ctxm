@@ -11,6 +11,7 @@ use std::fmt;
 
 use super::names::Names;
 use super::paths::PathProblem;
+use super::presets::{PresetError, PresetNameProblem};
 use super::releases::CommitPinRefusal;
 use super::store::StoreError;
 use super::variables::VariableProblem;
@@ -18,7 +19,8 @@ use super::version::{TemplateReference, Version};
 
 pub use entry_problem::EntryProblem;
 use sentences::{
-    bad_entry, bad_variable, cycle, invalid_toml, refused_name, unknown_template, unknown_version,
+    bad_entry, bad_preset_name, bad_variable, cycle, invalid_toml, refused_name, unknown_template,
+    unknown_version, unsupported_format,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,6 +69,19 @@ pub enum LibraryError {
         name: String,
         problem: VariableProblem,
     },
+    /// `[template] format` is not one of the supported format versions (`1` or `2`).
+    UnsupportedFormat {
+        template: String,
+        format: i64,
+    },
+    /// A `[presets.<name>]` table in `template.toml` has a preset name the grammar refuses.
+    InvalidPresetName {
+        template: String,
+        name: String,
+        problem: PresetNameProblem,
+    },
+    /// A preset lookup, parse, or preset-list check failed.
+    Preset(PresetError),
 }
 
 impl LibraryError {
@@ -121,6 +136,21 @@ impl LibraryError {
                 names.quoted(template),
                 bad_variable(names, name, problem)
             ),
+            Self::UnsupportedFormat { template, format } => format!(
+                "template {}: {}",
+                names.quoted(template),
+                unsupported_format(*format)
+            ),
+            Self::InvalidPresetName {
+                template,
+                name,
+                problem,
+            } => format!(
+                "template {}: {}",
+                names.quoted(template),
+                bad_preset_name(names, name, *problem)
+            ),
+            Self::Preset(error) => error.message(names),
         }
     }
 
@@ -131,6 +161,10 @@ impl LibraryError {
             Self::Unreadable { message, .. } => Some(invalid_toml(names, message)),
             Self::InvalidEntry { entry, problem, .. } => Some(bad_entry(names, entry, problem)),
             Self::InvalidVariable { name, problem, .. } => Some(bad_variable(names, name, problem)),
+            Self::UnsupportedFormat { format, .. } => Some(unsupported_format(*format)),
+            Self::InvalidPresetName { name, problem, .. } => {
+                Some(bad_preset_name(names, name, *problem))
+            }
             _ => None,
         }
     }
@@ -139,6 +173,12 @@ impl LibraryError {
 impl From<StoreError> for LibraryError {
     fn from(error: StoreError) -> Self {
         Self::Store(error)
+    }
+}
+
+impl From<PresetError> for LibraryError {
+    fn from(error: PresetError) -> Self {
+        Self::Preset(error)
     }
 }
 

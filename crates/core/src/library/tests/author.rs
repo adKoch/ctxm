@@ -41,9 +41,11 @@ fn a_new_template_reads_back_as_it_was_given() {
     let plan = plan_new_template(Library::of(&store), &notes()).unwrap();
 
     let expected = Manifest {
+        format: crate::library::TemplateFormat::V1,
         description: Some("Notes\n\nwith \"quotes\" and a\ttab".to_string()),
         forked_from: Vec::new(),
         variables: BTreeMap::from([("team".to_string(), "core".to_string())]),
+        presets: BTreeMap::new(),
         items: vec![
             fragment("notes/CLAUDE.md", "CLAUDE.md", Some("markdown-merge"), true),
             fragment("notes/docs/a.txt", "docs/a.txt", None, false),

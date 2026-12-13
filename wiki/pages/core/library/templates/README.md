@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/**]
-reviewed: 2026-11-09
+reviewed: 2026-12-13
 ---
 # Fragments, templates and merge types
 
@@ -46,3 +46,5 @@ merge type: `../../formats/README.md`. Variables: `../../rendering/README.md`.
 |---|---|
 | `template-toml.md` | The `template.toml` format with a complete example |
 | `flattening.md` | Resolving links: entry order, overriding, variables, cycles; the project's own layer on top |
+| `target-rendering.md` | Format-2 `entry.target` rendering, deferred path checks, target preview, and extension note |
+| `presets.md` | Library and template-local presets, grammar, pinned resolution, and extension note |

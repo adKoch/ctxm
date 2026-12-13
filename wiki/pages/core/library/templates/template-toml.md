@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/manifest.rs, crates/core/src/library/manifest/**, crates/core/src/library/paths.rs, crates/core/src/library/store.rs, tests/fixtures/library/**]
-reviewed: 2026-11-29
+reviewed: 2026-12-13
 ---
 # The template.toml format
 
@@ -8,20 +8,23 @@ Built in TSK-010 (ADR-003, ADR-007, ADR-011). Code: `crates/core/src/library/` (
 resolves). Fixtures: `tests/fixtures/library/`.
 
 ## Library layout the core expects
-The `LibraryStore` port (`store.rs`) answers: the text of a template's `template.toml` by name, whether a fragment
-exists at a path, a fragment's bytes, a directory fragment's files, and the template names. `link` names and `fragment`
-paths resolve relative to
-the referring template's own library section (`local/` now, `sub/<name>/` later). The fixture library uses
-`templates/<name>/template.toml` and `fragments/<path>`; the git adapter's layout: `../git-library-adapter.md`.
+The `LibraryStore` port (`store.rs`) answers: a template's `template.toml` text, fragment existence/bytes/files,
+template names, and library presets (`read_preset`, `list_presets`, `presets.md`). `link` names and `fragment`
+paths resolve relative to the referring template's section (`local/` now, `sub/<name>/` later). The fixture library
+uses `templates/<name>/template.toml` and `fragments/<path>`; the git adapter's layout: `../git-library-adapter.md`.
 
 ## Canonical paths
-Targets, fragment paths, link names and the template name given to `flatten` share one form, checked by
-`check_relative` and refused, never normalised, so a path has one spelling: `/`-separated; not empty, absolute
-(`/x`, `C:`) or containing `..`; no `\`, no empty or `.` segment, no trailing `/`; no control character and no
-invisible or separating one (Unicode Cf, Zl, Zp, from an explicit list in `paths.rs`); no segment ending in a dot
-or a space. Symlink escapes are for the adapters. Errors and the preview print names escaped, so a name cannot
-forge a line. A name a join stores also has no `.git` segment (`check_storable`, `../joining.md`). Probes:
-`../../../testing/library-probes/library-path-probes.md`.
+Format-1 targets, fragment paths, link names and `flatten`'s template name share one form (`check_relative`, never
+normalised): `/`-separated; not empty, absolute (`/x`, `C:`) or containing `..`; no `\`, empty or `.` segment, or
+trailing `/`; no control or invisible/separating char (Unicode Cf, Zl, Zp in `paths.rs`); no segment ending in a dot
+or space. Adapters check symlinks. Errors and previews escape names. `check_storable` (`../joining.md`) also forbids
+`.git` segments and `(`, `)`, `,` (preset syntax); existing templates and locks stay readable via `check_relative`.
+Probes: `../../../testing/library-probes/library-path-probes.md`.
+
+## Manifest format
+Optional `[template] format` defaults to `1` (literal targets, no `[presets]`). Format `2` defers target checks to
+rendering (`target-rendering.md`) and allows `[presets.<name>]` (`presets.md`); unknown integers fail. `link` stays
+preset-free.
 
 ## Complete example
 ```toml
@@ -77,4 +80,4 @@ Entries, overriding, variables and cycles: `flattening.md`.
   it and keeps every other byte: `../writes/editing-descriptions.md`.
 - Rendering reads `render` and the variables.
 
-See `../joining.md`, `README.md`, `../../rendering/README.md`.
+See `target-rendering.md`, `presets.md`, `../joining.md`, `README.md`, `../../rendering/README.md`.

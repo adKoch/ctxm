@@ -3,6 +3,7 @@
 use super::entry_problem::EntryProblem;
 use crate::library::names::Names;
 use crate::library::paths::PathProblem;
+use crate::library::presets::PresetNameProblem;
 use crate::library::variables::VariableProblem;
 use crate::library::version::{TemplateReference, Version};
 
@@ -65,6 +66,14 @@ pub(super) fn bad_entry(names: Names, entry: &str, problem: &EntryProblem) -> St
 
 pub(super) fn bad_variable(names: Names, name: &str, problem: &VariableProblem) -> String {
     format!("variable {} is refused: {problem}", names.quoted(name))
+}
+
+pub(super) fn unsupported_format(format: i64) -> String {
+    format!("template.toml format {format} is not supported; supported formats are 1 and 2")
+}
+
+pub(super) fn bad_preset_name(names: Names, name: &str, problem: PresetNameProblem) -> String {
+    format!("preset name {} is refused: {problem}", names.quoted(name))
 }
 
 pub(super) fn cycle(names: Names, path: &[String]) -> String {

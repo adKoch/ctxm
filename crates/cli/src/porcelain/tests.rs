@@ -13,6 +13,7 @@ fn entry_with(merge_type: Option<MergeType>, render: bool) -> FlatEntry {
         target: "CLAUDE.md".to_string(),
         merge_type,
         render,
+        target_format: ctxm_core::library::TemplateFormat::V1,
         source: "rust".to_string(),
         read_from: ReadFrom::Now,
     }

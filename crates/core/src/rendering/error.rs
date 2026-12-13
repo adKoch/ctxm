@@ -59,6 +59,11 @@ impl RenderError {
             RenderProblem::NotUtf8 => &[],
         }
     }
+
+    /// Whether the failure was caused by one or more unfilled variables.
+    pub fn has_unfilled(&self) -> bool {
+        !self.unfilled().is_empty()
+    }
 }
 
 impl fmt::Display for RenderError {

@@ -11,6 +11,7 @@ pub fn entry(fragment: &str, render: bool) -> FlatEntry {
         target: "OUT.md".to_string(),
         merge_type: None,
         render,
+        target_format: ctxm_core::library::TemplateFormat::V1,
         source: "t".to_string(),
         read_from: ReadFrom::Now,
     }
