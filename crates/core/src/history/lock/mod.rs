@@ -46,8 +46,9 @@
 //! the templates' variable defaults the own layer's rendered parts read (REQ-011 §3), written only
 //! when there are some; an older lock reads as having none. Version 8 added a template's `version`:
 //! with it the pin is that released version and `commit` the commit its release named, without it
-//! `version` from 8; version 9 added top-level `ctxm_version` and per-instance `presets` and
-//! `values` on `[[templates]]`, with canonical `template(p1,p2)` labels in `[[files]].templates`.
+//! the pin is the commit (`history/pin.rs`); every older lock reads as commit pins. Version 9 added
+//! top-level `ctxm_version` and per-instance `presets` and `values` on `[[templates]]`, with
+//! canonical `template(p1,p2)` labels in `[[files]].templates`.
 
 mod convert;
 mod versions;

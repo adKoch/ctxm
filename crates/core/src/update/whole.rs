@@ -101,7 +101,14 @@ fn plan_files(
     let mut history = history_after(whole);
     check_all_values(&history)?;
     let listed = listed_at(library, &history.templates, whole.request.commit)?;
-    let rendered = render(library, whole, &listed, &history)?;
+    let rendered = render(
+        library,
+        &WholeRender {
+            whole,
+            listed: &listed,
+            history: &history,
+        },
+    )?;
     history.defaults = own_layer_defaults(whole.own, &rendered.template_variables);
     let reading = reading_before(project, whole, &rendered.writers);
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered.fragments)?;
@@ -159,32 +166,34 @@ struct RenderedWhole {
     writers: Writers,
 }
 
+/// Inputs for rendering a whole's instances and own layer.
+struct WholeRender<'a> {
+    whole: &'a Whole<'a>,
+    listed: &'a [Listed],
+    history: &'a History,
+}
+
 /// Flattens and renders each instance with its own walk and 5-layer `RenderContext`, builds
 /// `Writers` before deduplicating identical shared targets, and renders `.ctxm/own/` on top with
 /// project-wide values and accumulated template defaults.
-fn render(
-    library: Library<'_>,
-    whole: &Whole,
-    listed: &[Listed],
-    history: &History,
-) -> Result<RenderedWhole, ApplyError> {
+fn render(library: Library<'_>, input: &WholeRender<'_>) -> Result<RenderedWhole, ApplyError> {
     let mut all_fragments = Vec::new();
     let mut template_variables = BTreeMap::new();
-    for (entry, instance) in listed.iter().zip(&history.templates) {
+    for (entry, instance) in input.listed.iter().zip(&input.history.templates) {
         let output = render_instance(
             library,
             &InstanceRender {
                 listed: entry,
                 instance,
-                project_values: &history.values,
-                project: whole.request.project,
+                project_values: &input.history.values,
+                project: input.whole.request.project,
             },
         )?;
         all_fragments.extend(output.fragments);
         template_variables.extend(output.template_variables);
     }
     let writers = Writers::from_fragments(&all_fragments);
-    let own_rendered = render_own(whole, &template_variables, &history.values)?;
+    let own_rendered = render_own(input.whole, &template_variables, &input.history.values)?;
     all_fragments.extend(own_rendered);
     Ok(RenderedWhole {
         fragments: deduplicate_shared(all_fragments),
