@@ -3,6 +3,7 @@
 // writes it (its templates and the project's own layer, in words), conflicted files first (getProjectStatus); from
 // here its diffs, its draft when it has one, and the resolution of a conflicted file.
 import type { FileStatus, Label, Resolved } from "../lib/api/types";
+import PresetBadges from "../lib/draft/PresetBadges.svelte";
 import { hasDraft, isLayered } from "../lib/draft/project-parts";
 import WrittenBy from "../lib/draft/WrittenBy.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
@@ -60,9 +61,10 @@ function conflictedFirst(files: FileStatus[]): FileStatus[] {
         <p class="muted">In the order they apply: a later template's parts come after an earlier one's.</p>
       {/if}
       <ul class="applied">
-        {#each found.templates as template (template.name.raw)}
+        {#each found.templates as template (template.label.raw)}
           <li>
-            <Shown label={template.name} />
+            <Shown label={template.label} wrap="anywhere" />
+            <PresetBadges presets={template.presets} />
             <span class="muted">({template.source}, commit <code>{template.commit.slice(0, 12)}</code>)</span>
           </li>
         {/each}

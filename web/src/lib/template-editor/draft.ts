@@ -149,6 +149,11 @@ export function sentTextOf(draft: Draft): string {
   return JSON.stringify(requestOf(draft));
 }
 
+/** Whether a target path contains a format-2 template expression (`{{` or `}}`), so it is not a literal filename. */
+export function hasTemplateExpression(target: string): boolean {
+  return target.includes("{{") || target.includes("}}");
+}
+
 function authoredEntryOf(entry: DraftEntry): AuthoredEntry {
   if (entry.kind === "link") {
     return { kind: "link", template: entry.template.raw };
@@ -157,9 +162,16 @@ function authoredEntryOf(entry: DraftEntry): AuthoredEntry {
   if (entry.stored !== null && (entry.kept !== null || isAsRead(entry))) {
     return { kind: "kept", fragment: entry.stored.fragment.raw, ...placement };
   }
-  const path = entry.path.trim() === "" ? entry.target : entry.path;
+  const path = defaultFragmentPath(entry);
   const content = { encoding: "utf-8" as const, text: entry.text };
   return { kind: "written", path, content, executable: entry.executable, ...placement };
+}
+
+function defaultFragmentPath(entry: DraftFile): string {
+  if (entry.path.trim() !== "") {
+    return entry.path;
+  }
+  return hasTemplateExpression(entry.target) ? "" : entry.target;
 }
 
 function isAsRead(file: DraftFile): boolean {

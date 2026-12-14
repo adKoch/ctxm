@@ -7,7 +7,8 @@ export type Screen =
   | { kind: "library" }
   /** `version`: an earlier version, shown read-only; none for the latest. The address names it, so reload keeps it. */
   | { kind: "template"; name: Label; version?: Version }
-  | { kind: "preview"; name: Label }
+  /** `presets`: ordered raw preset names applied to the preview; omitted or empty when none. */
+  | { kind: "preview"; name: Label; presets?: string[] }
   /** The template editor (REQ-004): a template written from scratch, or a local one changed. */
   | { kind: "new-template" }
   | { kind: "edit-template"; name: Label }

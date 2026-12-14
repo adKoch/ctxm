@@ -1,6 +1,6 @@
 ---
 covers: [web/src/views/TemplateScreen.svelte, web/src/lib/template-page/**, web/src/lib/versions/VersionSelector.svelte, web/src/lib/versions/ReleasedVersion.svelte, web/src/lib/routes.ts, web/src/lib/routes-lookup.ts, web/src/lib/navigation.ts, web/src/lib/versions/selector-focus.ts, web/tests/template-versions.test.ts, web/tests/version-selector-follows.test.ts, web/tests/client-versions.test.ts, web/tests/version-grammar.test.ts, web/stub/parameters.ts]
-reviewed: 2026-11-29
+reviewed: 2026-12-14
 ---
 # A template's page at a version (behaviour `choose-template-version`, REQ-010 §2.7, A1.2)
 
@@ -35,7 +35,8 @@ then every release, as `listTemplateVersions` orders them (the latest first,
   `version=`.
 - **Parts.** `VersionSelector.svelte` is a labelled native `select` (keyboard, visible focus from the shared control
   styles, phone width by wrapping), shown as text only; `TemplateScreen.svelte` reads the template at the version and
-  lists the versions; `template-page/TemplateEntries.svelte` is its Entries card.
+  lists the versions; `template-page/TemplateEntries.svelte` is its Entries card; `template-page/TemplatePresets.svelte`
+  shows available presets (`views/preview-presets.md`).
 - **Tests.** `template-versions.test.ts` (selector by its label, read-only state, fragments as text, address, reload,
   Back, a failed versions list, an unknown and a malformed version, never-released template, Compose),
   `version-selector-follows.test.ts` (the selector after Stay and after Leave without saving; the focus after a change

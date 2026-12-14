@@ -7,6 +7,7 @@ import Shown from "../Shown.svelte";
 import Card from "../ui/Card.svelte";
 import WarningNote from "../ui/WarningNote.svelte";
 import { typedText } from "../visible";
+import PresetBadges from "./PresetBadges.svelte";
 import { OWN } from "./words";
 
 let { draft }: { draft: DraftPreview } = $props();
@@ -41,12 +42,15 @@ function punctuationAfter(index: number): string {
   <dl class="setup">
     <dt>Templates, in the order they apply</dt>
     <dd>
-      {#if draft.templates.length === 0}
+      {#if draft.instances.length === 0}
         <span class="muted">none</span>
       {:else}
         <ol class="templates">
-          {#each draft.templates as template (template.raw)}
-            <li><Shown label={template} wrap="anywhere" /></li>
+          {#each draft.instances as instance (instance.label.raw)}
+            <li>
+              <Shown label={instance.label} wrap="anywhere" />
+              <PresetBadges presets={instance.presets} />
+            </li>
           {/each}
         </ol>
       {/if}

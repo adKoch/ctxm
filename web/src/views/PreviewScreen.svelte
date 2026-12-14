@@ -1,20 +1,41 @@
 <script lang="ts">
-// The flattened template: every link resolved, entries in apply order, the merged variable defaults
-// (previewTemplate; the CLI's `ctxm show`).
+// The flattened template: every link resolved, entries in apply order, the merged variable defaults, and optional
+// preset selection with rendered target paths and unrendered-target markers (previewTemplate; the CLI's `ctxm show`).
 import type { Label } from "../lib/api/types";
 import ErrorBox from "../lib/ErrorBox.svelte";
-import type { ScreenContext } from "../lib/navigation";
+import type { Screen, ScreenContext } from "../lib/navigation";
+import { routeAt } from "../lib/routes";
 import Shown from "../lib/Shown.svelte";
+import PresetSelector from "../lib/template-page/PresetSelector.svelte";
+import { askPresetFocus, forgetPresetFocus, presetFocusAsked } from "../lib/template-page/preset-focus";
 import Badge from "../lib/ui/Badge.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
 
-let { context, name }: { context: ScreenContext; name: Label } = $props();
+let { context, name, presets }: { context: ScreenContext; name: Label; presets?: string[] } = $props();
 
-const flattened = $derived(context.api.previewTemplate(name.raw));
+function presetsOf(given: string[] | undefined): string[] {
+  if (given !== undefined) {
+    return [...given];
+  }
+  const route = routeAt(window.location.hash);
+  return route?.kind === "preview" && route.presets !== undefined ? [...route.presets] : [];
+}
+
+const selected = $derived(presetsOf(presets));
+const template = $derived(context.api.getTemplate(name.raw).catch(() => null));
+const flattened = $derived(context.api.previewTemplate(name.raw, undefined, selected));
 // For the header, which says nothing on a failure: the screen's body shows the error.
 const flattenedOrNothing = $derived(flattened.catch(() => null));
+
+const focusedTarget = presetFocusAsked();
+forgetPresetFocus();
+
+function choosePresets(next: string[], focusTarget: string) {
+  const screen: Screen = next.length === 0 ? { kind: "preview", name } : { kind: "preview", name, presets: [...next] };
+  context.open(screen, () => askPresetFocus(focusTarget));
+}
 </script>
 
 <section aria-labelledby="preview-title">
@@ -26,10 +47,21 @@ const flattenedOrNothing = $derived(flattened.catch(() => null));
       {#await flattenedOrNothing then found}
         {#if found}
           Library commit <code>{found.commit.slice(0, 12)}</code>; entries in the order they apply.
+          {#if found.presets.length > 0}
+            Presets:
+            {#each found.presets as preset, index (preset.raw)}
+              {index > 0 ? ", " : ""}<Shown label={preset} wrap="anywhere" />
+            {/each}
+          {/if}
         {/if}
       {/await}
     {/snippet}
   </PageHeader>
+  {#await template then detail}
+    {#if detail !== null}
+      <PresetSelector available={detail.presets} {selected} choose={choosePresets} {focusedTarget} />
+    {/if}
+  {/await}
   {#await flattened}
     <p>Flattening…</p>
   {:then found}
@@ -56,7 +88,14 @@ const flattenedOrNothing = $derived(flattened.catch(() => null));
               {#each found.entries as entry, index (index)}
                 <tr>
                   <td>{index + 1}</td>
-                  <td><Shown label={entry.target} /></td>
+                  <td>
+                    <span class="target-cell">
+                      <Shown label={entry.target} />
+                      {#if entry.unrendered}
+                        <Badge tone="warning">unrendered target</Badge>
+                      {/if}
+                    </span>
+                  </td>
                   <td>
                     <Button variant="link" onclick={() => context.open({ kind: "fragment", path: entry.fragment })}>
                       <Shown label={entry.fragment} />
@@ -76,6 +115,12 @@ const flattenedOrNothing = $derived(flattened.catch(() => null));
             </tbody>
           </table>
         </div>
+        {#if found.entries.some((entry) => entry.unrendered)}
+          <p class="muted unrendered-note">
+            Targets marked <strong>unrendered target</strong> reference a variable that is not set by this template or
+            the chosen presets.
+          </p>
+        {/if}
       {/if}
     </Card>
     {#if found.variables.length > 0}
@@ -112,5 +157,15 @@ h3 {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   white-space: nowrap;
+}
+.target-cell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.unrendered-note {
+  margin-bottom: 0;
+  font-size: var(--text-sm);
 }
 </style>

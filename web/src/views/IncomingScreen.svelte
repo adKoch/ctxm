@@ -5,6 +5,7 @@
 import type { Label } from "../lib/api/types";
 import DiffLines from "../lib/DiffLines.svelte";
 import ClashWarning from "../lib/draft/ClashWarning.svelte";
+import PresetBadges from "../lib/draft/PresetBadges.svelte";
 import ReviewNotes from "../lib/draft/ReviewNotes.svelte";
 import WrittenBy from "../lib/draft/WrittenBy.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
@@ -32,12 +33,22 @@ const incoming = $derived(context.api.getIncoming(project.raw));
     <p>Loading what an update would bring…</p>
   {:then found}
     <p>
-      {found.templates.length > 1 ? "Templates" : "Template"}
-      <WrittenBy templates={found.templates} own={false} />
+      {found.instances.length > 1 ? "Templates" : "Template"}
+      <WrittenBy templates={found.instances.map((instance) => instance.label)} own={false} />
       ({found.source}): commit
       <code>{found.fromCommit.slice(0, 12)}</code>
       → <code>{found.toCommit.slice(0, 12)}</code>
     </p>
+    {#if found.instances.some((instance) => instance.presets.length > 0)}
+      <ul class="instances">
+        {#each found.instances as instance (instance.label.raw)}
+          <li>
+            <Shown label={instance.label} wrap="anywhere" />
+            <PresetBadges presets={instance.presets} />
+          </li>
+        {/each}
+      </ul>
+    {/if}
     {#if found.upToDate}
       <p class="up-to-date" role="status">Up to date: the library has nothing new for this project.</p>
     {/if}

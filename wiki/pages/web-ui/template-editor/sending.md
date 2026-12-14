@@ -1,6 +1,6 @@
 ---
-covers: [web/src/lib/template-editor/draft.ts, web/src/lib/template-editor/variables.ts, web/src/lib/template-editor/TemplateForm.svelte]
-reviewed: 2026-11-05
+covers: [web/src/lib/template-editor/draft.ts, web/src/lib/template-editor/variables.ts, web/src/lib/template-editor/TemplateForm.svelte, web/src/lib/template-editor/FileEntry.svelte, web/tests/template-editor-targets.test.ts]
+reviewed: 2026-12-14
 ---
 # What the template editor sends
 
@@ -11,8 +11,10 @@ which variables the page refuses before anything is sent. The parts: `README.md`
 - `requestOf` sends the whole template: links as `link`, variables as a list of `{ name, value }` (no `id`).
 - A stored file goes back as `kept` while its path and text are as read, or whenever its content cannot be written
   here (`kept`: `withheld`, `binary` = base64 content, `directory`); target, merge type and `render` can still
-  change. Otherwise it is `written` at its path, or at its target when the path is blank. Sending unchanged files
-  as `kept` leaves their bytes untouched.
+  change. Otherwise it is `written` at its path, or at its target when the path is blank — except when the target
+  contains a format-2 expression (`{{` or `}}`, `hasTemplateExpression`), in which case a blank path stays `""` rather
+  than copying the expression as a filename (`FileEntry.svelte` updates its placeholder accordingly). Sending unchanged
+  files as `kept` leaves their bytes untouched.
 - A hand-made template's file kept outside `<name>/` (no `ownPath`, so its path starts blank) is editable: once
   changed it is `written` into the template's folder and the original stays, since the plan removes files under
   `<name>/` only (ADR-019 §1). The card says so above the editor.
