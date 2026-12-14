@@ -5,6 +5,7 @@
 
 use std::collections::HashSet;
 
+use super::manifest::TemplateFormat;
 use super::reading::ReadFrom;
 use super::releases::Release;
 
@@ -83,6 +84,7 @@ pub(crate) type EntryKey = (String, String);
 pub(crate) struct Layer {
     pub template: String,
     pub pin: LayerPin,
+    pub format: TemplateFormat,
     pub reached_by: Reaches,
     pub writes: HashSet<EntryKey>,
 }
@@ -90,6 +92,12 @@ pub(crate) struct Layer {
 impl Layer {
     pub(crate) fn key(&self) -> LayerKey {
         LayerKey::at(&self.template, &self.pin)
+    }
+
+    /// Merges another instance's walk of the same `(template, commit)` layer into this one.
+    pub(crate) fn merge_from(&mut self, other: Self) {
+        self.reached_by.extend(other.reached_by);
+        self.writes.extend(other.writes);
     }
 }
 
@@ -108,6 +116,13 @@ impl Reaches {
     pub(crate) fn again(&mut self, by: Option<Linker>) {
         if !self.0.contains(&by) {
             self.0.push(by);
+        }
+    }
+
+    /// Records every reach of `other` that is not already listed.
+    pub(crate) fn extend(&mut self, other: Self) {
+        for reach in other.0 {
+            self.again(reach);
         }
     }
 

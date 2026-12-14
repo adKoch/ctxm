@@ -1,7 +1,7 @@
 //! The clash warning a plan carries (REQ-010 d): the clashes of the templates the plan read,
 //! found from the very list it flattened, grouped per pair of pins as status groups them.
 
-use super::{clashes_listed, group_clashes, ClashGroup};
+use super::{clashes_of_instances, group_clashes, ClashContext, ClashGroup, ClashInstance};
 use crate::library::error::LibraryError;
 use crate::library::flatten::Listed;
 use crate::library::handle::Library;
@@ -18,15 +18,19 @@ pub enum PlanClashes {
     Unread(LibraryError),
 }
 
-/// The clashes of `listed`, the templates a plan flattened at the library opened at `opened`.
-/// A template read as the library is held is read as that commit: it is the commit the project
-/// pins it to, so the warning names it as one and a version released there is the same layer.
-pub(crate) fn clashes_of_plan(
-    library: Library<'_>,
-    listed: &[Listed],
-    opened: &str,
-) -> PlanClashes {
-    match read_clashes(library, listed, opened) {
+/// Inputs for finding the clashes of a plan's template instances.
+pub(crate) struct PlanClashRequest<'a> {
+    pub instances: &'a [ClashInstance<'a>],
+    pub opened: &'a str,
+    pub context: ClashContext<'a>,
+}
+
+/// The clashes of `request.instances`, the template instances a plan flattened at the library
+/// opened at `request.opened`. A template read as the library is held is read as that commit: it
+/// is the commit the project pins it to, so the warning names it as one and a version released
+/// there is the same layer.
+pub(crate) fn clashes_of_plan(library: Library<'_>, request: &PlanClashRequest<'_>) -> PlanClashes {
+    match read_clashes(library, request) {
         Ok(groups) => PlanClashes::Read(groups),
         Err(error) => PlanClashes::Unread(error),
     }
@@ -34,11 +38,28 @@ pub(crate) fn clashes_of_plan(
 
 fn read_clashes(
     library: Library<'_>,
-    listed: &[Listed],
-    opened: &str,
+    request: &PlanClashRequest<'_>,
 ) -> Result<Vec<ClashGroup>, LibraryError> {
-    let at_commits = held_as_commit(library, listed, opened)?;
-    Ok(group_clashes(clashes_listed(library, &at_commits)?))
+    let listed: Vec<Listed> = request
+        .instances
+        .iter()
+        .map(|instance| instance.listed.clone())
+        .collect();
+    let at_commits = held_as_commit(library, &listed, request.opened)?;
+    let instances: Vec<ClashInstance<'_>> = at_commits
+        .iter()
+        .zip(request.instances)
+        .map(|(listed, original)| ClashInstance {
+            listed,
+            presets: original.presets,
+            values: original.values,
+        })
+        .collect();
+    Ok(group_clashes(clashes_of_instances(
+        library,
+        &instances,
+        request.context,
+    )?))
 }
 
 fn held_as_commit(

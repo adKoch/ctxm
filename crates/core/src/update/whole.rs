@@ -19,7 +19,10 @@ use crate::apply::render_instance::{deduplicate_shared, render_instance, Instanc
 use crate::apply::{check_value_names, fragments, targets, ApplyError};
 use crate::draft::OwnFragment;
 use crate::history::{own_layer_defaults, History, ProjectFiles};
-use crate::library::{clashes_of_plan, own_entries, Library, Listed, OwnLayer, PlanClashes};
+use crate::library::{
+    clashes_of_plan, own_entries, ClashContext, ClashInstance, Library, Listed, OwnLayer,
+    PlanClashRequest, PlanClashes,
+};
 use crate::rendering::RenderContext;
 
 use super::files::{decide, Before, Decided, FileUpdate};
@@ -101,14 +104,13 @@ fn plan_files(
     let mut history = history_after(whole);
     check_all_values(&history)?;
     let listed = listed_at(library, &history.templates, whole.request.commit)?;
-    let rendered = render(
-        library,
-        &WholeRender {
-            whole,
-            listed: &listed,
-            history: &history,
-        },
-    )?;
+    let render_input = WholeRender {
+        whole,
+        listed: &listed,
+        history: &history,
+    };
+    let rendered = render(library, &render_input)?;
+    let clashes = plan_clashes(library, &render_input);
     history.defaults = own_layer_defaults(whole.own, &rendered.template_variables);
     let reading = reading_before(project, whole, &rendered.writers);
     let theirs = targets::combine(&|path| combined_onto(&reading, path), &rendered.fragments)?;
@@ -118,8 +120,33 @@ fn plan_files(
         history,
         rendered: rendered.fragments,
         files,
-        clashes: clashes_of_plan(library, &listed, whole.request.commit),
+        clashes,
     })
+}
+
+fn plan_clashes(library: Library<'_>, input: &WholeRender<'_>) -> PlanClashes {
+    let instances: Vec<ClashInstance<'_>> = input
+        .listed
+        .iter()
+        .zip(&input.history.templates)
+        .map(|(entry, instance)| ClashInstance {
+            listed: entry,
+            presets: &instance.presets,
+            values: &instance.values,
+        })
+        .collect();
+    let context = ClashContext {
+        project_values: Some(&input.history.values),
+        project: Some(input.whole.request.project),
+    };
+    clashes_of_plan(
+        library,
+        &PlanClashRequest {
+            instances: &instances,
+            opened: input.whole.request.commit,
+            context,
+        },
+    )
 }
 
 fn check_all_values(history: &History) -> Result<(), ApplyError> {

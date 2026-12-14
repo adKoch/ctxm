@@ -1,7 +1,7 @@
 //! Which layers clash, from what a flattening used and what each layer wrote: pure.
 
 use crate::library::flattened::FlatEntry;
-use crate::library::layer::{Layer, LayerPin};
+use crate::library::layer::{Layer, LayerKey};
 
 /// An entry the flattening uses, the layer it came from, and another layer of the same template
 /// that wrote it too.
@@ -21,12 +21,12 @@ pub(super) fn clashing<'w>(entries: &'w [FlatEntry], layers: &'w [Layer]) -> Vec
 }
 
 fn pairs_for<'w>(entry: &'w FlatEntry, layers: &'w [Layer]) -> Vec<Pair<'w>> {
-    let used_pin = LayerPin::of(&entry.source, &entry.read_from);
+    let used_key = LayerKey::of(&entry.source, &entry.read_from);
     let writers: Vec<&Layer> = layers.iter().filter(|layer| writes(layer, entry)).collect();
-    let Some(used) = writers.iter().find(|layer| layer.pin == used_pin) else {
+    let Some(used) = writers.iter().find(|layer| layer.key() == used_key) else {
         return Vec::new();
     };
-    let others = writers.iter().filter(|layer| layer.pin != used_pin);
+    let others = writers.iter().filter(|layer| layer.key() != used_key);
     others
         .map(|replaced| Pair {
             entry,

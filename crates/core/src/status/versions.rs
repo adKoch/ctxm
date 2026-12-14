@@ -17,7 +17,10 @@ pub use error::ProjectVersionsError;
 pub use warning::ProjectWarning;
 
 use crate::history::{check_version_pins, AppliedTemplate};
-use crate::library::{clashes_listed, group_clashes, read_listed_once, ClashGroup, Library};
+use crate::library::{
+    clashes_of_instances, group_clashes, read_listed_once, ClashContext, ClashGroup, ClashInstance,
+    Library,
+};
 use crate::update::listed_at_pins;
 
 /// The version facts of a project, warnings in the order of its templates and clashes in the
@@ -49,7 +52,16 @@ fn versions_listed(
         warnings.extend(release_state::warning_of(library, template)?);
         warnings.extend(older_links::warnings_of(library, read, &template.label())?);
     }
-    let found = clashes_listed(library, &listed)?;
+    let instances: Vec<ClashInstance<'_>> = listed
+        .iter()
+        .zip(templates)
+        .map(|(entry, template)| ClashInstance {
+            listed: entry,
+            presets: &template.presets,
+            values: &template.values,
+        })
+        .collect();
+    let found = clashes_of_instances(library, &instances, ClashContext::default())?;
     Ok(ProjectVersions {
         warnings,
         clashes: group_clashes(found),

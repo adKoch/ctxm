@@ -5,6 +5,7 @@ mod conflicts;
 mod directories;
 mod dropped_and_added;
 mod identity;
+mod instance_clashes;
 mod listed_once;
 mod merging;
 mod pin_layers;

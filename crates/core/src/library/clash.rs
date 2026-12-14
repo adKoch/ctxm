@@ -7,14 +7,16 @@
 
 mod find;
 mod groups;
+mod instances;
 mod message;
 mod plan;
 mod remedy;
 
 pub(crate) use groups::group_clashes;
 pub use groups::{ClashEntry, ClashGroup};
-pub(crate) use plan::clashes_of_plan;
+pub(crate) use instances::{clashes_of_instances, ClashContext, ClashInstance};
 pub use plan::PlanClashes;
+pub(crate) use plan::{clashes_of_plan, PlanClashRequest};
 
 use super::error::LibraryError;
 use super::flatten::{listed_now, walk_listed, Listed};

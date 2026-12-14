@@ -31,6 +31,14 @@ impl fmt::Display for VariableProblem {
     }
 }
 
+/// Checks that `name` is a valid, non-reserved template variable name.
+pub fn check_variable_name(name: &str) -> Result<(), VariableProblem> {
+    match problem_with(name) {
+        Some(problem) => Err(problem),
+        None => Ok(()),
+    }
+}
+
 /// Refuses the first variable name a fragment could not use.
 pub(crate) fn check_names(
     template: &str,

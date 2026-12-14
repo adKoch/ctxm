@@ -14,7 +14,7 @@ mod fixed_words;
 mod warning;
 
 use crate::apply::{ChangeKind, CodeRisk};
-use crate::library::ReleaseChange;
+use crate::library::{PresetSource, ReleaseChange};
 use crate::status::FileState;
 use crate::unapply::{KeptReason, UnapplyChange};
 use crate::update::{Downgrade, UpdateChange};
@@ -94,6 +94,18 @@ impl CodeRisk {
             Self::ClaudeSettings => "claude-settings",
             Self::Script => "script",
             Self::GitFolder => "git-folder",
+        }
+    }
+}
+
+fixed_words! {
+    impl PresetSource {
+        /// Where a preset is defined: `library` or `template`.
+        pub fn name(self) -> &'static str {
+            match self {
+                Self::Library => "library",
+                Self::Template => "template",
+            }
         }
     }
 }

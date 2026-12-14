@@ -33,7 +33,10 @@ pub use plan::{ApplyPlan, ChangeKind, PlannedFile};
 use crate::history::{
     load_history, missing_folders, AppliedTemplate, HistoryError, ProjectFiles, TemplateInstance,
 };
-use crate::library::{clashes_of_plan, problem_with, Library, PlanClashes};
+use crate::library::{
+    clashes_of_plan, problem_with, ClashContext, ClashInstance, Library, PlanClashRequest,
+    PlanClashes,
+};
 use crate::rendering::ProjectBuiltins;
 use crate::update::{listed_at, UpdatePlan, UpdateRequest};
 
@@ -83,25 +86,48 @@ fn plan_apply_at(
     let values = project_values(project, &request)?;
     check_value_names(&template.values)?;
     let listed = listed_at(library, std::slice::from_ref(&template), request.commit)?;
-    let rendered = render_instance::render_instance(
-        library,
-        &render_instance::InstanceRender {
-            listed: &listed[0],
-            instance: &template,
-            project_values: &values,
-            project: request.project,
-        },
-    )?;
+    let render_input = render_instance::InstanceRender {
+        listed: &listed[0],
+        instance: &template,
+        project_values: &values,
+        project: request.project,
+    };
+    let rendered = render_instance::render_instance(library, &render_input)?;
     let targets = targets::combine(&|path| Ok(project.read(path)?), &rendered.fragments)?;
     let folders = missing_folders(project, created_paths(&targets))?;
+    let clashes = first_clashes(library, &render_input, request.commit);
     let after = ProjectAfter {
         values,
         targets,
         folders,
         template,
-        clashes: clashes_of_plan(library, &listed, request.commit),
+        clashes,
     };
     plan::compose(&request, &rendered.fragments, after)
+}
+
+fn first_clashes(
+    library: Library<'_>,
+    input: &render_instance::InstanceRender<'_>,
+    opened: &str,
+) -> PlanClashes {
+    let instance = ClashInstance {
+        listed: input.listed,
+        presets: &input.instance.presets,
+        values: &input.instance.values,
+    };
+    let context = ClashContext {
+        project_values: Some(input.project_values),
+        project: Some(input.project),
+    };
+    clashes_of_plan(
+        library,
+        &PlanClashRequest {
+            instances: std::slice::from_ref(&instance),
+            opened,
+            context,
+        },
+    )
 }
 
 /// What the apply leaves in the project, and the clash warning of the templates it reads.
