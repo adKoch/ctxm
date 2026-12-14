@@ -70,11 +70,28 @@ check_source_version() {
 run_checks() {
   echo "== checks at $TAG"
   git -C "$REPO_ROOT" worktree add --quiet --detach "$WORK/checkout" "$TAG"
-  (
+  if ! (
     cd "$WORK/checkout" &&
       env -u CTXM_DEVSHELL -u CTXM_SHELL -u CTXM_FLAKE_HASH -u CTXM_ENTERED_SHELL -u CTXM_WITHIN_BUDGET \
         scripts/check.sh
-  ) || die "the checks failed at $TAG"
+  ); then
+    print_check_logs "$WORK/checkout/.cache/check"
+    die "the checks failed at $TAG"
+  fi
+}
+
+# Prints the tail of every non-empty check log before the worktree is removed so CI shows why checks failed.
+print_check_logs() {
+  local dir=$1 log logs=()
+  [[ -d "$dir" ]] || return 0
+  shopt -s nullglob
+  logs=("$dir"/*.log)
+  shopt -u nullglob
+  for log in "${logs[@]}"; do
+    [[ -s "$log" ]] || continue
+    printf '== %s (last 40 lines)\n' "$(basename "$log")" >&2
+    tail -n 40 "$log" >&2 || true
+  done
 }
 
 # Builds the current host architecture's static binary archive and verifies its --version output.
