@@ -97,6 +97,27 @@ describe("PreviewScreen preset selector and unrendered markers", () => {
     expect(checkbox(app, "claude").checked).toBe(true);
     expect(checkbox(app, "strict").checked).toBe(true);
     expect(oneSpaced(app.root.querySelector(".order-list")?.textContent ?? "")).toBe("claude, strict");
+
+    await togglePreset(app, "strict");
+    expect(window.location.hash).toBe("#/template/agent/preview/presets/claude");
+    expect(checkbox(app, "strict").checked).toBe(false);
+
+    window.history.back();
+    await settle();
+    expect(window.location.hash).toBe("#/template/agent/preview/presets/claude%2Cstrict");
+    expect(checkbox(app, "claude").checked).toBe(true);
+    expect(checkbox(app, "strict").checked).toBe(true);
+    expect(oneSpaced(app.root.querySelector(".order-list")?.textContent ?? "")).toBe("claude, strict");
+  });
+
+  // catches: duplicate or empty presets in the preview address crashing PresetSelector with duplicate keys instead of
+  // showing the server's 400 bad-request refusal.
+  it("shows bad-request without crashing when the preview address has duplicate or empty presets", async () => {
+    for (const bad of ["#/template/agent/preview/presets/claude,claude", "#/template/agent/preview/presets/,"]) {
+      app?.close();
+      app = await openAddress(bad);
+      expect(app.root.querySelector('[role="alert"]')?.textContent, bad).toContain("bad-request");
+    }
   });
 
   // catches: an unknown preset in the address crashing PreviewScreen instead of showing the server's refusal.

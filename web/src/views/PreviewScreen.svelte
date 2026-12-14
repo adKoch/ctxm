@@ -4,7 +4,6 @@
 import type { Label } from "../lib/api/types";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { Screen, ScreenContext } from "../lib/navigation";
-import { routeAt } from "../lib/routes";
 import Shown from "../lib/Shown.svelte";
 import PresetSelector from "../lib/template-page/PresetSelector.svelte";
 import { askPresetFocus, forgetPresetFocus, presetFocusAsked } from "../lib/template-page/preset-focus";
@@ -15,15 +14,7 @@ import PageHeader from "../lib/ui/PageHeader.svelte";
 
 let { context, name, presets }: { context: ScreenContext; name: Label; presets?: string[] } = $props();
 
-function presetsOf(given: string[] | undefined): string[] {
-  if (given !== undefined) {
-    return [...given];
-  }
-  const route = routeAt(window.location.hash);
-  return route?.kind === "preview" && route.presets !== undefined ? [...route.presets] : [];
-}
-
-const selected = $derived(presetsOf(presets));
+const selected = $derived(presets ?? []);
 const template = $derived(context.api.getTemplate(name.raw).catch(() => null));
 const flattened = $derived(context.api.previewTemplate(name.raw, undefined, selected));
 // For the header, which says nothing on a failure: the screen's body shows the error.

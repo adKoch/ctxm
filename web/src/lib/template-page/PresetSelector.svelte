@@ -81,7 +81,7 @@ function labelOf(raw: string): Label | undefined {
       <div class="applied-order">
         <span class="muted">Applied order:</span>
         <span class="order-list">
-          {#each selected as raw, index (raw)}
+          {#each selected as raw, index (`${index}:${raw}`)}
             {@const found = labelOf(raw)}
             {index > 0 ? ", " : ""}
             {#if found}
