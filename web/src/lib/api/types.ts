@@ -119,15 +119,28 @@ export interface FragmentItem {
 
 export type TemplateItem = LinkItem | FragmentItem;
 
+export type PresetSource = "library" | "template";
+
+export interface PresetSummary {
+  name: Label;
+  description: Label | null;
+  source: PresetSource;
+  variables: Variable[];
+}
+
 export interface Template {
   name: Label;
   /** The library commit read, at a version the release's: `readAt` of a description save. */
   commit: string;
+  /** Manifest format version (1: literal targets, 2: rendered targets and presets). */
+  format: 1 | 2;
   /** The version read; null for the template as the library holds it now. */
   version: Version | null;
   description: Label | null;
   forkedFrom: Label[];
   variables: Variable[];
+  /** Every preset available to the template, sorted by name (template-local overrides library). */
+  presets: PresetSummary[];
   items: TemplateItem[];
   lineage: Lineage;
 }
@@ -137,6 +150,8 @@ export interface FlatEntry {
   target: Label;
   mergeType: MergeType | "default";
   rendered: boolean;
+  /** True when a format-2 target expression referenced an unfilled variable and stayed raw. */
+  unrendered: boolean;
   source: Label;
 }
 
@@ -145,6 +160,8 @@ export interface Flattened {
   commit: string;
   /** The version read; null for the template as the library holds it now. */
   version: Version | null;
+  /** Ordered preset names applied to this preview; empty when none. */
+  presets: Label[];
   entries: FlatEntry[];
   variables: Variable[];
 }

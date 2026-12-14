@@ -1,48 +1,57 @@
 ---
-covers: [crates/server/src/api/draft.rs, crates/server/src/api/draft/**, crates/server/src/api/status.rs, crates/server/src/api/incoming.rs, crates/server/tests/contract/drafts.rs, crates/server/tests/contract/several_templates.rs, crates/server/tests/contract/draft_support.rs]
-reviewed: 2026-11-28
+covers: [crates/server/src/api/draft.rs, crates/server/src/api/draft/**, crates/server/src/api/status.rs, crates/server/src/api/incoming.rs, crates/server/src/api/presets.rs, crates/server/tests/contract/drafts.rs, crates/server/tests/contract/several_templates.rs, crates/server/tests/contract/draft_support.rs, crates/server/tests/contract/presets.rs, crates/server/tests/contract/withheld_rendered.rs]
+reviewed: 2026-12-14
 ---
-# Several templates, the own layer and the draft's preview in the API
+# Several templates, presets, instances and the draft's preview in the API
 
-What the contract answers (0.6.0 for TSK-162, REQ-009 §2.4, §2a.4, §2a.7; 0.7.0 adds `changedTemplates` and `clashes`)
-for projects with several templates, their own layer and their draft, read-only: the web UI never writes a draft
-(TSK-163 reads these answers).
+What the contract answers (0.6.0 for TSK-162; 0.7.0 adds `changedTemplates` and `clashes`; 0.8.0 adds format-2
+presets, target previews and template instances for REQ-014) for projects with several templates, their own layer and
+their draft, read-only: the web UI never writes a draft.
 
 ## Status (`getProjectStatus`)
-- `templates` lists the history's templates in the order they were added (the flattening order).
-- Each file adds `templates` (every template writing it, lock order, never `.`) and `own` (the project's own layer
-  writes it too). The UI words the own layer, as the CLI says "the project's own" (`../cli/draft-command/README.md`).
-- `template` keeps 0.5.0's meaning, the porcelain `file` record's first writer: `.` for a file only the own layer
-  writes. It is deprecated for display (Leader, TSK-162 review): the UI shows `templates` and `own`, never it. The
-  contract test rebuilds the porcelain record from `template`, the rest of `templates` and `own`.
+- `templates` lists the history's applied instances in flattening order. Since 0.8.0 each `AppliedTemplate` carries
+  `presets` (ordered preset names) and canonical `label` (`<name>` when plain, `<name>(p1,p2)` with presets).
+- Each file carries `templates` (every instance label writing it, lock order, never `.`) and `own` (the project's own
+  layer writes it too). `template` keeps 0.5.0's first-writer value for compatibility; the UI never displays it.
 
 ## Incoming update (`getIncoming`)
-- Every template is planned as one whole, as `ctxm update` plans it (`update::plan_update` with the first template
-  as the request's, `../core/history/plans/update/whole.md`); several templates are no refusal any more. Since
-  contract 0.7.0 each moves to its own pin (`../core/history/plans/update/pins.md`). A project with none is
+- Every template instance is planned as one whole (`update::plan_update`), each to its own pin. A project with none is
   `409 not-applied`; a recorded version whose release moved or is gone is `422 plan-refused`.
-- `templates` lists them in order; `template`, `fromCommit` and `toCommit` are the first one's, as the CLI's `plan`
-  record: `toCommit` is its pin after the update, which can be an older release commit than `fromCommit`.
-- `clashes` is the plan's clash warning (`plan-warnings/README.md`).
+- `templates` and `template` carry canonical instance labels; since 0.8.0 `instances` (`TemplateInstance[]`) carries
+  the structured `{ template, presets, label }` list. `clashes` is the plan's clash warning (`plan-warnings/README.md`).
 
 ## Draft preview (`getDraftPreview`, `GET /projects/draft?project=`)
-- `api/draft.rs`: `read_draft`, then `preview_draft` (`../core/history/ctxm-folder/draft-preview.md`) at the
-  library's `HEAD` with source `local` and `ProjectBuiltins::of_folder(<registered path>)`, so `planId` is the one
-  `ctxm -C <project> draft show --porcelain` prints in its `draft` record and `ctxm apply --yes` applies.
-- The answer: the draft's `templates` and `own` targets, `draftCommit` (plain text: `draft.toml` is input from
-  outside, so it need not be hex), `commit`, `libraryChanged`, `planId`, `files`, `clashes` (`plan-warnings/README.md`).
-- Each file (`api/draft/previewed.rs`) is an incoming `ReviewedFile` (flattened; `marks` are the code marks) plus
-  `managed` (`PreviewFile::managed`: false once the draft drops what writes it), `content` (`Content`, null when
-  absent after), `lineSources` (one per content line: `template` with its name, which can be a linked template's
-  not listed in `templates`; `own`; `existing`) and `diff`
-  (`PreviewFile::diff`). A denylisted file keeps its review and `managed`, with no content, sources or diff.
-- Refusals: unregistered `404 not-registered`; no draft `409 no-draft`; a stored draft that does not read or breaks
-  a draft rule `409 draft-unreadable`; a draft without templates or one that cannot be planned `422 plan-refused`
-  (`api/refusal.rs`). A project without a lock but with a draft is previewed, as `preview_draft` plans a new folder.
+- `api/draft.rs`: `read_draft`, then `preview_draft` at library `HEAD` with source `local` and
+  `ProjectBuiltins::of_folder(<registered path>)`, matching `ctxm -C <project> draft show --porcelain` and `planId`.
+- The answer carries `templates` (canonical instance labels), `instances` (`TemplateInstance[]`, since 0.8.0), `own`,
+  `draftCommit`, `commit`, `libraryChanged`, `changedTemplates`, `planId`, `files` and `clashes`.
+- Each file (`api/draft/previewed.rs`) carries its review, `managed`, `content`, `lineSources` (`template` with
+  canonical instance or linked template label, `own`, `existing`) and `diff`. Denylisted rendered targets (including
+  expanded directory-fragment children) are withheld (`withheld: true`, no content, sources or diff).
+- Refusals: `404 not-registered`, `409 no-draft`, `409 draft-unreadable`, `422 plan-refused`.
 
-## Tests
-Contract tests on `draft_support.rs`: templates `game-code` and `nix` both writing `CLAUDE.md` and the owner's
-`project.md` as own part, built through the binary (`apply`, `draft add`, `draft add-file`, `apply --yes`).
-`several_templates.rs` checks status and incoming against `ctxm status` and `update --dry-run`; `drafts.rs` checks the
-preview against `draft show` (the `draft` record, `draft-line` sources) after a library commit, and the refusals,
-with the project unchanged. The denylisted file of a preview: `withheld.rs` (a draft on `secrets_applied`).
+## Presets and target preview (`getTemplate`, `previewTemplate`, 0.8.0)
+- `getTemplate` adds `format` (`1` or `2`) and `presets` (`PresetSummary[]`, template-local overriding library).
+- `previewTemplate` accepts optional `preset=` (comma-separated ordered preset names), answers `presets`, and renders
+  format-2 targets (`FlatEntry.unrendered: true` when an unfilled variable keeps a target raw). Malformed, empty,
+  duplicate or repeated `preset=` is `400 bad-request` (value never echoed); unknown or unreadable preset is
+  `422 library-error`.
+
+## Reading guide (for UI work in 3C)
+1. `docs/api/openapi.yaml` (`0.8.0`): `PresetSummary`, `Template`, `Flattened`, `FlatEntry`, `TemplateInstance`,
+   `AppliedTemplate`, `Incoming`, `DraftPreview`, and `OptionalPreset`.
+2. `crates/server/src/api/presets.rs`: shared `PresetSummaryAnswer`, `TemplateInstanceAnswer`, `parse_preset_query`,
+   and preset/render refusal mapping.
+3. `web/src/lib/api/types.ts`, `project-types.ts`, `draft-types.ts`, `client.ts`: `previewTemplate(name, version,
+   presets)` and closed `0.8.0` TypeScript interfaces.
+4. `web/stub/library.ts`, `versions.ts`, `draft-cases.ts`: format-2 `agent` template with presets (`claude`, `strict`)
+   and multi-instance project `MULTI` (`/home/me/multi`).
+
+## Extension note
+- Every new response field must be listed in `required` in `docs/api/openapi.yaml` (contract tests treat objects as
+  closed) and mirrored in `web/src/lib/api/**` and `web/stub/**`.
+- Keep `preset=` query parsing through `parse_preset_query` and never echo rejected query values in error messages.
+- Never parse `(` or `,` out of `label` in UI screens when structured `presets` or `instances` is present; display
+  `shown` only and send `raw` back in requests.
+- Keep `crate::denylist::is_denied` on rendered targets across `getLocalDiff`, `getIncoming`, `getDraftPreview`,
+  covered by `withheld.rs` and `withheld_rendered.rs`.

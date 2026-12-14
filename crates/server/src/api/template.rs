@@ -10,7 +10,7 @@ use std::str::FromStr;
 use axum::extract::State;
 use axum::response::Response;
 use ctxm_core::library::{
-    check_storable, EntryProblem, Item, Library, LibraryError, LibraryStore, Manifest,
+    check_storable, EntryProblem, Item, Library, LibraryError, LibraryStore, Manifest, ReadFrom,
 };
 use ctxm_core::MergeType;
 use ctxm_library_git::GitLibrary;
@@ -18,6 +18,7 @@ use serde::Serialize;
 
 use super::library::{open_library, variables, Variable};
 use super::lineage::{lineage_answer, LineageAnswer};
+use super::presets::{list_presets, PresetSummaryAnswer};
 use super::request::Params;
 use super::text::Label;
 use super::versions::{ReadAt, Released, Requested, TemplateAt};
@@ -29,9 +30,11 @@ use crate::state::AppState;
 struct Template {
     name: Label,
     commit: String,
+    format: u8,
     description: Option<Label>,
     forked_from: Vec<Label>,
     variables: Vec<Variable>,
+    presets: Vec<PresetSummaryAnswer>,
     items: Vec<TemplateItem>,
     lineage: LineageAnswer,
     version: Option<String>,
@@ -57,6 +60,7 @@ enum TemplateItem {
 struct ReadIn<'a> {
     library: Library<'a>,
     at: ReadAt,
+    from: ReadFrom,
 }
 
 pub async fn get_template(
@@ -86,6 +90,7 @@ fn template_now(library: &GitLibrary, name: &str) -> Result<Template, ApiError> 
     let read_in = ReadIn {
         library: Library::of(library),
         at: ReadAt::now(library),
+        from: ReadFrom::Now,
     };
     template(name, manifest, read_in)
 }
@@ -99,6 +104,10 @@ fn template_released(library: &GitLibrary, released: &Released) -> Result<Templa
     let read_in = ReadIn {
         library: Library::of(library).over(content.as_ref()),
         at: ReadAt::of(released),
+        from: ReadFrom::Release {
+            reference: released.reference.clone(),
+            release: released.release.clone(),
+        },
     };
     template(name, manifest, read_in)
 }
@@ -140,12 +149,15 @@ fn template(name: &str, manifest: Manifest, read_in: ReadIn<'_>) -> Result<Templ
     let items = items
         .map(|(index, item)| template_item(name, index + 1, item))
         .collect::<Result<_, _>>()?;
+    let presets = list_presets(read_in.library, &manifest, &read_in.from)?;
     Ok(Template {
         name: Label::of(name),
         commit: read_in.at.commit,
+        format: manifest.format.number(),
         description: manifest.description.as_deref().map(Label::of),
         forked_from: Label::all(&manifest.forked_from),
         variables: variables(&manifest.variables),
+        presets,
         items,
         lineage: lineage_answer(read_in.library, name, &manifest)?,
         version: read_in.at.version,

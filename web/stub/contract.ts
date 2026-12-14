@@ -14,7 +14,7 @@ import type { StubProjects } from "./projects.ts";
 import { gitNameRefusal } from "./template-names.ts";
 import { StubVersions } from "./versions.ts";
 
-export { DRAFT_HOSTILE_FILE, LINKED_TEMPLATE, SEVERAL } from "./draft-cases.ts";
+export { DRAFT_HOSTILE_FILE, LINKED_TEMPLATE, MULTI, SEVERAL } from "./draft-cases.ts";
 export { ContractExamples } from "./examples.ts";
 export { HOSTILE, HOSTILE_CONTENT, label, type StubResponse, shownOf } from "./names.ts";
 export { CRLF_FILE, CRLF_MARKED, GAME, HOSTILE_FILE, HOSTILE_PROJECT, OLD_POC } from "./project-cases.ts";

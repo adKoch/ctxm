@@ -39,7 +39,9 @@ function statusOf(project: string, states: FileState[]): ProjectStatus {
     reason: state === "unreadable" ? "not UTF-8" : null,
   }));
   const conflictedFiles = states.filter((state) => state === "conflicted").length;
-  const templates = [{ name: label("rust"), source: "local", commit: "0".repeat(40) }];
+  const templates = [
+    { name: label("rust"), presets: [], label: label("rust"), source: "local", commit: "0".repeat(40) },
+  ];
   return { project: label(project), templates, files, conflictedFiles, cli: { code: 0, meaning: "success" } };
 }
 

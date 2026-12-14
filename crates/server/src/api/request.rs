@@ -20,6 +20,8 @@ mod classified;
 mod declared;
 mod words;
 
+pub(super) use words::unreadable_value;
+
 /// The query parameters, raw and percent-decoded (`docs/api/README.md`, Operations). Every
 /// operation reads its query through one, so a field its contract entry does not declare, or one
 /// given twice, is refused before the operation runs, never ignored. The types keep

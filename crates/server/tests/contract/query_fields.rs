@@ -120,6 +120,41 @@ fn an_undeclared_parameter_is_refused_as_the_contracts_example_is() {
     );
 }
 
+/// catches: malformed, empty, duplicate or hostile `preset=` values on `previewTemplate` accepted
+/// or echoed in error messages, or repeated `preset=` parameters not refused as `400 bad-request`.
+#[test]
+fn preview_preset_query_refuses_malformed_duplicate_or_repeated_values_without_echo() {
+    let served = ServedMachine::start();
+    let preview = Call {
+        operation: "previewTemplate",
+        method: "GET",
+        target: "/templates/preview?name=rust".to_string(),
+        body: None,
+    };
+    let expected = contract().bad_request_example("unreadableValue");
+    let bad = [
+        "preset=",
+        "preset=a,",
+        "preset=,a",
+        "preset=a,a",
+        "preset=../secret",
+        "preset=a%1B%E2%80%AEb",
+        "preset=a%20b",
+    ];
+    for extra in bad {
+        let body = refused_body(&served, &preview, &query_with(&preview.target, extra));
+        assert_eq!(body, expected, "{extra}");
+        assert!(!body.to_string().contains("secret"), "{body}");
+        assert!(!body.to_string().contains('\u{1b}'), "{body}");
+    }
+    let repeated = refusal_of(
+        &served,
+        &preview,
+        "/templates/preview?name=rust&preset=a&preset=b",
+    );
+    assert_eq!(repeated, "a query parameter is given twice");
+}
+
 /// A path and query, `target`, with `extra` added to the query.
 pub fn query_with(target: &str, extra: &str) -> String {
     let joint = if target.contains('?') { '&' } else { '?' };

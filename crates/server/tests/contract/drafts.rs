@@ -3,12 +3,12 @@
 //! `ctxm draft show` previews it; refused without a draft or for an unregistered folder, and
 //! nothing is ever written.
 
-use ctxm_e2e::apply_sandbox::ApplySandbox;
+use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::server_sandbox::{encoded, Served};
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::cli::records;
-use super::draft_support::{ask, drafted, game_code_applied, GAME_CODE, NIX};
+use super::draft_support::{ask, drafted, game_code_applied, ok, GAME_CODE, NIX};
 use super::oracle::contract;
 
 /// The draft previewed after the library moved on, with the CLI's `draft` record beside it.
@@ -130,4 +130,63 @@ fn no_draft_and_an_unregistered_folder_are_refused_and_nothing_is_written() {
         ("no-draft".into(), "not-registered".into())
     );
     assert_eq!(sandbox.snapshot(), before);
+}
+
+const SHARED_AGENT_TOML: &str = "\
+[template]
+format = 2
+
+[presets.claude]
+heading = \"Claude\"
+
+[presets.codex]
+heading = \"Codex\"
+
+[[entry]]
+fragment = \"agent.md\"
+target = \"CLAUDE.md\"
+merge-type = \"markdown-merge\"
+render = true
+";
+
+// catches: `getDraftPreview` omitting structured `instances` or failing to emit canonical
+// instance labels in `templates` and `lineSources` for preset instances.
+#[test]
+fn drafted_preset_instances_carry_instances_and_canonical_line_source_labels() {
+    let sandbox = ApplySandbox::empty();
+    sandbox.template("agent", SHARED_AGENT_TOML);
+    sandbox.fragment("agent.md", b"# {{ heading }}\n\nRules for {{ heading }}.\n");
+    sandbox.commit();
+    ok(&sandbox, &["draft", "add", "agent", "-p", "claude"]);
+    let id = identifier_of(&sandbox.run(&["apply", "--dry-run"]));
+    ok(&sandbox, &["apply", "--yes", &id]);
+    ok(&sandbox, &["draft", "add", "agent", "-p", "codex"]);
+    let server = Served::start(&sandbox);
+
+    let reply = ask(&server, &sandbox, "/projects/draft");
+    assert_eq!(reply.status, 200, "{}", reply.text());
+    let body = contract().check("getDraftPreview", &reply);
+    assert_eq!(body["templates"][0]["raw"], "agent(claude)");
+    assert_eq!(body["templates"][1]["raw"], "agent(codex)");
+    assert_eq!(
+        body["instances"][0],
+        json!({
+            "template": {"raw": "agent", "shown": "agent"},
+            "presets": [{"raw": "claude", "shown": "claude"}],
+            "label": {"raw": "agent(claude)", "shown": "agent(claude)"}
+        })
+    );
+    let sources = claude_md(&body)["lineSources"].as_array().unwrap();
+    assert!(
+        sources
+            .iter()
+            .any(|source| source["template"]["raw"] == "agent(claude)"),
+        "{sources:?}"
+    );
+    assert!(
+        sources
+            .iter()
+            .any(|source| source["template"]["raw"] == "agent(codex)"),
+        "{sources:?}"
+    );
 }

@@ -15,6 +15,7 @@ mod fragment;
 mod incoming;
 mod library;
 mod lineage;
+mod presets;
 mod preview;
 mod project;
 mod projects;

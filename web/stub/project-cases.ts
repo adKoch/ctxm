@@ -13,8 +13,9 @@ import type {
   ProjectList,
   ProjectStatus,
   ReviewedFile,
+  TemplateInstance,
 } from "../src/lib/api/types.ts";
-import { SEVERAL, severalTemplatesProject } from "./draft-cases.ts";
+import { MULTI, multiInstanceProject, SEVERAL, severalTemplatesProject } from "./draft-cases.ts";
 import type { ContractExamples } from "./examples.ts";
 import { HOSTILE_CONTENT, label } from "./names.ts";
 import { diffLines } from "./resolution.ts";
@@ -61,6 +62,8 @@ export interface StubFile {
 export interface StubProject {
   presence: "present" | "missing";
   templates: string[];
+  /** Structured instances when the project applies preset instances; omitted for plain templates. */
+  instances?: TemplateInstance[];
   files: Map<string, StubFile>;
   localDiff?: LocalDiff;
   incoming?: Incoming;
@@ -82,6 +85,7 @@ export function stubProjects(examples: ContractExamples): Map<string, StubProjec
   projects.set(GAME, { ...game, ...gameFromExamples(examples) });
   projects.set(HOSTILE_PROJECT, hostileProject());
   projects.set(SEVERAL, severalTemplatesProject(examples));
+  projects.set(MULTI, multiInstanceProject(examples));
   return projects;
 }
 
@@ -138,6 +142,7 @@ function hostileIncoming(): Incoming {
     project: label(HOSTILE_PROJECT),
     template: label("rust"),
     templates: [label("rust")],
+    instances: [{ template: label("rust"), presets: [], label: label("rust") }],
     source: "local",
     fromCommit: COMMIT,
     toCommit: COMMIT,

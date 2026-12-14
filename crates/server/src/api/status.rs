@@ -35,6 +35,8 @@ struct ProjectStatus {
 #[derive(Serialize)]
 struct Applied {
     name: Label,
+    presets: Vec<Label>,
+    label: Label,
     source: String,
     commit: String,
 }
@@ -75,6 +77,8 @@ pub async fn get_project_status(
 fn applied(template: &AppliedTemplate) -> Applied {
     Applied {
         name: Label::of(&template.name),
+        presets: Label::all(&template.presets),
+        label: Label::of(&template.label()),
         source: template.source.clone(),
         commit: template.pin.commit().to_string(),
     }

@@ -34,8 +34,19 @@ export interface ProjectList {
   projects: ProjectSummary[];
 }
 
+/** One applied or drafted template instance (REQ-014 §3), with its template name, presets and canonical label. */
+export interface TemplateInstance {
+  template: Label;
+  presets: Label[];
+  label: Label;
+}
+
 export interface AppliedTemplate {
   name: Label;
+  /** Ordered preset names applied to this instance; empty for a plain instance. */
+  presets: Label[];
+  /** Canonical instance label (`<name>` when plain, `<name>(p1,p2)` with presets). */
+  label: Label;
   source: string;
   commit: string;
 }
@@ -94,10 +105,12 @@ export interface ReviewedFile {
 
 export interface Incoming {
   project: Label;
-  /** The first template, as the CLI's `plan` record names it. */
+  /** The first template instance's canonical label, as the CLI's `plan` record names it. */
   template: Label;
-  /** Every template of the project in the order they were added, planned as one whole, each to its own pin. */
+  /** Every template instance's canonical label in the order they were added, planned as one whole, each to its own pin. */
   templates: Label[];
+  /** Structured template instances in order (contract 0.8.0). */
+  instances: TemplateInstance[];
   source: string;
   /** The first template's pinned commit before the update. */
   fromCommit: string;
