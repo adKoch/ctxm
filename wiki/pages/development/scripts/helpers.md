@@ -12,7 +12,8 @@ What the scripts share: the helpers of `scripts/lib/`, how a script ends, and it
   `check-default-shell.sh`), `script-tests.sh` (names the script test files), `wiki-findings.sh` (the finders of
   `check-wiki.sh`, `../wiki-pages/checks.md`), `probe-runs.sh` (a probe tool's folder of its run, `make_run_folder`) and
   `released-ctxm.sh` (`build_released_ctxm`, `released_ctxm`: the `ctxm` of a release, built by the flake from its
-  tag, before the budget; `probe-tools.md`).
+  tag, before the budget; `probe-tools.md`), `release.sh` and `release-notes.mjs` (the steps and tag/changelog helper
+  of `scripts/release.sh`; `docs/release.md`).
 - A script ends 0 on success and 1 through `die` (`error: ...` on stderr); a failing tool's own code passes through,
   except 124, which becomes 1 (`docs/scripts.md`, Exit codes).
 - Every script except `install.sh` has a time budget, 300 s by default (`CTXM_BUDGET_SECONDS`); over it, the script is

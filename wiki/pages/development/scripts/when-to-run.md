@@ -27,6 +27,7 @@ The situation each script is for; what a script does is in `docs/scripts.md`.
 | A command's `--help` or the exit codes in `docs/cli.md` changed | `scripts/test.sh --crate ctxm-e2e --test cli_templates`: the exit-code lines come from one table in `crates/cli/src/exit.rs`, and the test fails when `docs/cli.md` lacks one of them; change both together (`../../cli/output-and-exit-codes/README.md`) |
 | A release binary | `nix build` (`../packaging/README.md`) |
 | `ctxm` on your `PATH` | `scripts/install.sh [folder]` (`../packaging/README.md`) |
+| Preparing or publishing a tagged release | `scripts/release.sh <tag> [options]` (`docs/release.md`, `../packaging/README.md`) |
 
 `scripts/check.sh` writes one log per step in `.cache/check/` and prints each step's time and the time it was
 allowed; its step `check-notices` fails until

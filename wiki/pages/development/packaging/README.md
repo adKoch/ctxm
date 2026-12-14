@@ -1,6 +1,6 @@
 ---
 covers: [flake.nix, nix/**, Cargo.toml, web/package.json, docs/api/openapi.yaml, THIRD-PARTY-NOTICES, scripts/notices.sh, scripts/check-notices.sh, scripts/lib/notices.sh, scripts/notices/**, docs/packaging.md]
-reviewed: 2026-11-22
+reviewed: 2026-12-14
 ---
 # Packaging and third-party notices
 
@@ -26,6 +26,10 @@ The outputs are built in `nix/product.nix` (`../../architecture/toolchain/README
 
 ## Install
 The install script and the `nix profile` and `nix run` entries: `install.md`.
+
+## GitHub Releases
+`scripts/release.sh` and `.github/workflows/release.yml` build and publish `x86_64-linux` and `aarch64-linux`
+releases with `LICENSE`, `THIRD-PARTY-NOTICES`, and `release-source`: `releases.md` and `docs/release.md`.
 
 ## Notices
 - `scripts/lib/notices.sh` runs `cargo about generate --frozen --fail --format json` on `crates/cli/Cargo.toml`
