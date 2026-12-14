@@ -1,0 +1,6 @@
+description = "Lib ‮Shared desc"
+
+[variables]
+agent_dir = ".lib-shared"
+override_me = "from-lib"
+hostile_val = "val‮end"

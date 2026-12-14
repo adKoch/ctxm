@@ -20,7 +20,8 @@ Assumed: logic is testable without effects; the rules file is the authority and 
 Read by: workers, inspector, problem-solver
 
 ## Domains and behaviours
-Must cover: the domains (one per code folder) and the wiki and test folders that mirror them; the behaviours in the
+Must cover: the domains (one per code folder) and the wiki and test folders that mirror them — for each domain, how
+it works, its boundaries, invariants, key types/flows, design rationale and known gotchas; the behaviours in the
 glossary, each with its meaning, the domains it crosses, where it was defined and retired names; how a behaviour is
 proposed (the doc map), approved (a request set), merged, split and retired.
 Assumed: a domain exists only as a code folder; a behaviour only through an approved request set.

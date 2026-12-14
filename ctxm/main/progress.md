@@ -12,7 +12,10 @@
 - A1 MERGED in L (ed39a08, 3 rounds; L check passed on main 123s; pushed; worktree and branch removed). Round-3 nit saved as proposal `planner-guide-work-item-sentence`. History: round 1 e7f54f7: reviewer PASS (0 findings); inspector 1 blocking + 6 nits, problem-solver fixed 1, 3-7 in 73d1883 (check passed; Docs: no definition of "domain" in agents-base); inspector r2: 0 blocking, 1 nit (count of fix/main/planner lines) + noted the release example's joined 1C line; main holds the merge for one fix round 2 with these and the owner's answer on nit 2; nit 2: owner "One item across domains" (recorded in the request). Fix round 2 5fabb09; inspector r3: 0 blocking, 1 nit. Proposal `claude-md-proposals-one-item`. v0.8.1 (another main session) holds 7A, 7C, 7G, 7H, 7L in P and AD-F1 in L.
   The 3-worker limit counts both.
 - A3 DONE: store ~/projects/ctxm-templates commit 1bcca7b `AD-REQ-010: planner sizing` (problem-solver carried the agents-base guide hunk by hand, no AD-REQ-009 text), `git diff 907e900` = the 6 A1 files; pushed.
-- A4 IN FLIGHT: ctxm@0.1.0 released (store c3c72f3, owner "Release both"). nix refused its --yes (plan id bound to the store HEAD, which the ctxm release moved; nothing written): new dry run shown again. Each release moves HEAD, so each needs its own dry run right before it. Dry runs in `ctxm/tmp/AD-REQ-010-A4-releases/`.
+- A4 DONE: all 11 released at 0.1.0 (owner "Release if files match": fresh dry run before each, file list = store fragments, nothing code-running). Store pushed with tags. `ctxm library status`: only game-code and godot never released.
+- A5-A7 DONE: update applied (owner "Apply it"), 7 templates at 0.1.0, only planner.md and planner-guide.md changed; `ctxm status` exit 0; check.sh passed (94s); commit 6007b304 pushed.
+- AD-REQ-011 (direct, owner "do it as if directly", then "Publish and update"): library b95a416; store 88b29fd; agents-base@0.2.0 and the chain (agents-metawork, coding, release-planning, rust, cli, multi-component, network-security, web-ui) at 0.1.1 by moving each link to the latest; store pushed. Applied here (owner "Apply it"; plan 2cba1fbc, identical to the shown 1b522931 after the store moved): only CLAUDE.md. Left: agents-base links ctxm@0.1.0 while ctxm@0.2.0 exists (released by someone else 15:15); game-code, godot link older.
+- Next: A8, the planner's paper cut of Milestone 4 on the new text. This session's planner role was loaded before the update, so per the plan it runs from a session opened after it.
 - Done: librarian `AD-REQ-010-map`, doc map `.../REQ-010-planner-sizing/doc-map.md` (no wiki change). Its prompt
   opened "Task name:", not ``Task: `<task name>` ``; the collector may miss it. Its 4 gaps/questions are with the
   owner. Fact for question 4: the v0.8 plan's Milestone 4 items are `REQ-010-4*` (35 mentions); CLAUDE.md line 156
@@ -363,3 +366,42 @@ both items; the second to merge brings main in. After a quota stop, resume inter
 - 09:11: 7K fix r1 done (45e2005e, 4cb2eab4; CTXM_PROBE_HOME removed; hostile-argument probe plants nothing). Inspector r2.
 - 09:14: 7D review r1 PASS (no findings; seeds fail as they should; output identical to 0.8.0). Waiting on its inspector.
 - 09:22: 7D MERGED (9f230ce8, check 130 s), 7K MERGED (daa5b076, check 95 s); audit 0; pushed; cleaned. MILESTONE 1 merged (7A-7J). v0.8.1-T-1 release-tester started on daa5b076 (caselist ctxm/tmp/v0.8.1-T-1/caselist.md). 7M started (milestone 2). Library: AD-T-F running.
+
+## 2026-11-30: commits in the real store not made by this session
+- `~/projects/ctxm-templates` moved from 907e900 to aa98e73, already on origin: `1bcca7b AD-REQ-010: planner sizing` (08:23), `c3c72f3 Release ctxm@0.1.0` (09:07), then ten `Release <t>@0.1.0` commits and tags at 09:24:50.
+- None of this session's agents ran those commands (their logs checked). The AD-T-F tester only read the store (`ls`, `git log`, `git status`) and worked on a copy. That breaks the never-touch-the-store rule, even though it only read.
+- Waiting on the owner: did they (or another session) make them? Nothing in the store is changed until they answer.
+
+## 2026-11-30: 7M submitted
+- 7M (`REQ-012-7M-code-point-writer`, f22b1400) round 1: reviewer PASS; inspector 1 blocking + 13 nits (inspection-1.md). Finding 4 (refuse .git/.ctxm/managed files) goes to the owner; the rest fixed by problem-solver in 6609487b (fix-2.md; nit 12 not fixed, out of scope); inspection 2: nothing blocking (7 nits saved as proposal code-point-writer-round2-nits). MERGED 7db9f9d7, check ok, audit 0, pushed, worktree and branch removed. 7P started (worktree ../context-manager-wt/REQ-012-7P-wiki-checks), round 1. Submission in `ctxm/tmp/REQ-012-7M-code-point-writer/submission-1.md`.
+- New proposal `split-script-tests-page`: script-tests.md is at 600 words. 7P also names a new test in `script-tests.sh`, so its brief must say this.
+- Still running: v0.8.1-T-1. Still waiting on the owner: the commits in the real store.
+
+## 2026-11-30: v0.8.1-T-1 done
+- PASS as a regression against 0.8.0 (report `ctxm/tmp/v0.8.1-T-1/report.md`). Milestone 1 is done.
+- D1, defect, pre-existing in 0.8.0: `template release` silently leaves uncommitted fragment edits out of the tag. A fix would change behaviour, so it goes to the owner (proposal `release-warns-uncommitted-fragments`).
+- Mistakes in main's own caselist (not product defects): case 4's "stdout empty", and the `getDraftPreview` tail equal to `draft show`'s.
+- Not tested, carried to T-2 or the final test: FragmentScreen, LocalDiffScreen and ConflictScreen warning bars in a real browser; case 17 and the config-library refusals on the musl build; a comparison against the 0.8.0 web build.
+- Three `Docs:` lines saved for the librarian's maintenance batch (in the report).
+- Pre-existing oddity: a lock pin that is not a commit id gives 500 on the server's project routes.
+- 2026-11-30: 7P's worker was stopped when the session ended (no commits, clean worktree); resumed with SendMessage.
+- 7P round 1 stopped at 8b59417f: check-wiki fails on four stale `covers:` entries. Main ruled (decisions-0.8.md) and sent the worker back to fix them.
+- 7P submitted 79f6d46e (on 8b59417f), check ok. Round 1: reviewer PASS (review-1-report.md); inspector running.
+- 2026-11-30: owner: the ctxm-templates commits and releases are theirs. Store question closed. Main's check: none of the owner's changes is a code-running file (AD-F1/F2 still unpublished). This project is on the 0.1.1 pins, and every managed file is unchanged. The owner's commits on main (6007b304, e22ebb5b, AD-REQ-010/011) touch none of 7P's files. CLAUDE.md now has the direct lane, and findings go back to the worker; main follows it from now on.
+- 7P: inspection 1 had nothing blocking (12 nits saved as proposal wiki-checks-round1-nits, plus 2 proposals). MERGED a6e537b9, check ok, audit 0, pushed, worktree and branch removed. Milestone 2's items are all merged; T-2 next.
+- AD-REQ-012 (ai-directives deprecated note): request drafted, direct lane; waits on owner approval. T-2 (v0.8.1-T-2) running on a6e537b9.
+- v0.8.1-T-2 PASS, no defects (ctxm/tmp/v0.8.1-T-2/report.md). Milestone 2 done. Next: librarian maintenance (milestones 1+2), the version item, the final test.
+- Running: v0.8.1-docs-maintenance (librarian, worktree ../context-manager-wt/v0.8.1-docs-maintenance) and v0.8.1-replan-version (planner, the 0.8.0→0.8.1 version item). AD-REQ-012 still waits on the owner.
+- Planner replan `v0.8.1-replan-version` saved into the plan: item 7S (version 0.8.1, trivial, reviewer only), then `v0.8.1-final`, then RC. The contract stays 0.7.0, and there is no changelog. The 7S worker starts now.
+- 7S submitted 2a88cbbe (check ok, --help probe identical). Reviewer running (trivial item: inspector skipped, per plan).
+- AD-REQ-012 approved (direct lane); worker started, task AD-REQ-012-direct-deprecated-note, worktree ../ai-directives-wt/AD-REQ-012-direct-deprecated-note.
+- 7S reviewer PASS; MERGED fe889379, check ok, audit 0, pushed, cleaned up. Plan's final-test text: 26 → 28 commands (7S review).
+- Librarian maintenance merged fcf929b4 (6870e76f), check ok, pushed, cleaned up. Report: ctxm/tmp/v0.8.1-docs-maintenance/report.md; its gaps and owner questions go to the owner at the RC. Group task folders are kept until the RC record is written (proposals cite them).
+- AD-REQ-012 submitted bb01faa (ai-directives); reviewer next.
+- Final test v0.8.1-final on fcf929b4 next.
+- AD-REQ-012: reviewer PASS; MERGED in ai-directives 503e985, library check ok, pushed, cleaned up. Done.
+- 2026-11-30, recorded by another session (the owner's "Yes, record them"): AD-REQ-013, AD-REQ-014 and AD-REQ-015 were done directly in `~/projects/ctxm-templates` outside this project; their records are in `ctxm/requests/AD-REQ-013-first-releases-and-version-free-ctxm/`, `.../AD-REQ-014-inspector-own-model/`, `.../AD-REQ-015-lanes-group-inspection-planner-assumptions/`. Store: godot and game-code released, ctxm@0.2.0 without a version in its text, inspector on `model_inspector` (Opus), small/big item lanes with smallfixes, group inspection, planner assumptions and `unsure` log; agents-base@0.3.0 and the chain. The store is 23 commits ahead of origin, tags local: pushing waits on the owner. This project is not updated: still on release-planning@0.1.1, network-security@0.1.1 and the 0.1.1 domain templates.
+- v0.8.1-final PASS on fcf929b4 (report ctxm/tmp/v0.8.1-final/report.md), F1 (warning bars look changed, owner's call) and F2 (browser-check flake, problem-solver diagnosing, no change to main).
+- RC: tagged v0.8.1-rc.1 on fcf929b4, pushed; record ctxm/releases/v0.8.1-rc.1.md. Waits on the owner: F1, D1, the code-point writer's reach, librarian questions; then approve (tag v0.8.1) or rc.2.
+- F2 diagnosed (problem-solver): git 2.54's automatic maintenance repacks the fixture library; ctxm not affected; 0.8.0 same. Fix ready, not applied (proposal browser-fixture-maintenance-off). RC record updated.
+- Owner: F1 accepted ("Keep the new look"). Still open for the RC: D1, the F2 fix (rc.2 or 0.8.2), the code-point writer's reach; then approve or rc.2.

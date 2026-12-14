@@ -1,0 +1,41 @@
+format = 2
+description = "Format 2 agent"
+
+[variables]
+mode = "default-mode"
+
+[presets.shared]
+description = "Local ‮Override desc"
+[presets.shared.variables]
+agent_dir = ".local-shared"
+override_me = "from-template"
+hostile_local = "loc‮x"
+
+[presets.alpha]
+description = "Alpha local"
+[presets.alpha.variables]
+agent_dir = ".alpha"
+
+[[entries]]
+fragment = "agent/guide.md"
+target = "{{ agent_dir }}/GUIDE.md"
+merge = "replace"
+render = true
+
+[[entries]]
+fragment = "agent/mode.txt"
+target = "{{ agent_dir }}/{{ mode }}.txt"
+merge = "replace"
+render = true
+
+[[entries]]
+fragment = "agent/unfilled.txt"
+target = "{{ missing_var }}/NOTES.md"
+merge = "replace"
+render = false
+
+[[entries]]
+fragment = "agent/shared.md"
+target = "SHARED.md"
+merge = "line-set"
+render = true

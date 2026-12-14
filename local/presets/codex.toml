@@ -1,0 +1,5 @@
+description = "Codex preset"
+
+[variables]
+agent_dir = ".codex"
+mode = "codex-mode"

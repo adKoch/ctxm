@@ -9,32 +9,32 @@ wiki_path = "wiki"
 [[templates]]
 name = "release-planning"
 source = "local"
-version = "0.1.1"
-commit = "493edf66bc11324c9f4c64c4edf4a6b04508a469"
+version = "0.3.0"
+commit = "0550bfd2bc80a2071c8b5fdac25e35efcddac301"
 
 [[templates]]
 name = "rust"
 source = "local"
-version = "0.1.1"
-commit = "13275be4b30e9c15271c8205ff27d82d0b37f6e4"
+version = "0.1.3"
+commit = "110fe3153610dc4aed3dc11c212c499e0bee1d55"
 
 [[templates]]
 name = "cli"
 source = "local"
-version = "0.1.1"
-commit = "546746587d3318f8dcb5d9993d562242898d397e"
+version = "0.1.3"
+commit = "b6e09ece223b00e7b21d99af413d634f267fa5b3"
 
 [[templates]]
 name = "multi-component"
 source = "local"
-version = "0.1.1"
-commit = "95489bf64881c37323f58c641778457caf4131d7"
+version = "0.1.3"
+commit = "4a37392d74e170d86c21e319f5da3f4811b78611"
 
 [[templates]]
 name = "network-security"
 source = "local"
-version = "0.1.1"
-commit = "b8d199591fed40b6e9dbce8740c8d9ac7863f4c0"
+version = "0.2.1"
+commit = "74e6f1c38961d3347c1602f3939e4e2c4d2f9cdc"
 
 [[templates]]
 name = "nix"
@@ -45,8 +45,8 @@ commit = "f9c995c479be2515bc11ada8a026c4cfc0b4141b"
 [[templates]]
 name = "web-ui"
 source = "local"
-version = "0.1.1"
-commit = "f77ad44ee660edf736c9c0dbaecace625e66d4ed"
+version = "0.1.3"
+commit = "254b4870d5a1b010d0a84453e41526acc8a52947"
 
 [[files]]
 path = ".claude/agents/foundation-worker.md"

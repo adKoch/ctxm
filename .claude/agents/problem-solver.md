@@ -19,6 +19,8 @@ then say why.
 
 ## Return
 Commit, cause, what changed, each finding addressed or why not, checks run and their result.
+End your report with a line per choice you made without being sure of it:
+`Unsure: <chosen> over <alternative>, why`.
 
 ## Workspace
 Your task's workspace is `/home/adam/projects/context-manager/ctxm/tmp/<task-name>/`, with the task name main gave you; create it
@@ -29,8 +31,10 @@ anywhere else, and never into another task's folder.
 Something worth doing outside your item: end your report with `Proposed: <what, why>`. Never do it yourself.
 
 ## Docs
-Read the pages your item names, with the reason given for each, before starting; `wiki/pages/README.md` indexes the rest.
-End your report with a line per gap you met: `Docs: missing <topic>` or `Docs: wrong <page> — <why>`.
+Read the pages your item names, with the reason given for each, before starting; do not traverse the whole wiki
+(check `wiki/pages/README.md` only if stuck on something unnamed).
+End your report with a line per gap or durable finding (especially root causes and non-obvious gotchas):
+`Docs: missing <topic>`, `Docs: wrong <page> — <why>`, or `Docs: learned <fact, invariant, cause or gotcha worth keeping>`.
 
 ## Coding
 - A defect leaves a regression test, starting with `catches: <failure>`, for the reviewer to tag `def:DEF-nnn`

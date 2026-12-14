@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Runs the project's checks on a submitted change and judges it technically. Use on every submission, in parallel with the inspector.
+description: Runs the project's checks on a submitted change and judges it technically. Use on every submission, in parallel with the inspector when the item is inspected alone.
 model: claude-sonnet-5-5
 tools: Read, Grep, Glob, Bash
 ---
@@ -37,8 +37,10 @@ anywhere else, and never into another task's folder.
 Something worth doing outside your item: end your report with `Proposed: <what, why>`. Never do it yourself.
 
 ## Docs
-Read the pages your item names, with the reason given for each, before starting; `wiki/pages/README.md` indexes the rest.
-End your report with a line per gap you met: `Docs: missing <topic>` or `Docs: wrong <page> — <why>`.
+Read the pages your item names, with the reason given for each, before starting; do not traverse the whole wiki
+(check `wiki/pages/README.md` only if stuck on something unnamed).
+End your report with a line per gap or durable finding: `Docs: missing <topic>`, `Docs: wrong <page> — <why>`, or
+`Docs: learned <fact, invariant, decision or gotcha worth keeping>`.
 
 ## Coding
 - Run the minimal check and the tagged tests of the touched domains (without a tagging command: every test the

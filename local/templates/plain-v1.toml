@@ -1,0 +1,6 @@
+description = "Plain format 1"
+
+[[entries]]
+fragment = "plain.md"
+target = "PLAIN.md"
+merge = "replace"

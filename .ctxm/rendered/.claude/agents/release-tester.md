@@ -34,8 +34,10 @@ if missing. Keep every temporary file there: notes, probe output, scratch script
 anywhere else, and never into another task's folder.
 
 ## Docs
-Read the pages main names, with the reason given for each, before starting; `wiki/pages/README.md` indexes the rest.
-End your report with a line per gap you met: `Docs: missing <topic>` or `Docs: wrong <page> — <why>`.
+Read the pages main names, with the reason given for each, before starting; do not traverse the whole wiki
+(check `wiki/pages/README.md` only if stuck on something unnamed).
+End your report with a line per gap or durable finding: `Docs: missing <topic>`, `Docs: wrong <page> — <why>`, or
+`Docs: learned <fact, invariant, behaviour or gotcha worth keeping>`.
 
 ## Proposals
 Something worth doing outside your item: end your report with `Proposed: <what, why>`. Never do it yourself.

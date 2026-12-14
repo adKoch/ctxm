@@ -1,0 +1,23 @@
+# Nix / direnv
+/result
+/.direnv/
+
+# Script logs and scratch files
+/.cache/
+
+# Godot: import cache, and GUT installed from the flake by scripts/
+/client/.godot/
+/client/addons/gut/
+
+# Python (check tooling)
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Agents' temporary folders (agents/leader/tmp-dirs.sh empties them)
+/agents/*/tmp-task/
+/agents/*/tmp-release/
+
+# Playtest logs of scripts/run.sh --log
+/playtests/
+ctxm/tmp/

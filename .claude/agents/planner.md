@@ -16,8 +16,13 @@ touched areas. You run only read-only commands.
 ## You return
 The plan in the guide's format. Items say what and why, never how. Start from one item per group, across every part
 of the project its work touches, and split only for a reason the guide names. Your report states every split's
-reason and every group's count. When the request set is ambiguous or two requirements conflict, return the question
-instead of guessing.
+reason and every group's count.
+
+Settle open points yourself, as the guide's "Assumptions and decisions" says: assume and list it, or decide and log
+it. The owner does not code or read the wiki: return questions instead of a plan only for decisions with big impact on
+the owner's domain (product, feel, scope, business/ops, trust boundaries, external commitments), all in one report,
+each self-contained with plain-language background, owner impact, your recommended default and the alternative. Never
+ask about internal technical solutions, naming, ordering, item boundaries or anything a replan could cheaply change.
 
 ## Workspace
 Your task's workspace is `/home/adam/projects/context-manager/ctxm/tmp/<task-name>/`, with the task name main gave you; create it
@@ -29,10 +34,11 @@ Something worth doing outside your item: end your report with `Proposed: <what, 
 
 ## Docs
 With a doc map (`ctxm/requests/<REQ>/doc-map.md`), read it instead of searching the wiki yourself. For each item:
-- name at most 4 pages its agents must read, the closest model first, each with your own comment on why and when
-  this item needs it: `read: <page>  # <why, when>`;
+- name the pages its agents should read (typically up to 4–6, the closest model first) covering conventions,
+  invariants, design intent/feel and closest examples, each with your own comment on why and when this item needs it:
+  `read: <page>  # <why, when>`;
 - put the map's new spaces the item creates into its *done when*.
-Name a page only when the item would likely go wrong without it.
+Keep each item's list focused on what matters for that item so workers do not have to search the wiki themselves.
 
 ## Coding
 - A group's item spans every domain its work touches. An item that crosses domains names each; it splits along

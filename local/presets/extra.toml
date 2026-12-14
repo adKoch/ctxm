@@ -1,0 +1,5 @@
+description = "Extra v1"
+
+[variables]
+agent_dir = ".extra-v1"
+mode = "extra-v1"

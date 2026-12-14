@@ -68,3 +68,16 @@ guard lets `sub/../<managed file>` and `a/../.ctxm/x` through, in 0.8.0 too).
 
 - Main: the guard stays as it is in 0.8.1; `guard-dot-dot-paths` and `guard-refusals-saved-test` stay open for a later
   request set.
+
+## 2026-11-30: the commits in ctxm-templates
+Owner: "the new stuff in ctxm-templates is mine. Is it disrupting anything?"
+
+## 2026-11-30: ai-directives deprecated
+Owner: "ok, can you describe to me what actually this small release is about." (answered: the 0.8.1 cleanups)
+Owner: "Are you changing any templates?" (answered: only AD-F1–F3 in ai-directives, unpublished)
+Owner: "Can you add a note to ai-directives that it's deprecated for usage. We want to use ctxm-templates now."
+Main drafted `ctxm/requests/AD-REQ-012-ai-directives-deprecated/request.md`, direct lane, for the owner's approval.
+Owner: "Approve, direct lane" (AD-REQ-012, as drafted).
+
+## 2026-11-30: v0.8.1-rc.1, F1
+Owner: "Keep the new look" (F1, the warning bars' shared yellow style from 7G).

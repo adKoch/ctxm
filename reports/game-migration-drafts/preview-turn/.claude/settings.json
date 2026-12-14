@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "additionalDirectories": ["/home/adam/projects/gamedev/turn-defender-art/ready"],
+    "allow": ["Bash(cp /home/adam/projects/gamedev/turn-defender-art/ready/*)"],
+    "deny": ["Edit(//home/adam/projects/gamedev/turn-defender-art/**)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ctxm-guard.sh\" pre" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ctxm-guard.sh\" post" }]
+      }
+    ]
+  }
+}
