@@ -67,14 +67,15 @@ check_source_version() {
 }
 
 # Runs the tag's own scripts/check.sh in a detached worktree at TAG, in the tag's own dev shell and budget.
-# Prefetches all locked crates (including non-Linux targets) so cargo about generate --frozen succeeds on cold runners.
+# Prefetches all locked crates (including non-Linux targets) so cargo about generate --frozen succeeds on cold runners,
+# and resets TMPDIR inside nix develop so long-path tests stay under Linux's PATH_MAX.
 run_checks() {
   echo "== checks at $TAG"
   git -C "$REPO_ROOT" worktree add --quiet --detach "$WORK/checkout" "$TAG"
   if ! (
     cd "$WORK/checkout" &&
       env -u CTXM_DEVSHELL -u CTXM_SHELL -u CTXM_FLAKE_HASH -u CTXM_ENTERED_SHELL -u CTXM_WITHIN_BUDGET \
-        nix develop "$WORK/checkout#default" --command bash -c 'cargo fetch --locked && scripts/check.sh'
+        nix develop "$WORK/checkout#default" --command env TMPDIR=/tmp bash -c 'cargo fetch --locked && scripts/check.sh'
   ); then
     print_check_logs "$WORK/checkout/.cache/check"
     die "the checks failed at $TAG"
