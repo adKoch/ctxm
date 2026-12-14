@@ -8,10 +8,11 @@ How the UI shows several templates, the project's own layer and a draft's previe
 §2a.7), from contract 0.7.0's answers (`../../../server/draft-api.md`).
 
 ## Project page
-- Applied templates on `ProjectScreen` (and drafted/incoming instances on `DraftSetup` and `IncomingScreen`) display
-  each instance's canonical `label` (`<name>` or `<name>(p1,p2)`) via `Shown` plus structured `presets` via
-  `lib/draft/PresetBadges.svelte`, keyed by `label.raw` so multiple instances of the same template never collide.
-  `ProjectsScreen` and `WrittenBy` likewise key and display canonical instance labels.
+- Applied templates on `ProjectScreen` (and instances on `DraftSetup`, `IncomingScreen`, and `ProjectsScreen`) display
+  each instance's canonical `label` (`<name>` or `<name>(p1,p2)`) via `Shown` and structured `presets` via
+  `lib/draft/PresetBadges.svelte`, keyed by `label.raw`. `ProjectsScreen` reads `status.templates` from
+  `getProjectStatus` (falling back to `project.templates` when missing or unreadable); `WrittenBy` also displays
+  canonical labels.
 - Each file's writers come from `FileStatus.templates` and `own` through `lib/draft/WrittenBy.svelte`: template names
   (`Shown`), then "the project's own" in italics. The deprecated `template` field (`.` for an own file) is never
   shown.

@@ -47,7 +47,7 @@ describe("the projects view", () => {
     app = await openProjects();
 
     const summaries = [...app.root.querySelectorAll(".projects li")].map((card) =>
-      texts(card as HTMLElement, ".badge"),
+      texts(card as HTMLElement, ".summary .badge"),
     );
     expect(summaries).toEqual([
       ["1 conflicted", "1 unreadable"],

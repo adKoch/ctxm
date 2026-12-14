@@ -60,7 +60,9 @@ export function multiInstanceProject(examples: ContractExamples): StubProject {
   };
   return {
     presence: "present",
-    templates: labels.map((each) => each.raw),
+    // Registry registrations are keyed by bare template name (`listProjects`), while `instances` holds every applied
+    // preset instance for `getProjectStatus`.
+    templates: [...new Set(instances.map((instance) => instance.template.raw))],
     instances,
     files: new Map(status.files.map((file) => [file.path.raw, stubFile(file)])),
     incoming,

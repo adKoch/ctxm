@@ -50,15 +50,24 @@ async function openMultiDraft(): Promise<Mounted> {
 }
 
 describe("multi-instance templates and presets on project screens", () => {
-  // catches: ProjectsScreen collapsing or dropping canonical instance labels (`agent(claude)`, `agent(codex)`).
-  it("shows both canonical instance labels on the Projects card", async () => {
-    app = mountApp();
+  // catches: ProjectsScreen rendering bare registry names from listProjects instead of canonical instance labels and
+  // structured presets from getProjectStatus.
+  it("shows both canonical instance labels and structured presets on the Projects card even when listProjects returns bare agent", async () => {
+    const stub = new ContractStub();
+    const listed = stub.projects.list().projects.find((project) => project.path.raw === MULTI);
+    expect(listed?.templates.map((template) => template.raw)).toEqual(["agent"]);
+
+    app = mountApp({ stub });
     await settle();
     await click(app.root, "Projects");
 
-    const card = app.root.querySelector(`[aria-label="project ${MULTI}"]`);
+    const card = app.root.querySelector(`[aria-label="project ${MULTI}"]`) as HTMLElement | null;
     expect(card).not.toBeNull();
     expect(texts(card as HTMLElement, ".templates .tag .shown")).toEqual(["agent(claude)", "agent(codex)"]);
+    expect(texts(card as HTMLElement, ".templates .template-item").map(oneSpaced)).toEqual([
+      "agent(claude) preset: claude",
+      "agent(codex) preset: codex",
+    ]);
   });
 
   // catches: ProjectScreen keying applied templates by bare `name.raw` (crashing on two instances of `agent`) or
