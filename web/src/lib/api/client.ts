@@ -70,8 +70,8 @@ export class ApiClient {
     return this.#request("GET", "/templates/detail", withVersion({ name }, version));
   }
 
-  previewTemplate(name: string, version?: Version): Promise<Flattened> {
-    return this.#request("GET", "/templates/preview", withVersion({ name }, version));
+  previewTemplate(name: string, version?: Version, presets?: string[]): Promise<Flattened> {
+    return this.#request("GET", "/templates/preview", withPresets(withVersion({ name }, version), presets));
   }
 
   /** The template's released versions, the latest first; empty for one never released. */
@@ -189,4 +189,8 @@ function withFile(query: Query, file: string | undefined): Query {
 
 function withVersion(query: Query, version: Version | undefined): Query {
   return version === undefined ? query : { ...query, version };
+}
+
+function withPresets(query: Query, presets: string[] | undefined): Query {
+  return presets === undefined || presets.length === 0 ? query : { ...query, preset: presets.join(",") };
 }

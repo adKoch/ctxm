@@ -45,9 +45,16 @@ export class StubLibrary {
     this.#examples = examples;
     const list = examples.of("listTemplates", "200", "two") as TemplateList;
     const linking = examples.of("getTemplate", "200", "linking") as Template;
+    const format2 = examples.of("getTemplate", "200", "format2") as Template;
     this.#commit = list.commit;
-    this.#summaries = [...list.templates, summaryOf(linking, false), ...Object.values(HOSTILE).map(plainSummary)];
+    this.#summaries = [
+      ...list.templates,
+      summaryOf(linking, false),
+      summaryOf(format2, false),
+      ...Object.values(HOSTILE).map(plainSummary),
+    ];
     this.#templates.set(linking.name.raw, linking);
+    this.#templates.set(format2.name.raw, format2);
     const markdown = markdownSamples();
     this.#summaries.push(summaryOf(markdown, false));
     this.#templates.set(MARKDOWN_TEMPLATE, markdown);
@@ -103,13 +110,37 @@ export class StubLibrary {
     return summary && (this.#templates.get(raw) ?? madeUp(summary));
   }
 
-  preview(raw: string): Flattened | undefined {
-    if (raw === "rust") {
+  preview(raw: string, presets: string[] = []): Flattened | undefined {
+    if (raw === "rust" && presets.length === 0) {
       return this.#examples.of("previewTemplate", "200", "rust") as Flattened;
     }
+    if (raw === "agent" && presets.length === 1 && presets[0] === "claude") {
+      return this.#examples.of("previewTemplate", "200", "withPresets") as Flattened;
+    }
     const found = this.template(raw);
-    const flattened = found && { template: found.name, entries: this.#flatten(found), variables: found.variables };
-    return flattened && { ...flattened, commit: this.#commit, version: null };
+    if (found === undefined) {
+      return undefined;
+    }
+    const values = resolvedVariables(found, presets);
+    const entries = this.#flatten(found).map((entry) => renderEntry(entry, found.format === 2, values));
+    return {
+      template: found.name,
+      commit: this.#commit,
+      presets: presets.map(label),
+      entries,
+      variables: found.variables,
+      version: null,
+    };
+  }
+
+  /** Unknown preset name for `raw`, or undefined when every preset exists on the template. */
+  unknownPreset(raw: string, presets: string[]): string | undefined {
+    const found = this.template(raw);
+    if (found === undefined) {
+      return undefined;
+    }
+    const known = new Set(found.presets.map((preset) => preset.name.raw));
+    return presets.find((name) => !known.has(name));
   }
 
   fragment(raw: string): Fragment | undefined {
@@ -180,7 +211,16 @@ export class StubLibrary {
     return template.items.flatMap((item) => {
       if (item.kind === "fragment") {
         const { fragment, target, render } = item;
-        return [{ fragment, target, mergeType: item.mergeType ?? "default", rendered: render, source: template.name }];
+        return [
+          {
+            fragment,
+            target,
+            mergeType: item.mergeType ?? "default",
+            rendered: render,
+            unrendered: false,
+            source: template.name,
+          },
+        ];
       }
       const linked = this.#read(item.template.raw);
       return linked === undefined ? [] : this.#flatten(linked);
@@ -195,4 +235,31 @@ export class StubLibrary {
       )
     );
   }
+}
+
+function resolvedVariables(template: Template, presets: string[]): Map<string, string> {
+  const values = new Map(template.variables.map((variable) => [variable.name.raw, variable.value.raw]));
+  for (const name of presets) {
+    const preset = template.presets.find((item) => item.name.raw === name);
+    for (const variable of preset?.variables ?? []) {
+      values.set(variable.name.raw, variable.value.raw);
+    }
+  }
+  return values;
+}
+
+function renderEntry(entry: FlatEntry, rendersTargets: boolean, values: Map<string, string>): FlatEntry {
+  if (!rendersTargets || !entry.target.raw.includes("{{")) {
+    return entry;
+  }
+  let missing = false;
+  const rendered = entry.target.raw.replace(/\{\{\s*([A-Za-z0-9_.]+)\s*\}\}/g, (whole, key: string) => {
+    const value = values.get(key);
+    if (value === undefined) {
+      missing = true;
+      return whole;
+    }
+    return value;
+  });
+  return missing ? { ...entry, unrendered: true } : { ...entry, target: label(rendered), unrendered: false };
 }

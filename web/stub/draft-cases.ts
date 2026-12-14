@@ -4,15 +4,17 @@
 // file. Both plans read two versions of a template (`clash-cases.ts`).
 
 import type { DraftPreview, PreviewedFile } from "../src/lib/api/draft-types.ts";
-import type { Incoming, ProjectStatus } from "../src/lib/api/types.ts";
+import type { Incoming, ProjectStatus, TemplateInstance } from "../src/lib/api/types.ts";
 import { twoVersionsClashes } from "./clash-cases.ts";
 import type { ContractExamples } from "./examples.ts";
 import { HOSTILE_CONTENT, label } from "./names.ts";
-import type { StubFile, StubProject } from "./project-cases.ts";
+import { COMMIT, type StubFile, type StubProject } from "./project-cases.ts";
 import { diffLines } from "./resolution.ts";
 
 /** A registered project with game-code and nix, own files and a draft. */
 export const SEVERAL = "/home/me/shooter";
+/** A registered project applying two preset instances of `agent` (`agent(claude)` and `agent(codex)`). */
+export const MULTI = "/home/me/multi";
 /** A file of the stub's draft: a linked template's heading, then the project's own hostile lines. */
 export const DRAFT_HOSTILE_FILE = "rules.md";
 /** The template `game-code` links to; it writes a line of the draft but is not one of its templates. */
@@ -28,6 +30,40 @@ export function severalTemplatesProject(examples: ContractExamples): StubProject
     files: new Map(status.files.map((file) => [file.path.raw, stubFile(file)])),
     incoming: { ...incoming, project: label(SEVERAL), clashes: clashes.incoming },
     draft: { ...draftOf(examples), clashes: clashes.draft },
+  };
+}
+
+/** A multi-instance project fixture (`agent(claude)` and `agent(codex)`) for contract 0.8.0. */
+export function multiInstanceProject(examples: ContractExamples): StubProject {
+  const status = examples.of("getProjectStatus", "200", "presetInstances") as ProjectStatus;
+  const instances: TemplateInstance[] = status.templates.map((applied) => ({
+    template: applied.name,
+    presets: applied.presets,
+    label: applied.label,
+  }));
+  const labels = instances.map((instance) => instance.label);
+  const incoming: Incoming = {
+    project: label(MULTI),
+    template: labels[0] ?? label("agent(claude)"),
+    templates: labels,
+    instances,
+    source: "local",
+    fromCommit: COMMIT,
+    toCommit: COMMIT,
+    upToDate: true,
+    planId: "1".repeat(64),
+    codeRunningChanges: 0,
+    conflictedFiles: 0,
+    files: [],
+    lines: [],
+    clashes: { state: "read", groups: [] },
+  };
+  return {
+    presence: "present",
+    templates: labels.map((each) => each.raw),
+    instances,
+    files: new Map(status.files.map((file) => [file.path.raw, stubFile(file)])),
+    incoming,
   };
 }
 

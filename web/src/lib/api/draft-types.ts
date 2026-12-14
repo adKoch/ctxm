@@ -2,7 +2,7 @@
 // a project's draft would write (REQ-009 §2.4, §2a.7). Read-only: the UI never writes a draft.
 
 import type { PlanClashes } from "./clash-types";
-import type { DiffLine, ReviewedFile } from "./project-types";
+import type { DiffLine, ReviewedFile, TemplateInstance } from "./project-types";
 import type { Content, Label } from "./types";
 
 /** Where a line of a previewed file comes from; the project's own layer is `own`, never a template name. */
@@ -24,8 +24,10 @@ export interface PreviewedFile extends ReviewedFile {
 
 export interface DraftPreview {
   project: Label;
-  /** The draft's templates, in the order they are flattened in. */
+  /** The draft's template instances' canonical labels, in the order they are flattened in. */
   templates: Label[];
+  /** Structured drafted template instances in order (contract 0.8.0). */
+  instances: TemplateInstance[];
   /** The targets of the draft's own files (the project's own layer). */
   own: Label[];
   /** The library commit the draft was made at, as `draft.toml` holds it: plain text, not checked. */

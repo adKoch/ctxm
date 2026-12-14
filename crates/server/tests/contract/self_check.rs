@@ -74,8 +74,9 @@ fn incoming_with(clashes: &str) -> Reply {
         r#""source":"local","fromCommit":"{commit}","toCommit":"{commit}","upToDate":true,"planId":"{commit}{}","codeRunningChanges":0,"conflictedFiles":0,"files":[],"lines":[]"#,
         &commit[..24]
     );
+    let instance = format!(r#"{{"template":{label},"presets":[],"label":{label}}}"#);
     let body = format!(
-        r#"{{"project":{label},"template":{label},"templates":[{label}],{plan},"clashes":{clashes}}}"#
+        r#"{{"project":{label},"template":{label},"templates":[{label}],"instances":[{instance}],{plan},"clashes":{clashes}}}"#
     );
     reply(200, &body)
 }

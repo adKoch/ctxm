@@ -20,6 +20,7 @@ use serde::Serialize;
 use super::clashes::Clashes;
 use super::diff::ProjectFiles;
 use super::library::open_library;
+use super::presets::TemplateInstanceAnswer;
 use super::project::Project;
 use super::request::Params;
 use super::text::Label;
@@ -33,6 +34,7 @@ struct Incoming {
     project: Label,
     template: Label,
     templates: Vec<Label>,
+    instances: Vec<TemplateInstanceAnswer>,
     source: String,
     from_commit: String,
     to_commit: String,
@@ -108,8 +110,13 @@ impl Update {
         let (previous, first) = (&self.previous[0], &self.target[0]);
         Incoming {
             project: Label::of(&project.path),
-            template: Label::of(&first.name),
-            templates: self.target.iter().map(|t| Label::of(&t.name)).collect(),
+            template: Label::of(&first.label()),
+            templates: self.target.iter().map(|t| Label::of(&t.label())).collect(),
+            instances: self
+                .target
+                .iter()
+                .map(TemplateInstanceAnswer::of_applied)
+                .collect(),
             source: first.source.clone(),
             from_commit: previous.pin.commit().to_string(),
             to_commit: first.pin.commit().to_string(),

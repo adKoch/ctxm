@@ -1,4 +1,4 @@
-# The local server's API (contract 0.7.0, release 0.8)
+# The local server's API (contract 0.8.0, release 0.9)
 
 `openapi.yaml` beside this page is the contract between the local server (`ctxm serve`, TSK-018) and the web UI
 (TSK-019, TSK-020): every operation with its request, response and error schemas and examples. This page holds what
@@ -6,7 +6,7 @@ the schemas cannot: which need each operation serves, the core function and the 
 escaped, how the server keeps other web pages out, and what stays CLI-only. `scripts/check-api.sh` validates the
 document as OpenAPI 3.x (it runs in `scripts/check.sh`).
 
-Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, REQ-004, REQ-009 §2.4, §2a.4, §2a.7, REQ-010 §2.7 and A1.2, ADR-002, ADR-008, ADR-014, ADR-017,
+Sources: REQ-001 §4.8 and §6, REQ-003 §2.3, REQ-004, REQ-009 §2.4, §2a.4, §2a.7, REQ-010 §2.7 and A1.2, REQ-014, ADR-002, ADR-008, ADR-014, ADR-017,
 ADR-022. The CLI's behaviour
 (`../cli.md`) is the reference: an operation answers what the matching command prints, in the same words.
 
@@ -24,10 +24,10 @@ read` (a value outside the parameter's `enum`, such as `checkTemplate`'s `save=c
 |---|---|---|---|---|
 | browse | `getLibrary` | `GET /library` | the CLI's library resolution, `GitLibrary::commit` | the `library` record |
 | browse | `listTemplates` | `GET /templates` | `LibraryStore::list_templates`, `Manifest::parse`, `library::lineage` | `templates` |
-| browse | `getTemplate` | `GET /templates/detail?name=[&version=]` | `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`; at a version in the library `library::open_release` opens at its release (`Releases::find`) | (the `template.toml`) |
+| browse | `getTemplate` | `GET /templates/detail?name=[&version=]` | `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`, `PresetScope::list_available`; at a version in the library `library::open_release` opens at its release (`Releases::find`) | (the `template.toml`) |
 | browse (REQ-010 §2.7) | `listTemplateVersions` | `GET /templates/versions?name=` | `Releases::of_template`, `Releases::latest_first` | `show` (records `version`) |
 | browse | `getFragment` | `GET /fragments?path=` | `LibraryStore::{fragment_exists, read_fragment, is_executable, list_fragment_files}` | none |
-| preview | `previewTemplate` | `GET /templates/preview?name=[&version=]` | `library::flatten` (`Flattened`); at a version `library::flatten_at` | `show`, `show <template>@<version>` |
+| preview | `previewTemplate` | `GET /templates/preview?name=[&version=][&preset=]` | `library::flatten` (`Flattened`), `PresetScope::resolve`, `Flattened::preview_targets`; at a version `library::flatten_at` | `show`, `show <template>[@<version>] [-p <preset>]` |
 | compose | `composeTemplate` | `POST /templates/compose` | `library::compose` (a `follow` flag per source), then `LibraryWriter::store_copy` | none |
 | describe (REQ-003 §2.3) | `setTemplateDescription` | `POST /templates/description` | `LibraryWriter::store_description` | none |
 | author (REQ-004) | `getTemplateForEditing` | `GET /templates/edit?name=` | `LibraryStore::{read_template, read_fragment, is_executable, list_fragment_files}`, `plan_template_edit` (marks) | none |
@@ -70,6 +70,14 @@ read` (a value outside the parameter's `enum`, such as `checkTemplate`'s `save=c
   `400 bad-request`, as any the operation does not name), and a write sent with a release's `commit` as `readAt` is
   `409 library-changed` unless the library is still at that commit, where the release and the template now are one
   content: only the template as the library holds it now is ever written.
+- **Format 2, presets and template instances** (REQ-014, contract 0.8.0): `getTemplate` returns `format` (`1` or
+  `2`) and `presets` (`PresetSummary[]`, sorted by name, template-local overriding library). `previewTemplate` takes
+  optional `preset=` (comma-separated ordered preset names; malformed, empty or duplicate is `400 bad-request` with
+  the value never echoed; unknown or unreadable preset is `422 library-error`), answers `presets`, and renders
+  format-2 targets (`FlatEntry.unrendered` is `true` when an unfilled variable keeps a target expression raw).
+  `getProjectStatus` carries `presets` and canonical `label` (`<name>` or `<name>(p1,p2)`) on each `AppliedTemplate`;
+  `getIncoming` and `getDraftPreview` carry structured `instances` (`TemplateInstance[]`), and their `templates` (and
+  `lineSources` in `getDraftPreview`) carry canonical instance labels.
 - **Compose** takes `sources: [{ template, follow }]` in order and an optional `description` (ADR-017): a followed
   source becomes a `link` entry and follows that template's changes, a copied one's entries are copied and recorded
   in `forked-from`. A copied and a followed source that set one variable, or use one fragment for one target, are

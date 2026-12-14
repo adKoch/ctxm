@@ -182,7 +182,15 @@ function statusOf(raw: string, project: StubProject): ProjectStatus {
       own: file.own,
       reason: file.reason,
     }));
-  const templates = project.templates.map((name) => ({ name: label(name), source: "local", commit: COMMIT }));
+  const instances =
+    project.instances ?? project.templates.map((name) => ({ template: label(name), presets: [], label: label(name) }));
+  const templates = instances.map((instance) => ({
+    name: instance.template,
+    presets: instance.presets,
+    label: instance.label,
+    source: "local",
+    commit: COMMIT,
+  }));
   const left = conflictedCount(project);
   return { project: label(raw), templates, files, conflictedFiles: left, cli: exitOf(left) };
 }

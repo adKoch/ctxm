@@ -2,6 +2,7 @@
 //! names every template of a file and the own layer by its own marker; `getIncoming` plans both
 //! templates together, as `ctxm update --dry-run` does.
 
+use ctxm_e2e::apply_sandbox::{identifier_of, ApplySandbox};
 use ctxm_e2e::server_sandbox::Served;
 use serde_json::{json, Value};
 
@@ -98,4 +99,63 @@ fn the_incoming_update_is_not_up_to_date_while_one_template_moved_and_is_after_t
     let after = contract().check("getIncoming", &ask(&server, &sandbox, "/projects/incoming"));
     assert_eq!(after["upToDate"], true, "{after}");
     assert_eq!(after["files"], json!([]));
+}
+
+const AGENT_TOML: &str = "\
+[template]
+format = 2
+
+[variables]
+target_file = \"AGENTS.md\"
+
+[presets.claude]
+target_file = \"CLAUDE.md\"
+
+[presets.codex]
+target_file = \"AGENTS.md\"
+
+[[entry]]
+fragment = \"agent.md\"
+target = \"{{ target_file }}\"
+merge-type = \"replace\"
+";
+
+// catches: `getProjectStatus` or `getIncoming` dropping preset lists, canonical labels, or
+// structured `instances` when a project applies multiple preset instances of one template.
+#[test]
+fn preset_instances_carry_presets_labels_and_instances_in_status_and_incoming() {
+    let sandbox = ApplySandbox::empty();
+    sandbox.template("agent", AGENT_TOML);
+    sandbox.fragment("agent.md", b"# Agent\n");
+    sandbox.commit();
+    ok(&sandbox, &["draft", "add", "agent", "-p", "claude"]);
+    ok(&sandbox, &["draft", "add", "agent", "-p", "codex"]);
+    let id = identifier_of(&sandbox.run(&["apply", "--dry-run"]));
+    ok(&sandbox, &["apply", "--yes", &id]);
+    sandbox.fragment("agent.md", b"# Agent v2\n");
+    sandbox.commit();
+    let server = Served::start(&sandbox);
+
+    let status = contract().check(
+        "getProjectStatus",
+        &ask(&server, &sandbox, "/projects/status"),
+    );
+    assert_eq!(status["templates"][0]["presets"], json!([label("claude")]));
+    assert_eq!(status["templates"][0]["label"], label("agent(claude)"));
+    assert_eq!(status["templates"][1]["label"], label("agent(codex)"));
+
+    let incoming = contract().check("getIncoming", &ask(&server, &sandbox, "/projects/incoming"));
+    assert_eq!(incoming["template"], label("agent(claude)"));
+    assert_eq!(
+        incoming["templates"],
+        json!([label("agent(claude)"), label("agent(codex)")])
+    );
+    assert_eq!(incoming["instances"][0]["template"], label("agent"));
+    assert_eq!(
+        incoming["instances"][0]["presets"],
+        json!([label("claude")])
+    );
+    assert_eq!(incoming["instances"][1]["label"], label("agent(codex)"));
+    let dry_run = sandbox.run(&["--porcelain", "update", "--dry-run"]);
+    assert_eq!(incoming["planId"], records(&dry_run, "plan")[0][3]);
 }

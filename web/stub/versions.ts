@@ -16,10 +16,14 @@ export const RELEASED = "rust";
 const MAX_LENGTH = 64;
 const MAX_NUMBER = 4294967295;
 
+/** Valid preset name (`[A-Za-z0-9_-]+`, matching core `check_preset_name`). */
+const PRESET_NAME = /^[A-Za-z0-9_-]+$/;
+
 /** How one operation reads a template now and at a release. */
 interface Reads {
   now(name: string): Template | Flattened | undefined;
   at(release: Release): Template | Flattened;
+  presetRefusal?: (name: string) => StubResponse | undefined;
 }
 
 export class StubVersions {
@@ -60,12 +64,24 @@ export class StubVersions {
 
   /** `previewTemplate`; at a version, the contract's `atVersion` example as that release. */
   preview(url: URL): StubResponse {
+    const rawPreset = url.searchParams.get("preset");
+    const parsed = parsePresetList(rawPreset);
     return this.#read(url, {
-      now: (name) => this.#library.preview(name),
+      now: (name) => this.#library.preview(name, parsed ?? []),
       at: (release) => ({
         ...(this.#examples.of("previewTemplate", "200", "atVersion") as Flattened),
+        presets: (parsed ?? []).map(label),
         ...readAt(release),
       }),
+      presetRefusal: (name) => {
+        if (parsed === undefined) {
+          return { status: 400, body: this.#examples.of("previewTemplate", "400", "unreadableValue") };
+        }
+        const missing = parsed.length === 0 ? undefined : this.#library.unknownPreset(name, parsed);
+        return missing === undefined
+          ? undefined
+          : refusal(422, "library-error", `preset \`${shownOf(missing)}\` does not exist`);
+      },
     });
   }
 
@@ -77,11 +93,18 @@ export class StubVersions {
       return refused;
     }
     if (version === null) {
+      const presetRefused = reads.presetRefusal?.(name);
+      if (presetRefused !== undefined) {
+        return presetRefused;
+      }
       const found = reads.now(name);
       return found === undefined ? templateNotFound(name) : { status: 200, body: found };
     }
     const release = this.#release(name, version);
-    return release === undefined ? versionNotFound(name, version) : { status: 200, body: reads.at(release) };
+    if (release === undefined) {
+      return versionNotFound(name, version);
+    }
+    return reads.presetRefusal?.(name) ?? { status: 200, body: reads.at(release) };
   }
 
   #release(name: string, version: string): Release | undefined {
@@ -109,6 +132,21 @@ function isVersion(text: string, pattern: RegExp): boolean {
 /** What an answer at a release says of where it was read. */
 function readAt(release: Release): { commit: string; version: string } {
   return { commit: release.commit, version: release.version };
+}
+
+/** Parses `preset=`: null -> []; malformed, empty or duplicate -> undefined. */
+function parsePresetList(raw: string | null): string[] | undefined {
+  if (raw === null) {
+    return [];
+  }
+  if (raw === "") {
+    return undefined;
+  }
+  const names = raw.split(",");
+  if (names.some((name) => !PRESET_NAME.test(name))) {
+    return undefined;
+  }
+  return new Set(names).size === names.length ? names : undefined;
 }
 
 function versionNotFound(name: string, version: string): StubResponse {

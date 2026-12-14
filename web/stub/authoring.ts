@@ -166,9 +166,11 @@ function templateOf(request: AuthorRequest, forkedFrom: Label[]): Template {
   return {
     name: label(request.name),
     commit: "",
+    format: 1,
     description,
     forkedFrom,
     variables,
+    presets: [],
     items,
     lineage: noLineage(),
     version: null,

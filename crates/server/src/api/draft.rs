@@ -18,6 +18,7 @@ use serde::Serialize;
 
 use super::clashes::Clashes;
 use super::library::open_library;
+use super::presets::TemplateInstanceAnswer;
 use super::project::Project;
 use super::request::Params;
 use super::status::ProjectPath;
@@ -34,6 +35,7 @@ const SOURCE: &str = "local";
 struct DraftPreviewAnswer {
     project: Label,
     templates: Vec<Label>,
+    instances: Vec<TemplateInstanceAnswer>,
     own: Vec<Label>,
     draft_commit: String,
     commit: String,
@@ -76,6 +78,11 @@ fn answer(project: &Project, draft: &Draft, preview: DraftPreview) -> DraftPrevi
     DraftPreviewAnswer {
         project: Label::of(&project.path),
         templates: Label::all(&draft.template_labels()),
+        instances: draft
+            .instances
+            .iter()
+            .map(TemplateInstanceAnswer::of_draft)
+            .collect(),
         own: own.collect(),
         library_changed: preview.library_changed(),
         changed_templates: Label::all(&preview.changed_templates),

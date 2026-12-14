@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: ctxm local server API
-  version: 0.7.0
-  summary: What `ctxm serve` offers the web UI since release 0.8 (0.6.0 served release 0.7, 0.5.0 release 0.6, 0.4.0 release 0.5, 0.3.0 release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
+  version: 0.8.0
+  summary: What `ctxm serve` offers the web UI since release 0.9 (0.7.0 served release 0.8, 0.6.0 served release 0.7, 0.5.0 release 0.6, 0.4.0 release 0.5, 0.3.0 release 0.4, 0.2.0 release 0.3, 0.1.0 releases 0.1 and 0.2).
   description: |
     The contract between the local server (`ctxm serve`) and the web UI. The prose that goes with it (which need
     each operation serves, the core function and CLI command it matches, the text rule, security and what stays
@@ -115,11 +115,13 @@ paths:
       tags: [library]
       summary: One template as its `template.toml` writes it (links not expanded), and the library commit read; at one of its versions when `version` names one.
       description: |
-        Core: `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`. With `version` (REQ-010 §2.7):
-        the release `Releases::find` names, then the same reads in the library as it was at that release
-        (`library::open_release`), read-only. A version outside the grammar is `400 invalid-version`, one the
-        template has no release of `404 version-not-found`; a query the operation does not accept (a
-        parameter it does not name, one given twice, a required one missing) is `400 bad-request`.
+        Core: `LibraryStore::read_template`, `Manifest::parse`, `library::lineage`, `PresetScope::list_available`.
+        With `version` (REQ-010 §2.7): the release `Releases::find` names, then the same reads in the library as it
+        was at that release (`library::open_release`), read-only. Since 0.8.0 (REQ-014) carries the manifest `format`
+        (`1` or `2`) and every preset available to the template (`presets`, template-local overriding library). A
+        version outside the grammar is `400 invalid-version`, one the template has no release of
+        `404 version-not-found`; a query the operation does not accept (a parameter it does not name, one given twice,
+        a required one missing) is `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
         - $ref: '#/components/parameters/OptionalVersion'
@@ -135,11 +137,13 @@ paths:
                   value:
                     name: { raw: rust, shown: rust }
                     commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    format: 1
                     description: { raw: Rust projects, shown: Rust projects }
                     forkedFrom: []
                     variables:
                       - name: { raw: lang, shown: lang }
                         value: { raw: rust, shown: rust }
+                    presets: []
                     items:
                       - kind: link
                         template: { raw: claude-base, shown: claude-base }
@@ -163,9 +167,11 @@ paths:
                   value:
                     name: { raw: rust, shown: rust }
                     commit: 5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a99887766
+                    format: 1
                     description: { raw: Rust projects (2.0), shown: Rust projects (2.0) }
                     forkedFrom: []
                     variables: []
+                    presets: []
                     items:
                       - kind: fragment
                         fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
@@ -176,6 +182,39 @@ paths:
                       ancestors: []
                       problem: null
                     version: '2.0'
+                format2:
+                  value:
+                    name: { raw: agent, shown: agent }
+                    commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    format: 2
+                    description: { raw: Configurable agent rules, shown: Configurable agent rules }
+                    forkedFrom: []
+                    variables:
+                      - name: { raw: agent_file, shown: agent_file }
+                        value: { raw: AGENTS.md, shown: AGENTS.md }
+                    presets:
+                      - name: { raw: claude, shown: claude }
+                        description: { raw: Claude Code conventions, shown: Claude Code conventions }
+                        source: library
+                        variables:
+                          - name: { raw: agent_file, shown: agent_file }
+                            value: { raw: CLAUDE.md, shown: CLAUDE.md }
+                      - name: { raw: strict, shown: strict }
+                        description: null
+                        source: template
+                        variables:
+                          - name: { raw: mode, shown: mode }
+                            value: { raw: strict, shown: strict }
+                    items:
+                      - kind: fragment
+                        fragment: { raw: agent/rules.md, shown: agent/rules.md }
+                        target: { raw: '{{ agent_file }}', shown: '{{ agent_file }}' }
+                        mergeType: markdown-merge
+                        render: true
+                    lineage:
+                      ancestors: []
+                      problem: null
+                    version: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -194,15 +233,19 @@ paths:
       tags: [library]
       summary: The flattened template, everything resolved, in apply order (ADR-003); at one of its versions when `version` names one.
       description: |
-        Core: `library::flatten` (`Flattened`); with `version`, `library::flatten_at`, which reads the template as
-        a link to that version does (REQ-010 §3), read-only. CLI: `ctxm show <template>` and
-        `ctxm show <template>@<version>` (records `entry`, `variable`). A version outside the grammar is
-        `400 invalid-version`, one the template has no release of `404 version-not-found`; a query the
-        operation does not accept (a parameter it does not name, one given twice, a required one missing) is
-        `400 bad-request`.
+        Core: `library::flatten` (`Flattened`), `PresetScope::resolve` and `Flattened::preview_targets`; with
+        `version`, `library::flatten_at`, which reads the template as a link to that version does (REQ-010 §3),
+        read-only. CLI: `ctxm show <template>[@<version>] [-p <preset>]` (records `entry`, `variable`). Since 0.8.0
+        (REQ-014) takes optional `preset=` (comma-separated ordered preset names), answers `presets`, and renders
+        format-2 target expressions with template defaults and presets (`unrendered: true` when a target references
+        an unfilled variable). A version outside the grammar is `400 invalid-version`, one the template has no
+        release of `404 version-not-found`; a malformed, empty or duplicate `preset` value is `400 bad-request`
+        (value never shown); an unknown or unreadable preset is `422 library-error`; a query the operation does not
+        accept (a parameter it does not name, one given twice, a required one missing) is `400 bad-request`.
       parameters:
         - $ref: '#/components/parameters/TemplateName'
         - $ref: '#/components/parameters/OptionalVersion'
+        - $ref: '#/components/parameters/OptionalPreset'
       responses:
         '200':
           description: The flattened entries and the merged variable defaults, sorted by name.
@@ -215,16 +258,19 @@ paths:
                   value:
                     template: { raw: rust, shown: rust }
                     commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    presets: []
                     entries:
                       - fragment: { raw: claude/CLAUDE.md, shown: claude/CLAUDE.md }
                         target: { raw: CLAUDE.md, shown: CLAUDE.md }
                         mergeType: markdown-merge
                         rendered: true
+                        unrendered: false
                         source: { raw: claude-base, shown: claude-base }
                       - fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
                         target: { raw: CLAUDE.md, shown: CLAUDE.md }
                         mergeType: default
                         rendered: false
+                        unrendered: false
                         source: { raw: rust, shown: rust }
                     variables:
                       - name: { raw: lang, shown: lang }
@@ -234,14 +280,39 @@ paths:
                   value:
                     template: { raw: rust, shown: rust }
                     commit: 5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a99887766
+                    presets: []
                     entries:
                       - fragment: { raw: rust/CLAUDE.md, shown: rust/CLAUDE.md }
                         target: { raw: CLAUDE.md, shown: CLAUDE.md }
                         mergeType: markdown-merge
                         rendered: false
+                        unrendered: false
                         source: { raw: rust, shown: rust }
                     variables: []
                     version: '2.0'
+                withPresets:
+                  value:
+                    template: { raw: agent, shown: agent }
+                    commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    presets:
+                      - { raw: claude, shown: claude }
+                    entries:
+                      - fragment: { raw: agent/rules.md, shown: agent/rules.md }
+                        target: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        mergeType: markdown-merge
+                        rendered: true
+                        unrendered: false
+                        source: { raw: agent, shown: agent }
+                      - fragment: { raw: agent/notes.md, shown: agent/notes.md }
+                        target: { raw: '{{ project.name }}-notes.md', shown: '{{ project.name }}-notes.md' }
+                        mergeType: replace
+                        rendered: false
+                        unrendered: true
+                        source: { raw: agent, shown: agent }
+                    variables:
+                      - name: { raw: agent_file, shown: agent_file }
+                        value: { raw: AGENTS.md, shown: AGENTS.md }
+                    version: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -850,6 +921,8 @@ paths:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     templates:
                       - name: { raw: rust, shown: rust }
+                        presets: []
+                        label: { raw: rust, shown: rust }
                         source: local
                         commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                     files:
@@ -872,9 +945,13 @@ paths:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     templates:
                       - name: { raw: game-code, shown: game-code }
+                        presets: []
+                        label: { raw: game-code, shown: game-code }
                         source: local
                         commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                       - name: { raw: nix, shown: nix }
+                        presets: []
+                        label: { raw: nix, shown: nix }
                         source: local
                         commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                     files:
@@ -895,6 +972,35 @@ paths:
                         template: { raw: nix, shown: nix }
                         templates: [{ raw: nix, shown: nix }]
                         own: true
+                        reason: null
+                    conflictedFiles: 0
+                    cli: { code: 0, meaning: success }
+                presetInstances:
+                  value:
+                    project: { raw: /home/me/multi, shown: /home/me/multi }
+                    templates:
+                      - name: { raw: agent, shown: agent }
+                        presets: [{ raw: claude, shown: claude }]
+                        label: { raw: 'agent(claude)', shown: 'agent(claude)' }
+                        source: local
+                        commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                      - name: { raw: agent, shown: agent }
+                        presets: [{ raw: codex, shown: codex }]
+                        label: { raw: 'agent(codex)', shown: 'agent(codex)' }
+                        source: local
+                        commit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
+                    files:
+                      - path: { raw: AGENTS.md, shown: AGENTS.md }
+                        state: unchanged
+                        template: { raw: 'agent(codex)', shown: 'agent(codex)' }
+                        templates: [{ raw: 'agent(codex)', shown: 'agent(codex)' }]
+                        own: false
+                        reason: null
+                      - path: { raw: CLAUDE.md, shown: CLAUDE.md }
+                        state: unchanged
+                        template: { raw: 'agent(claude)', shown: 'agent(claude)' }
+                        templates: [{ raw: 'agent(claude)', shown: 'agent(claude)' }]
+                        own: false
                         reason: null
                     conflictedFiles: 0
                     cli: { code: 0, meaning: success }
@@ -990,6 +1096,10 @@ paths:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     template: { raw: rust, shown: rust }
                     templates: [{ raw: rust, shown: rust }]
+                    instances:
+                      - template: { raw: rust, shown: rust }
+                        presets: []
+                        label: { raw: rust, shown: rust }
                     source: local
                     fromCommit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                     toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
@@ -1035,6 +1145,13 @@ paths:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     template: { raw: game-code, shown: game-code }
                     templates: [{ raw: game-code, shown: game-code }, { raw: nix, shown: nix }]
+                    instances:
+                      - template: { raw: game-code, shown: game-code }
+                        presets: []
+                        label: { raw: game-code, shown: game-code }
+                      - template: { raw: nix, shown: nix }
+                        presets: []
+                        label: { raw: nix, shown: nix }
                     source: local
                     fromCommit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                     toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
@@ -1070,6 +1187,13 @@ paths:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     template: { raw: tools, shown: tools }
                     templates: [{ raw: tools, shown: tools }, { raw: godot, shown: godot }]
+                    instances:
+                      - template: { raw: tools, shown: tools }
+                        presets: []
+                        label: { raw: tools, shown: tools }
+                      - template: { raw: godot, shown: godot }
+                        presets: []
+                        label: { raw: godot, shown: godot }
                     source: local
                     fromCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
                     toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
@@ -1095,6 +1219,13 @@ paths:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     template: { raw: tools, shown: tools }
                     templates: [{ raw: tools, shown: tools }, { raw: godot, shown: godot }]
+                    instances:
+                      - template: { raw: tools, shown: tools }
+                        presets: []
+                        label: { raw: tools, shown: tools }
+                      - template: { raw: godot, shown: godot }
+                        presets: []
+                        label: { raw: godot, shown: godot }
                     source: local
                     fromCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
                     toCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
@@ -1148,6 +1279,13 @@ paths:
                   value:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     templates: [{ raw: game-code, shown: game-code }, { raw: nix, shown: nix }]
+                    instances:
+                      - template: { raw: game-code, shown: game-code }
+                        presets: []
+                        label: { raw: game-code, shown: game-code }
+                      - template: { raw: nix, shown: nix }
+                        presets: []
+                        label: { raw: nix, shown: nix }
                     own: [{ raw: CLAUDE.md, shown: CLAUDE.md }]
                     draftCommit: 3f2c1a9e0b7d4c6f8a1e2b3c4d5e6f708192a3b4
                     commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
@@ -1199,6 +1337,16 @@ paths:
                   value:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     templates: [{ raw: python, shown: python }, { raw: coding, shown: coding }, { raw: godot, shown: godot }]
+                    instances:
+                      - template: { raw: python, shown: python }
+                        presets: []
+                        label: { raw: python, shown: python }
+                      - template: { raw: coding, shown: coding }
+                        presets: []
+                        label: { raw: coding, shown: coding }
+                      - template: { raw: godot, shown: godot }
+                        presets: []
+                        label: { raw: godot, shown: godot }
                     own: []
                     draftCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
                     commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
@@ -1252,6 +1400,16 @@ paths:
                   value:
                     project: { raw: /home/me/game, shown: /home/me/game }
                     templates: [{ raw: python, shown: python }, { raw: coding, shown: coding }, { raw: godot, shown: godot }]
+                    instances:
+                      - template: { raw: python, shown: python }
+                        presets: []
+                        label: { raw: python, shown: python }
+                      - template: { raw: coding, shown: coding }
+                        presets: []
+                        label: { raw: coding, shown: coding }
+                      - template: { raw: godot, shown: godot }
+                        presets: []
+                        label: { raw: godot, shown: godot }
                     own: []
                     draftCommit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
                     commit: 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5
@@ -1506,6 +1664,16 @@ components:
         write refuses as `readAt` (`409 library-changed`) unless the library is still at that commit.
       schema:
         $ref: '#/components/schemas/Version'
+    OptionalPreset:
+      name: preset
+      in: query
+      required: false
+      description: >-
+        Comma-separated ordered preset names (for example `claude,strict`), each matching `[A-Za-z0-9_-]+`,
+        non-empty and without duplicates. Malformed, empty or duplicate values are `400 bad-request` (value never
+        shown); an unknown or unreadable preset is `422 library-error`.
+      schema:
+        type: string
     Project:
       name: project
       in: query
@@ -1959,15 +2127,41 @@ components:
           $ref: '#/components/schemas/Label'
         value:
           $ref: '#/components/schemas/Label'
+    PresetSource:
+      type: string
+      description: Where a preset definition comes from (REQ-014 section 2).
+      enum: [library, template]
+    PresetSummary:
+      type: object
+      description: One preset available to a template; a template-local preset overrides a library preset of the same name.
+      required: [name, description, source, variables]
+      properties:
+        name:
+          $ref: '#/components/schemas/Label'
+        description:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        source:
+          $ref: '#/components/schemas/PresetSource'
+        variables:
+          type: array
+          description: The preset's variable values, sorted by name.
+          items:
+            $ref: '#/components/schemas/Variable'
     Template:
       type: object
-      required: [name, commit, description, forkedFrom, variables, items, lineage, version]
+      required: [name, commit, format, description, forkedFrom, variables, presets, items, lineage, version]
       properties:
         name:
           $ref: '#/components/schemas/Label'
         commit:
           $ref: '#/components/schemas/CommitId'
           description: The library commit the template was read at, at a version the release's; `setTemplateDescription` takes it as `readAt`.
+        format:
+          type: integer
+          enum: [1, 2]
+          description: 'Since 0.8.0. The template''s manifest format version (`1`: literal targets; `2`: rendered targets and presets).'
         version:
           description: The version read (contract 0.7.0); null for the template as the library holds it now.
           oneOf:
@@ -1987,6 +2181,11 @@ components:
           description: The template's own defaults, sorted by name.
           items:
             $ref: '#/components/schemas/Variable'
+        presets:
+          type: array
+          description: Since 0.8.0. Every preset available to the template, sorted by name (template-local overrides library).
+          items:
+            $ref: '#/components/schemas/PresetSummary'
         items:
           type: array
           description: The `[[entry]]` items in the template's order.
@@ -2032,7 +2231,7 @@ components:
           type: boolean
     Flattened:
       type: object
-      required: [template, commit, entries, variables, version]
+      required: [template, commit, presets, entries, variables, version]
       properties:
         template:
           description: The template's name, without the version.
@@ -2045,6 +2244,11 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Version'
             - type: 'null'
+        presets:
+          type: array
+          description: Since 0.8.0. Ordered preset names applied to this preview; empty when none.
+          items:
+            $ref: '#/components/schemas/Label'
         entries:
           type: array
           description: In apply order (porcelain `entry`).
@@ -2057,7 +2261,7 @@ components:
             $ref: '#/components/schemas/Variable'
     FlatEntry:
       type: object
-      required: [fragment, target, mergeType, rendered, source]
+      required: [fragment, target, mergeType, rendered, unrendered, source]
       properties:
         fragment:
           $ref: '#/components/schemas/Label'
@@ -2072,6 +2276,9 @@ components:
         rendered:
           type: boolean
           description: The fragment opts into variable rendering (porcelain `rendered` or `plain`).
+        unrendered:
+          type: boolean
+          description: Since 0.8.0. True when a format-2 target expression referenced an unfilled variable and stayed raw.
         source:
           $ref: '#/components/schemas/Label'
     Version:
@@ -2506,12 +2713,35 @@ components:
           type: string
           description: '`missing` when the folder is gone (the word `update --all` flags it with).'
           enum: [present, missing]
+    TemplateInstance:
+      type: object
+      description: Since 0.8.0. One applied or drafted template instance (REQ-014 section 3), with its template name, ordered presets and canonical label.
+      required: [template, presets, label]
+      properties:
+        template:
+          $ref: '#/components/schemas/Label'
+        presets:
+          type: array
+          description: Ordered preset names; empty for a plain instance.
+          items:
+            $ref: '#/components/schemas/Label'
+        label:
+          description: Canonical instance label (`<template>` when plain, `<template>(p1,p2)` with presets).
+          $ref: '#/components/schemas/Label'
     AppliedTemplate:
       type: object
       description: Porcelain `applied`.
-      required: [name, source, commit]
+      required: [name, presets, label, source, commit]
       properties:
         name:
+          $ref: '#/components/schemas/Label'
+        presets:
+          type: array
+          description: Since 0.8.0. Ordered preset names applied to this instance; empty for a plain instance.
+          items:
+            $ref: '#/components/schemas/Label'
+        label:
+          description: Since 0.8.0. Canonical instance label (`<name>` when plain, `<name>(p1,p2)` with presets).
           $ref: '#/components/schemas/Label'
         source:
           type: string
@@ -2637,18 +2867,23 @@ components:
           description: The path is denylisted; `Incoming.lines` hold no line of its diff (`docs/api/README.md`, Denylist).
     Incoming:
       type: object
-      required: [project, template, templates, source, fromCommit, toCommit, upToDate, planId, codeRunningChanges, conflictedFiles, files, lines, clashes]
+      required: [project, template, templates, instances, source, fromCommit, toCommit, upToDate, planId, codeRunningChanges, conflictedFiles, files, lines, clashes]
       properties:
         project:
           $ref: '#/components/schemas/Label'
         template:
-          description: The project's first template, as the `plan` record names it.
+          description: The project's first template instance's canonical label, as the `plan` record names it.
           $ref: '#/components/schemas/Label'
         templates:
           type: array
-          description: Since 0.6.0. Every template of the project in the order they were added; the update plans them as one whole, each to its own pin (since 0.7.0).
+          description: Since 0.6.0; canonical instance labels since 0.8.0. Every template instance of the project in the order they were added; the update plans them as one whole, each to its own pin (since 0.7.0).
           items:
             $ref: '#/components/schemas/Label'
+        instances:
+          type: array
+          description: Since 0.8.0. Every applied template instance in order, with its template name, presets and canonical label.
+          items:
+            $ref: '#/components/schemas/TemplateInstance'
         source:
           type: string
         fromCommit:
@@ -2683,16 +2918,21 @@ components:
           $ref: '#/components/schemas/PlanClashes'
     DraftPreview:
       type: object
-      description: Since 0.6.0; `changedTemplates` and `clashes` since 0.7.0. Porcelain `draft`, `draft-template` and `draft-own`, then one file per `draft-file`.
-      required: [project, templates, own, draftCommit, commit, libraryChanged, changedTemplates, planId, files, clashes]
+      description: Since 0.6.0; `changedTemplates` and `clashes` since 0.7.0; `instances` since 0.8.0. Porcelain `draft`, `draft-template` and `draft-own`, then one file per `draft-file`.
+      required: [project, templates, instances, own, draftCommit, commit, libraryChanged, changedTemplates, planId, files, clashes]
       properties:
         project:
           $ref: '#/components/schemas/Label'
         templates:
           type: array
-          description: The draft's templates in its order, the order they are flattened in.
+          description: The draft's template instances' canonical labels in its order, the order they are flattened in.
           items:
             $ref: '#/components/schemas/Label'
+        instances:
+          type: array
+          description: Since 0.8.0. Every drafted template instance in order, with its template name, presets and canonical label.
+          items:
+            $ref: '#/components/schemas/TemplateInstance'
         own:
           type: array
           description: The targets of the draft's own files (the project's own layer), in the order added.
@@ -2905,7 +3145,7 @@ components:
         - $ref: '#/components/schemas/ExistingLine'
     TemplateLine:
       type: object
-      description: A template's fragment put the line there. `template` is the template whose entry it is, which can be a template another one links to (its own name), so it need not be one of `DraftPreview.templates`.
+      description: A template's fragment put the line there. `template` is the canonical label of the template instance (or linked template) whose entry it is, so it need not be one of `DraftPreview.templates`.
       required: [origin, template]
       properties:
         origin:
