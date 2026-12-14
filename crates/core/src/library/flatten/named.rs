@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use crate::library::error::LibraryError;
 use crate::library::layer::{EntryKey, Layer, LayerPin, Linker, Reaches};
-use crate::library::manifest::Manifest;
+use crate::library::manifest::{Manifest, TemplateFormat};
 use crate::library::reading::{ReadFrom, Reading};
 use crate::library::version::TemplateReference;
 
@@ -15,6 +15,12 @@ pub(super) struct Named<'r> {
     pub name: &'r str,
     pub written: &'r str,
     pub linker: Option<Linker>,
+}
+
+/// What a layer writes itself and the manifest format that governs its target paths.
+pub(super) struct LayerWrites {
+    pub format: TemplateFormat,
+    pub entries: HashSet<EntryKey>,
 }
 
 impl Named<'_> {
@@ -30,12 +36,13 @@ impl Named<'_> {
     }
 
     /// The layer the template makes, read at `from`, writing `writes` itself.
-    pub fn into_layer(self, from: &ReadFrom, writes: HashSet<EntryKey>) -> Layer {
+    pub fn into_layer(self, from: &ReadFrom, writes: LayerWrites) -> Layer {
         Layer {
             template: self.name.to_string(),
             pin: LayerPin::of(self.name, from),
+            format: writes.format,
             reached_by: Reaches::first(self.linker),
-            writes,
+            writes: writes.entries,
         }
     }
 }

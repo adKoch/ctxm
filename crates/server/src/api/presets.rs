@@ -8,8 +8,7 @@ use axum::http::StatusCode;
 use ctxm_core::draft::DraftInstance;
 use ctxm_core::history::AppliedTemplate;
 use ctxm_core::library::{
-    parse_preset_list, Library, Manifest, PresetError, PresetScope, PresetSource, PresetSummary,
-    ReadFrom,
+    parse_preset_list, Library, Manifest, PresetError, PresetScope, PresetSummary, ReadFrom,
 };
 use ctxm_core::rendering::RenderError;
 use serde::Serialize;
@@ -41,7 +40,7 @@ impl PresetSummaryAnswer {
         Self {
             name: Label::of(&summary.name),
             description: summary.description.as_deref().map(Label::of),
-            source: source_word(summary.source),
+            source: summary.source.name(),
             variables: variables(&summary.variables),
         }
     }
@@ -121,11 +120,4 @@ pub fn render_refusal(error: RenderError) -> ApiError {
         "library-error",
         error.to_string(),
     )
-}
-
-fn source_word(source: PresetSource) -> &'static str {
-    match source {
-        PresetSource::Library => "library",
-        PresetSource::Template => "template",
-    }
 }

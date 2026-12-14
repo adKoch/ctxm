@@ -6,7 +6,7 @@ mod located;
 use std::collections::HashSet;
 
 use super::level::Level;
-use super::named::Named;
+use super::named::{LayerWrites, Named};
 use super::Part;
 use crate::library::entry::EntryChecker;
 use crate::library::error::LibraryError;
@@ -137,11 +137,13 @@ impl<'a> Walk<'a> {
     fn include(&mut self, named: Named, reading: Reading<'_>) -> Result<Part, LibraryError> {
         let name = named.name;
         let manifest = named.load(reading)?;
+        let format = manifest.format;
         self.stack.push(name.to_string());
         let expanded = self.expand(name, manifest, reading);
         self.stack.pop();
         self.included.insert(LayerKey::of(name, reading.from));
-        let (part, writes) = expanded?;
+        let (part, entries) = expanded?;
+        let writes = LayerWrites { format, entries };
         self.layers.push(named.into_layer(reading.from, writes));
         Ok(part)
     }

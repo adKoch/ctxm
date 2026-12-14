@@ -44,7 +44,10 @@ pub use author::{
     AuthoredEntry, AuthoredFile, FragmentSource, PlannedEntry, WrittenFragment,
 };
 pub use clash::{clashes, clashes_listed, Clash, ClashEntry, ClashGroup, PlanClashes, Remedy};
-pub(crate) use clash::{clashes_of_plan, group_clashes};
+pub(crate) use clash::{
+    clashes_of_instances, clashes_of_plan, group_clashes, ClashContext, ClashInstance,
+    PlanClashRequest,
+};
 pub use copy::{
     compose, compose_copy, compose_link, ComposeError, ComposeRequest, ComposeSource, CopyError,
     CopyPlan, CopyRequest, LinkRequest, NewFragment,
@@ -78,7 +81,7 @@ pub use releases::{
 pub use status::{library_warnings, ChangeSinceLatest, LibraryWarning};
 pub use store::{LibraryStore, StoreError};
 pub(crate) use variables::problem_with;
-pub use variables::VariableProblem;
+pub use variables::{check_variable_name, VariableProblem};
 pub use version::{
     ReleaseRank, ReleaseTime, TemplateReference, Version, VersionError, VersionProblem,
 };

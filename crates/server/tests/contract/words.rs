@@ -12,6 +12,7 @@ mod web_types;
 
 use std::collections::BTreeSet;
 
+use ctxm_core::library::PresetSource;
 use ctxm_core::resolve::RESOLUTION_CHANGES;
 use ctxm_core::status::FileState;
 use ctxm_core::update::UpdateChange;
@@ -161,15 +162,22 @@ fn the_resolution_change_words_are_the_same_in_the_core_the_contract_and_the_web
     );
 }
 
-// catches: a preset source word added to (or left out of) the contract's `PresetSource` or the web
-// `PresetSource` type alone, so `getTemplate` sends a preset source word the client does not know.
+// catches: a preset source word added to (or left out of) the core's `PresetSource`, the
+// contract's `PresetSource` or the web `PresetSource` type alone, so `getTemplate` sends a
+// preset source word the client does not know.
 #[test]
-fn the_preset_source_words_are_the_same_in_the_contract_and_the_web_types() {
+fn the_preset_source_words_are_the_same_in_the_core_the_contract_and_the_web_types() {
     let contract: BTreeSet<String> = contract().words("PresetSource").into_iter().collect();
     let web = web_words("types.ts", "PresetSource");
-    let server = BTreeSet::from(["library".to_string(), "template".to_string()]);
-    assert_eq!(server, contract, "the server's words and `PresetSource`");
-    assert_eq!(web, contract, "the web `PresetSource` and the contract's");
+    assert_eq!(
+        core_words(PresetSource::WORDS.to_vec()),
+        contract,
+        "the core's words and the contract's `PresetSource`"
+    );
+    assert_eq!(
+        web, contract,
+        "the web `PresetSource` type and the contract's `PresetSource`"
+    );
 }
 
 fn contract_property_words(schema: &str, property: &str) -> BTreeSet<String> {

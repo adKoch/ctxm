@@ -4,10 +4,10 @@
 
 use std::collections::BTreeMap;
 
-use ctxm_core::history::History;
 use ctxm_core::library::{
-    escaped, flatten_at, open_release, Flattened, Library, LibraryError, LibraryStore, Manifest,
-    PresetScope, PreviewEntry, ReadFrom, Release, Releases, TemplateName, TemplateReference,
+    check_variable_name, escaped, flatten_at, open_release, Flattened, Library, LibraryError,
+    LibraryStore, Manifest, PresetScope, PreviewEntry, ReadFrom, Release, Releases, TemplateName,
+    TemplateReference,
 };
 use ctxm_core::rendering::{RenderContext, Renderer, VariableLayers};
 
@@ -64,13 +64,14 @@ pub fn show(
 
 fn checked_values(raw: &[(String, String)]) -> Result<BTreeMap<String, String>, CliError> {
     let values: BTreeMap<String, String> = raw.iter().cloned().collect();
-    let history = History {
-        values: values.clone(),
-        ..History::default()
-    };
-    history
-        .validate()
-        .map_err(|error| CliError::Failed(error.to_string()))?;
+    for name in values.keys() {
+        if let Err(problem) = check_variable_name(name) {
+            return Err(CliError::Failed(format!(
+                "project value `{}` is refused: {problem}",
+                escaped(name)
+            )));
+        }
+    }
     Ok(values)
 }
 

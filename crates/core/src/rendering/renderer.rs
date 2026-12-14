@@ -69,12 +69,19 @@ impl Renderer {
         if !entry.renders_target() {
             return Ok(entry.target.clone());
         }
-        let name = &entry.fragment;
+        self.render_target_expression(&entry.fragment, &entry.target, context)
+    }
+
+    /// Renders a format-2 target expression string with the strict sandbox.
+    pub(crate) fn render_target_expression(
+        &self,
+        name: &str,
+        target: &str,
+        context: &RenderContext,
+    ) -> Result<String, RenderError> {
         self.engine
-            .render_named_str(name, &entry.target, context.as_value())
-            .map_err(|error| {
-                RenderError::from_engine(name, &error, self.unfilled(&entry.target, context))
-            })
+            .render_named_str(name, target, context.as_value())
+            .map_err(|error| RenderError::from_engine(name, &error, self.unfilled(target, context)))
     }
 
     /// Renders every fragment; when any fails, returns the errors of all of them and no output,
