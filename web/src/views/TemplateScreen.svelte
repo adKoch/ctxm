@@ -8,6 +8,7 @@ import { setMarkdownHeading } from "../lib/markdown/headings";
 import type { Screen, ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
 import TemplateEntries from "../lib/template-page/TemplateEntries.svelte";
+import TemplatePresets from "../lib/template-page/TemplatePresets.svelte";
 import Button from "../lib/ui/Button.svelte";
 import Card from "../lib/ui/Card.svelte";
 import PageHeader from "../lib/ui/PageHeader.svelte";
@@ -117,6 +118,8 @@ async function saveDescription(found: Template, text: string): Promise<Label> {
     {/if}
 
     <TemplateEntries name={found.name} items={found.items} {earlier} open={context.open} />
+
+    <TemplatePresets presets={found.presets} />
 
     {#if found.variables.length > 0}
       <Card>

@@ -102,7 +102,7 @@ function clearFilter() {
               <p class="templates">
                 <span class="muted">{project.templates.length === 1 ? "Template" : "Templates"}:</span>
                 {#each project.templates as template (template.raw)}
-                  <span class="tag"><Shown label={template} /></span>
+                  <span class="tag"><Shown label={template} wrap="anywhere" /></span>
                 {/each}
               </p>
             </Card>

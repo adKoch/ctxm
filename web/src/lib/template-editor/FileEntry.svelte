@@ -8,7 +8,7 @@ import Shown from "../Shown.svelte";
 import Button from "../ui/Button.svelte";
 import Card from "../ui/Card.svelte";
 import ContentField from "./ContentField.svelte";
-import { type DraftFile, type FileChange, MERGE_TYPES, mergeTypeOf } from "./draft";
+import { type DraftFile, type FileChange, hasTemplateExpression, MERGE_TYPES, mergeTypeOf } from "./draft";
 
 interface Props {
   file: DraftFile;
@@ -53,7 +53,7 @@ const name = $derived(`file ${number}`);
         <input
           value={file.path}
           oninput={(event) => change({ path: event.currentTarget.value })}
-          placeholder="the target's path"
+          placeholder={hasTemplateExpression(file.target) ? "required for a template target" : "the target's path"}
           autocomplete="off"
           spellcheck="false"
           aria-label={`path of ${name}`}

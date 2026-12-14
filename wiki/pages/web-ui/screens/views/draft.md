@@ -1,6 +1,6 @@
 ---
-covers: [web/src/views/DraftScreen.svelte, web/src/lib/draft/**, web/src/views/ProjectScreen.svelte, web/stub/draft-cases.ts, web/stub/clash-cases.ts, web/tests/clash-warning.test.ts, web/tests/draft*.test.ts, web/tests/project-templates.test.ts]
-reviewed: 2026-11-28
+covers: [web/src/views/DraftScreen.svelte, web/src/lib/draft/**, web/src/views/ProjectScreen.svelte, web/src/views/ProjectsScreen.svelte, web/src/views/IncomingScreen.svelte, web/stub/draft-cases.ts, web/stub/clash-cases.ts, web/tests/clash-warning.test.ts, web/tests/draft*.test.ts, web/tests/project-templates.test.ts, web/tests/project-instances.test.ts]
+reviewed: 2026-12-14
 ---
 # A project's templates and its draft in the web UI
 
@@ -8,6 +8,10 @@ How the UI shows several templates, the project's own layer and a draft's previe
 §2a.7), from contract 0.7.0's answers (`../../../server/draft-api.md`).
 
 ## Project page
+- Applied templates on `ProjectScreen` (and drafted/incoming instances on `DraftSetup` and `IncomingScreen`) display
+  each instance's canonical `label` (`<name>` or `<name>(p1,p2)`) via `Shown` plus structured `presets` via
+  `lib/draft/PresetBadges.svelte`, keyed by `label.raw` so multiple instances of the same template never collide.
+  `ProjectsScreen` and `WrittenBy` likewise key and display canonical instance labels.
 - Each file's writers come from `FileStatus.templates` and `own` through `lib/draft/WrittenBy.svelte`: template names
   (`Shown`), then "the project's own" in italics. The deprecated `template` field (`.` for an own file) is never
   shown.
@@ -49,4 +53,4 @@ Projects › project › Draft.
 `addingNix` (draft), plus `rules.md` (a `claude-base` line, hostile own lines) and a withheld `.env`. Every other
 stub project answers `no-draft`. `stub/clash-cases.ts` gives `SEVERAL`'s plans the examples' clash groups and one of
 names the server can send (markup, quotes, an NBSP); `loseClashes` makes them `unread`. Tests: `draft.test.ts`,
-`draft-words.test.ts`, `clash-warning.test.ts`, `project-templates.test.ts`.
+`draft-words.test.ts`, `clash-warning.test.ts`, `project-templates.test.ts`, `project-instances.test.ts`.

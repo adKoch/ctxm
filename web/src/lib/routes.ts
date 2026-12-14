@@ -14,7 +14,8 @@ export type Route =
   | { kind: "projects" }
   /** `version`: an earlier version, read-only; none for the latest. */
   | { kind: "template"; name: string; version?: string }
-  | { kind: "preview"; name: string }
+  /** `presets`: ordered raw preset names applied to the preview; omitted when none. */
+  | { kind: "preview"; name: string; presets?: string[] }
   | { kind: "new-template" }
   | { kind: "edit-template"; name: string }
   | { kind: "fragment"; path: string }
@@ -35,7 +36,7 @@ export function addressOf(screen: Screen | Route): string {
     case "template":
       return templateAddress(screen);
     case "preview":
-      return `#/template/${segment(screen.name)}/preview`;
+      return previewAddress(screen);
     case "edit-template":
       return `#/template/${segment(screen.name)}/edit`;
     case "fragment":
@@ -57,6 +58,13 @@ function templateAddress(screen: { name: string | Label; version?: string }): st
   return screen.version === undefined ? own : `${own}/version/${segment(screen.version)}`;
 }
 
+/** A preview without presets uses `/preview`; with presets it adds `/presets/<comma-separated>`. */
+function previewAddress(screen: { name: string | Label; presets?: string[] }): string {
+  const own = `#/template/${segment(screen.name)}/preview`;
+  const list = screen.presets;
+  return list === undefined || list.length === 0 ? own : `${own}/presets/${segment(list.join(","))}`;
+}
+
 function segment(name: string | Label): string {
   return encodeURIComponent(typeof name === "string" ? name : name.raw);
 }
@@ -67,7 +75,7 @@ export function routeAt(address: string): Route | null {
     return { kind: "library" };
   }
   const parts = address.startsWith("#/") ? segmentsOf(address.slice(2)) : null;
-  return parts === null || parts.length > 4 ? null : routeOfSegments(parts);
+  return parts === null || parts.length > 5 ? null : routeOfSegments(parts);
 }
 
 /** The decoded segments; `null` for an empty one or a `%` that starts no UTF-8 sequence (no name of ours). */
@@ -80,15 +88,19 @@ function segmentsOf(path: string): string[] | null {
   }
 }
 
-function routeOfSegments([kind, name, rest, file]: string[]): Route | null {
+function routeOfSegments(parts: string[]): Route | null {
+  const [kind, name, rest, third, fourth] = parts;
   if (name === undefined) {
     return isPlainKind(kind) ? { kind } : null;
   }
   if (kind === "template") {
-    return templateRoute(name, rest, file);
+    return templateRoute(name, parts.slice(2));
+  }
+  if (fourth !== undefined) {
+    return null;
   }
   if (kind === "project") {
-    return projectRoute(name, rest, file);
+    return projectRoute(name, rest, third);
   }
   return kind === "fragment" && rest === undefined ? { kind: "fragment", path: name } : null;
 }
@@ -98,20 +110,34 @@ function isPlainKind(kind: string | undefined): kind is "library" | "compose" | 
   return kind === "library" || kind === "compose" || kind === "projects" || kind === "new-template";
 }
 
-function templateRoute(name: string, rest: string | undefined, version: string | undefined): Route | null {
-  if (rest === "version") {
-    return version === undefined ? null : { kind: "template", name, version };
+function templateRoute(name: string, tail: string[]): Route | null {
+  const [rest, third, fourth] = tail;
+  if (rest === "preview") {
+    return previewRoute(name, third, fourth);
   }
-  if (version !== undefined) {
+  if (fourth !== undefined) {
+    return null;
+  }
+  if (rest === "version") {
+    return third === undefined ? null : { kind: "template", name, version: third };
+  }
+  if (third !== undefined) {
     return null;
   }
   if (rest === undefined) {
     return { kind: "template", name };
   }
-  if (rest === "edit") {
-    return { kind: "edit-template", name };
+  return rest === "edit" ? { kind: "edit-template", name } : null;
+}
+
+function previewRoute(name: string, third: string | undefined, fourth: string | undefined): Route | null {
+  if (third === undefined) {
+    return { kind: "preview", name };
   }
-  return rest === "preview" ? { kind: "preview", name } : null;
+  if (third === "presets" && fourth !== undefined) {
+    return { kind: "preview", name, presets: fourth.split(",") };
+  }
+  return null;
 }
 
 function projectRoute(project: string, rest: string | undefined, file: string | undefined): Route | null {

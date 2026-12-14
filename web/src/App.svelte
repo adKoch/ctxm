@@ -173,7 +173,7 @@ const trail = $derived(
         {:else if current.kind === "template"}
           <TemplateScreen {context} name={current.name} version={current.version} />
         {:else if current.kind === "preview"}
-          <PreviewScreen {context} name={current.name} />
+          <PreviewScreen {context} name={current.name} presets={current.presets} />
         {:else if current.kind === "new-template" || current.kind === "edit-template"}
           <TemplateEditorScreen {context} name={current.kind === "edit-template" ? current.name : null} />
         {:else if current.kind === "fragment"}
