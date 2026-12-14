@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/apply.rs, crates/cli/src/commands/named.rs, crates/cli/src/commands/apply/planner.rs, crates/cli/src/commands/apply/**, crates/cli/src/environment.rs, tests/e2e/tests/cli_apply*.rs]
-reviewed: 2026-12-13
+reviewed: 2026-12-14
 ---
 # `ctxm apply`
 
@@ -12,11 +12,11 @@ Built in TSK-031 (ADR-008, ADR-014 §3). User-facing description: `docs/cli.md`.
    `draft add` and `update`, built on `InstanceReference::parse`: combining `(...)` with `-p`/`--preset`, empty or
    duplicate preset lists, or a version with `--commit` are refused), then open the library at `HEAD` (`open_library`).
 2. `Planner::plan` (`apply/planner.rs`) calls `plan_applying_to` with `PinnedApply` carrying the ordered `presets` and
-   instance-scoped `--var` values (a later one wins; with no template they join the draft's project-wide values,
-   `draft.md`), where the core chooses the pin (`choose_pin`: latest release, version, or commit; never-released
-   refused naming `--commit`) with source `local`; the pin and its refusals: `pins.md`. The project is
-   `ProjectDir::new(".")` after `-C`, with `ProjectBuiltins::of_folder` of the current directory. Every `ApplyError`
-   becomes exit 1 with the core's escaped message.
+   `--var` passed exclusively as `instance_values` (not project-wide `values`; a later one wins, while applying a draft
+   with no template passes `--var` as project-wide `values`, `draft.md`), where the core chooses the pin (`choose_pin`:
+   latest release, version, or commit; never-released refused naming `--commit`) with source `local`; the pin and its
+   refusals: `pins.md`. The project is `ProjectDir::new(".")` after `-C`, with `ProjectBuiltins::of_folder` of the
+   current directory. Every `ApplyError` becomes exit 1 with the core's escaped message.
 3. `--yes <id>` is compared with `plan.id()` before anything is printed; a mismatch is exit 1.
 4. The review: `review.rs` for people, `porcelain::apply_plan` for scripts (`plan`, `change`, `mark`, `warning`). A
    template added to a project's templates (`Applying::Added`, TSK-154) is an `UpdatePlan`: `added.rs` for people (the

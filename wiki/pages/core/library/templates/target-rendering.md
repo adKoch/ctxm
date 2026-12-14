@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/manifest/format.rs, crates/core/src/library/entry.rs, crates/core/src/library/flattened.rs, crates/core/src/rendering/renderer.rs]
-reviewed: 2026-12-13
+reviewed: 2026-12-14
 ---
 # Format-2 target path rendering
 
@@ -27,7 +27,9 @@ strictly literal (REQ-014).
   strict sandbox as fragment content and returns format-1 targets unchanged.
 - `Flattened::preview_targets(&renderer, &context)` (`flattened.rs`) returns `Vec<PreviewEntry>`: filled targets are
   rendered (`unrendered: false`), targets failing with `RenderError::has_unfilled()` keep their raw expression with
-  `unrendered: true`, and syntax or sandbox errors still return `Err(RenderError)`.
+  `unrendered: true`, and syntax or sandbox errors still return `Err(RenderError)`. `has_unfilled()` populates only on
+  `ErrorKind::UndefinedError` when `undeclared_variables(false)` finds a top-level name absent from `RenderContext` and
+  globals, so accessing a nonexistent attribute on an existing `project` object still returns `Err`.
 
 ## Reading guide
 1. `crates/core/src/library/manifest/format.rs` — `TemplateFormat` parsing and gating.
@@ -36,9 +38,9 @@ strictly literal (REQ-014).
 4. `crates/core/src/library/flattened.rs` — `PreviewEntry` and `Flattened::preview_targets`.
 
 ## Extension note
-- To wire format-2 target rendering into apply/update (`1C`), render each `FlatEntry`'s target with
-  `Renderer::render_target` before `check_relative`, `.ctxm/` exclusion, directory-fragment expansion (re-checking
-  every expanded child path), code-running marks, and target grouping.
+- Apply and update render each `FlatEntry`'s target via `apply::render_instance` (`Renderer::render_target`) before
+  `check_relative`, `.ctxm/` exclusion, directory-fragment expansion (re-checking every expanded child path),
+  code-running marks, and target grouping.
 - To add a future manifest format `3`, add a variant to `TemplateFormat` and handle it explicitly in
   `from_number`, `number`, and `renders_targets`.
 - **Must not change:** format-1 entries must never have `entry.target` passed to MiniJinja, `entry.fragment` must

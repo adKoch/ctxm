@@ -1,5 +1,5 @@
 ---
-covers: [web/src/views/PreviewScreen.svelte, web/src/lib/template-page/PresetSelector.svelte, web/src/lib/template-page/preset-focus.ts, web/src/lib/template-page/TemplatePresets.svelte, web/src/lib/routes.ts, web/src/lib/routes-lookup.ts, web/src/lib/navigation.ts, web/tests/presets-screens.test.ts]
+covers: [web/src/App.svelte, web/src/views/PreviewScreen.svelte, web/src/lib/template-page/PresetSelector.svelte, web/src/lib/template-page/preset-focus.ts, web/src/lib/template-page/TemplatePresets.svelte, web/src/lib/routes.ts, web/src/lib/routes-lookup.ts, web/src/lib/navigation.ts, web/tests/presets-screens.test.ts]
 reviewed: 2026-12-14
 ---
 # Presets on the Template and Preview screens (REQ-014)
@@ -17,8 +17,9 @@ Preview screen (`apply-with-presets`), reading from contract 0.8.0 (`../../../se
 ## Preview screen (`PreviewScreen.svelte`, `PresetSelector.svelte`)
 - **Address.** Without presets the address stays `#/template/<name>/preview`. With one or more presets selected in
   order it is `#/template/<name>/preview/presets/<p1,p2>` (`routes.ts`: `previewAddress`, `previewRoute`;
-  `routes-lookup.ts` preserves `presets` on the `Screen`). Direct navigation, reload and browser Back/Forward keep the
-  selected presets.
+  `routes-lookup.ts` preserves `presets` on the `Screen`). `App.svelte` forwards `presets={current.presets}` to
+  `PreviewScreen` (matching `TemplateScreen`'s `version={current.version}`), so preview views never read
+  `window.location.hash` directly. Direct navigation, reload and browser Back/Forward keep the selected presets.
 - **Selector.** `PreviewScreen.svelte` reads `getTemplate(name.raw)` for available presets and calls
   `previewTemplate(name.raw, undefined, selected)` with `preset=`. When `available` is non-empty, `PresetSelector`
   renders a `<fieldset>` of labelled native checkboxes (keyboard Tab/Space, visible focus ring), each with its name,

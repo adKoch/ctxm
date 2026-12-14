@@ -4,15 +4,15 @@ reviewed: 2026-12-14
 ---
 # A project's templates and its draft in the web UI
 
-How the UI shows several templates, the project's own layer and a draft's preview, read-only (TSK-163; REQ-009 §2.4,
-§2a.7), from contract 0.7.0's answers (`../../../server/draft-api.md`).
+How the UI shows several templates, the own layer and a draft preview, read-only (TSK-163; REQ-009 §2.4, §2a.7;
+REQ-014), from contract 0.8.0's answers (`../../../server/draft-api.md`).
 
 ## Project page
-- Applied templates on `ProjectScreen` (and instances on `DraftSetup`, `IncomingScreen`, and `ProjectsScreen`) display
-  each instance's canonical `label` (`<name>` or `<name>(p1,p2)`) via `Shown` and structured `presets` via
-  `lib/draft/PresetBadges.svelte`, keyed by `label.raw`. `ProjectsScreen` reads `status.templates` from
-  `getProjectStatus` (falling back to `project.templates` when missing or unreadable); `WrittenBy` also displays
-  canonical labels.
+- `ProjectScreen`, `DraftSetup`, `IncomingScreen` and `ProjectsScreen` display each instance's canonical `label`
+  (`<name>` or `<name>(p1,p2)`) via `Shown` and structured `presets` via `lib/draft/PresetBadges.svelte`, keyed by
+  `label.raw`. `ProjectsScreen` renders `status.templates` from `getProjectStatus` rather than `project.templates` from
+  `listProjects` because `registry.toml` keys registrations by bare template name (falling back to `project.templates`
+  if missing/unreadable; `stub/draft-cases.ts` matches); `WrittenBy` shows canonical labels too.
 - Each file's writers come from `FileStatus.templates` and `own` through `lib/draft/WrittenBy.svelte`: template names
   (`Shown`), then "the project's own" in italics. The deprecated `template` field (`.` for an own file) is never
   shown.
@@ -21,8 +21,8 @@ How the UI shows several templates, the project's own layer and a draft's previe
   *Template*, as in 0.6.
 - `lib/draft/project-parts.ts` decides both: `isLayered` and `hasDraft`. The *Draft* action appears once
   `getDraftPreview` answers anything but `409 no-draft`, so a draft that does not
-  read or plan still opens its screen, which shows the server's refusal. The page thus asks for the preview twice
-  (page, then screen); accepted for a read-only GET.
+  read or plan still opens its screen, which shows the server's refusal. The page asks twice (page, then screen);
+  accepted for a read-only GET.
 
 ## Draft screen (`#/project/<path>/draft`)
 - `lib/draft/`: `words.ts` (the CLI's words: `OWN`, `EXISTING`, `NO_LONGER_MANAGED`; `writersOf`, `markedLines`,
@@ -45,9 +45,8 @@ How the UI shows several templates, the project's own layer and a draft's previe
 - `draftCommit` is text from outside (`draft.toml`): shown through `typedText`, never as a Label.
 - `409 no-draft` shows a `role="status"` note, not an error box.
 
-A new screen kind needs, besides `navigation.ts`, `routes.ts` and `App.svelte`, a case in `lib/shell/trail.ts`'s
-`sectionOf` and `trailOf` (`trailOf` is exhaustive: svelte-check fails without it); the draft's breadcrumb is
-Projects › project › Draft.
+A new screen kind needs `navigation.ts`, `routes.ts`, `App.svelte` and `lib/shell/trail.ts`'s `sectionOf` and `trailOf`
+(`trailOf` is exhaustive: svelte-check fails without it); the draft's breadcrumb is Projects › project › Draft.
 
 ## Stub and tests
 `stub/draft-cases.ts`: `/home/me/shooter` (`SEVERAL`) from the examples `severalTemplates` (status, incoming) and

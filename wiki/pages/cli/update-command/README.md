@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/update.rs, crates/cli/src/commands/update/**, crates/cli/src/commands/apply/reviewed.rs, crates/cli/src/commands/diff.rs, tests/e2e/tests/cli_update*.rs, tests/e2e/src/update_sandbox.rs]
-reviewed: 2026-12-13
+reviewed: 2026-12-14
 ---
 # `ctxm update` and `ctxm diff --incoming`
 
@@ -15,7 +15,7 @@ What it shares with `apply`: `sharing.md`.
    (`applied_project`): no lock is "not managed by ctxm", a lock with no template is refused. No template argument
    (REQ-009 §2a.4): every instance moves to its latest; a named instance moves that one alone (REQ-010 A1.3, REQ-014).
 2. `Planner` (`previous`: the lock's templates) calls `plan_scoped_update` with `Moves::scope()`, the targeted
-   `TemplateInstance`, and `--var` values (scoped to that instance when one is named, else project-wide); the core
+   `TemplateInstance`, and `--var` (as `instance_values` only when one is named, else project-wide `values`); the core
    chooses each pin and downgrade (`../../core/history/plans/update/pins.md`; `review/pin_lines.rs`, porcelain
    `mark <template> downgrade`) and resolves bare names (`Ambiguous` refuses listing applied preset instances and `-p`).
    Every `UpdateError` is exit 1; `NotApplied` adds the `@` hint. `applied_named` (`update --all`) matches by bare

@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-12-13
+reviewed: 2026-12-14
 ---
 # Wiki pages
 
@@ -32,6 +32,7 @@ page is reachable from here; how the wiki works is in `../guidelines.md`. A page
 | Plans, the question, a stale plan | `cli/apply-command/plans-and-questions.md` |
 | Where the library and config live | `cli/library-commands/README.md` |
 | Template versions, a release, the library status | `core/library/versions/README.md`, `cli/library-commands/template-release/README.md`, `cli/library-commands/library-status.md` |
+| Format-2 target rendering, presets and template instances | `core/library/templates/target-rendering.md`, `core/library/templates/presets.md`, `core/history/instances.md`, `web-ui/screens/views/preview-presets.md` |
 | A template's pin, two versions of one template, the clash warning | `core/history/version-pins/README.md`, `core/library/versions/two-versions/README.md`, `cli/output-and-exit-codes/clash-warning.md`, `server/plan-warnings/README.md` |
 | The API contract and the guard | `server/api-contract.md`, `server/local-security/guard.md` |
 | Trust boundaries, abuse tests, dependencies, the dependency audit | `security/README.md`, `security/audit/README.md` |

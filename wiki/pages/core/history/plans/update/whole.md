@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/update/mod.rs, crates/core/src/update/whole.rs, crates/core/src/update/whole/**, crates/core/src/update/writers.rs, crates/core/src/update/files.rs]
-reviewed: 2026-12-13
+reviewed: 2026-12-14
 ---
 # Updating every template together
 
@@ -9,7 +9,9 @@ whole, so a file several templates write keeps every template's parts and the ow
 
 ## The whole
 - `UpdateRequest.template` picks the project (it must be listed, else `NotApplied`); `plan_update` moves **every**
-  template to its latest version, `plan_scoped_update` one alone (`pins.md`). `ctxm update` passes the first template
+  template to its latest version, `plan_scoped_update` one alone (`pins.md`). Under `UpdateScope::Every`, a plain
+  target (`target.is_plain()`) intentionally matches any applied instance of `request.template` so whole-project
+  `ctxm update` works on preset-only projects without triggering `Ambiguous`. `ctxm update` passes the first template
   (TSK-156, `../../../../cli/update-command/README.md`), as do `update --all` (TSK-166) and the server's `getIncoming`
   (TSK-162, `../../../../server/draft-api.md`).
 - Each template instance is flattened and rendered independently via `apply::render_instance` (`../../instances.md`) in

@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/library/presets/**, crates/core/src/library/store.rs, crates/library-git/src/library_at.rs, crates/library-git/src/tree.rs]
-reviewed: 2026-12-13
+reviewed: 2026-12-14
 ---
 # Composable variable presets
 
@@ -35,9 +35,9 @@ compose, and resolve variable presets at a template's pinned commit (REQ-014).
 5. `crates/library-git/src/library_at.rs` and `tree.rs` — committed-tree reads and symlink refusal.
 
 ## Extension note
-- CLI flags (`-p`/`--preset`, `1C`/`2C`), instance shorthands (`template(p1,p2)`, `2A`), and server query guards
-  (`preset=`, `3A`) should call `parse_preset_list` and `check_preset_list` instead of re-implementing name or
-  duplicate checks, and resolve variables via `PresetScope::resolve` before building `RenderContext::from_layers`.
+- CLI flags (`-p`/`--preset`), instance shorthands (`template(p1,p2)`), and server query guards (`preset=`) call
+  `parse_preset_list` and `check_preset_list` instead of re-implementing name or duplicate checks, and resolve
+  variables via `PresetScope::resolve` before building `RenderContext::from_layers`.
 - **Must not change:** preset names stay strictly `[A-Za-z0-9_-]+`, unknown keys in preset TOML stay refused,
   `ReadFrom` pins must never fall back to `HEAD`, and `GitLibrary` must never follow symlinks or read uncommitted
   preset files.

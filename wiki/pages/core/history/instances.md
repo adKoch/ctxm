@@ -1,6 +1,6 @@
 ---
 covers: [crates/core/src/history/instance.rs, crates/core/src/apply/render_instance.rs]
-reviewed: 2026-12-13
+reviewed: 2026-12-14
 ---
 # Template instances
 
@@ -45,7 +45,7 @@ A project can apply the same template more than once with distinct preset combin
    operations.
 
 ## Extension note
-To wire a new command or API endpoint (such as CLI `-p`/`--preset` in `2C` or OpenAPI `0.8.0` in `3A`) onto instances:
+To wire a new command or API endpoint onto instances:
 - Parse user input with `InstanceReference::parse` (never split `(` or `,` ad hoc) and pass `TemplateInstance` or
   `presets`/`instance_values` on `PinnedApply`, `ScopedUpdate`, `TakeOut`, or `Draft` methods.
 - Always resolve bare names through `resolve_instance_index` / `History::resolve_instance` / `Draft::resolve_instance`;

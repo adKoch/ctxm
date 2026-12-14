@@ -33,11 +33,12 @@ their draft, read-only: the web UI never writes a draft.
 ## Presets and target preview (`getTemplate`, `previewTemplate`, 0.8.0)
 - `getTemplate` adds `format` (`1` or `2`) and `presets` (`PresetSummary[]`, template-local overriding library).
 - `previewTemplate` accepts optional `preset=` (comma-separated ordered preset names), answers `presets`, and renders
-  format-2 targets (`FlatEntry.unrendered: true` when an unfilled variable keeps a target raw). Malformed, empty,
-  duplicate or repeated `preset=` is `400 bad-request` (value never echoed); unknown or unreadable preset is
-  `422 library-error`.
+  format-2 targets (`FlatEntry.unrendered: true` when an unfilled variable keeps a target raw). Because
+  `PresetScope::of_manifest` opens its own `ReadFrom` store internally, `previewTemplate` with `version=` + `preset=`
+  reads library presets from the release commit by passing `ReadFrom::Release`. Malformed, empty, duplicate or repeated
+  `preset=` is `400 bad-request` (value never echoed); unknown or unreadable preset is `422 library-error`.
 
-## Reading guide (for UI work in 3C)
+## Reading guide
 1. `docs/api/openapi.yaml` (`0.8.0`): `PresetSummary`, `Template`, `Flattened`, `FlatEntry`, `TemplateInstance`,
    `AppliedTemplate`, `Incoming`, `DraftPreview`, and `OptionalPreset`.
 2. `crates/server/src/api/presets.rs`: shared `PresetSummaryAnswer`, `TemplateInstanceAnswer`, `parse_preset_query`,
