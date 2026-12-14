@@ -8,8 +8,9 @@ the scripts' tests in `.cache/test/` and their scratch copies in `.cache/script-
 unless `scripts/test.sh` is stopped in the middle of them), `scripts/lint.sh` and `scripts/format.sh` the copies of
 the Node stand-ins in `.cache/script-standins/<step>-<random>/`, one folder per run (removed when it ends, unless it
 is stopped in the middle), the probe tools `.cache/probe-0.7-project/`, `.cache/probe-terminal-colour/` and
-`.cache/released-ctxm/` (Probe tools), and `scripts/write-code-point.sh` the new file it renames over its target in
-`.cache/write-code-point/` (Writing a code point).
+`.cache/released-ctxm/` (Probe tools), `scripts/write-code-point.sh` the new file it renames over its target in
+`.cache/write-code-point/` (Writing a code point), and `scripts/release.sh` its default output in
+`.cache/release/<tag>/` and temporary work folder in `.cache/release-work/` (`release.md`).
 
 | Script | Does |
 |---|---|
@@ -31,6 +32,7 @@ is stopped in the middle), the probe tools `.cache/probe-0.7-project/`, `.cache/
 | `scripts/probe-terminal-colour.sh [ctxm arguments]` | a probe, outside the minimal tier: shows what the built `ctxm` prints on a terminal, there with `NO_COLOR=1` and with an empty `NO_COLOR`, and through a pipe, control characters made visible; fails (exit 1) when a run with `NO_COLOR=1` or through a pipe shows colour (Probe tools) |
 | `scripts/write-code-point.sh <file> <line> <code point>` | writes one character, given by its code point, at the start of a line of a file of the checkout; refuses (exit 1) a path that is not relative, holds `..` or a control character, or reaches outside the checkout through a link, a code point that is no Unicode scalar value, a line past the end, and a file that is empty, unreadable or read-only; a refusal shows the arguments escaped (Writing a code point) |
 | `scripts/install.sh [folder]` | builds the release binary (`nix build .#ctxm`) and puts `ctxm` in the folder (default `~/.local/bin`), replacing an older one; says whether the folder is on the `PATH`; `--help` / `-h` prints the usage (`packaging.md`) |
+| `scripts/release.sh <tag> [options]` | prepares a tag's static binary archive (`ctxm-<version>-<arch>-linux.tar.gz` with `LICENSE` and `THIRD-PARTY-NOTICES`), optional LGPL source archive (`--with-source`), `notes.md` from `CHANGELOG.md`, and `SHA256SUMS`; runs `scripts/check.sh` at the tag unless `--skip-checks`; publishes with `--publish` or `--publish-from <DIR>` via `gh` (`release.md`) |
 
 The release binary is built by `nix build`; `scripts/install.sh` calls it and needs only Nix, not the dev shell
 (`packaging.md`).
@@ -58,8 +60,9 @@ shell still differs, it is refused (exit 1) instead of entered without end:
 | other | the code of the tool that failed (for example `cargo`'s), passed on unchanged; only 124 comes back as 1, as the budget uses it to mark a stop. A script ended by a signal ends with 128 plus the signal's number (Ctrl-C: 130) |
 
 ## Time budgets
-Every script except `install.sh` runs within a time budget, counted from the moment it is inside the dev shell, or
-the flake shell it needs (entering a shell, which may download, is not counted).
+Every script except `install.sh` and `release.sh` runs within a time budget, counted from the moment it is inside the
+dev shell, or the flake shell it needs (entering a shell, which may download, is not counted). `release.sh` runs `nix
+build` and delegates checks to the tag's own `scripts/check.sh`, which enforces its own budget.
 
 | Variable | Sets | Default |
 |---|---|---|

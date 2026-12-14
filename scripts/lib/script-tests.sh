@@ -45,6 +45,8 @@ readonly SCRIPT_TESTS=(
   scripts/lib/tests/flake-hash.test.mjs
   scripts/lib/tests/focused-tests.test.mjs
   scripts/lib/tests/hidden-characters.test.mjs
+  scripts/lib/tests/release-notes.test.mjs
+  scripts/lib/tests/release.test.mjs
   scripts/lib/tests/script-checks.test.mjs
   scripts/lib/tests/script-tests.test.mjs
   scripts/lib/tests/shell-entry.test.mjs

@@ -1,0 +1,79 @@
+# Builds and publishes the GitHub release of a version tag (docs/release.md): builds native static Linux binaries
+# on x86_64 and aarch64 plus the LGPL 2.1 source archive with Nix, runs scripts/check.sh at the tagged commit,
+# and publishes the combined archives, SHA256SUMS and CHANGELOG.md notes. Runs on a pushed v* tag or by hand.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to publish, e.g. v0.9.0 (notes come from CHANGELOG.md of the branch run on)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+
+jobs:
+  build-x86_64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - name: Check and build x86_64 binary and source archive
+        run: scripts/release.sh "$TAG" --with-source --out dist
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-x86_64
+          path: |
+            dist/*.tar.gz
+            dist/notes.md
+          if-no-files-found: error
+
+  build-aarch64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - name: Build native aarch64 binary
+        run: scripts/release.sh "$TAG" --skip-checks --out dist
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-aarch64
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: [build-x86_64, build-aarch64]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub release
+        run: scripts/release.sh "$TAG" --publish-from dist
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
