@@ -1,7 +1,8 @@
 <script lang="ts">
 // Status: every registered project as a card, by its path, with its templates and a summary of its files' states
 // (listProjects, then getProjectStatus of each present project); a folder that is gone is marked missing.
-import type { FileState, ProjectStatus } from "../lib/api/types";
+import type { FileState, Label, ProjectStatus } from "../lib/api/types";
+import PresetBadges from "../lib/draft/PresetBadges.svelte";
 import ErrorBox from "../lib/ErrorBox.svelte";
 import type { ScreenContext } from "../lib/navigation";
 import Shown from "../lib/Shown.svelte";
@@ -71,15 +72,21 @@ function clearFilter() {
                   {/if}
                 </span>
               {/snippet}
-              <div class="summary">
-                {#if project.presence === "missing"}
+              {#if project.presence === "missing"}
+                <div class="summary">
                   <Badge tone={STATE_TONES.missing}>missing</Badge>
                   <span class="muted">the folder is gone from disk</span>
-                {:else}
-                  {#await context.api.getProjectStatus(project.path.raw)}
+                </div>
+                {@render fallbackTemplates(project.templates)}
+              {:else}
+                {#await context.api.getProjectStatus(project.path.raw)}
+                  <div class="summary">
                     <span class="muted">Reading its state…</span>
-                  {:then status}
-                    {@const summary = summaryOf(status)}
+                  </div>
+                  {@render fallbackTemplates(project.templates)}
+                {:then status}
+                  {@const summary = summaryOf(status)}
+                  <div class="summary">
                     {#if status.files.length === 0}
                       <span class="muted">no managed files</span>
                     {:else if summary.length === 0}
@@ -94,17 +101,15 @@ function clearFilter() {
                         <Badge tone={STATE_TONES[state]}>{count} {state}</Badge>
                       {/each}
                     {/if}
-                  {:catch error}
+                  </div>
+                  {@render instanceTemplates(status.templates)}
+                {:catch error}
+                  <div class="summary">
                     <ErrorBox {error} />
-                  {/await}
-                {/if}
-              </div>
-              <p class="templates">
-                <span class="muted">{project.templates.length === 1 ? "Template" : "Templates"}:</span>
-                {#each project.templates as template (template.raw)}
-                  <span class="tag"><Shown label={template} wrap="anywhere" /></span>
-                {/each}
-              </p>
+                  </div>
+                  {@render fallbackTemplates(project.templates)}
+                {/await}
+              {/if}
             </Card>
           </li>
         {/each}
@@ -114,6 +119,27 @@ function clearFilter() {
     <ErrorBox {error} />
   {/await}
 </section>
+
+{#snippet instanceTemplates(_templates: ProjectStatus["templates"])}
+  <p class="templates">
+    <span class="muted">{_templates.length === 1 ? "Template" : "Templates"}:</span>
+    {#each _templates as template (template.label.raw)}
+      <span class="template-item">
+        <span class="tag"><Shown label={template.label} wrap="anywhere" /></span>
+        <PresetBadges presets={template.presets} />
+      </span>
+    {/each}
+  </p>
+{/snippet}
+
+{#snippet fallbackTemplates(_templates: Label[])}
+  <p class="templates">
+    <span class="muted">{_templates.length === 1 ? "Template" : "Templates"}:</span>
+    {#each _templates as template (template.raw)}
+      <span class="tag"><Shown label={template} wrap="anywhere" /></span>
+    {/each}
+  </p>
+{/snippet}
 
 <style>
 .projects {
@@ -137,7 +163,19 @@ function clearFilter() {
   /* A div, not a p: a refused status shows an ErrorBox (a div) here. Spaced as the paragraphs around it. */
   margin: var(--space-3) 0;
 }
-.templates .tag:first-of-type {
-  margin-left: 0;
+.templates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.templates .tag {
+  margin: 0;
+}
+.template-item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
 }
 </style>
