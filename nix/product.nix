@@ -24,6 +24,7 @@ let
       ../clippy.toml
       ../LICENSE
       ../THIRD-PARTY-NOTICES
+      ../README.md
     ];
   };
 in

@@ -6,6 +6,10 @@ members = ["crates/core", "crates/cli", "crates/library-git", "crates/project-fs
 version = "0.9.0"
 edition = "2021"
 license = "Apache-2.0"
+description = "A local-first library of combinable project files applied with format-aware merging"
+repository = "https://github.com/adKoch/ctxm"
+homepage = "https://github.com/adKoch/ctxm"
+readme = "README.md"
 publish = false
 
 [workspace.dependencies]
