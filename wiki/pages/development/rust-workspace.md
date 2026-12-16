@@ -1,5 +1,5 @@
 ---
-covers: [Cargo.toml, crates/**, rustfmt.toml, clippy.toml, .claude/rules/clean-code.md]
+covers: [Cargo.toml, crates/**, rustfmt.toml, clippy.toml, .gemini/rules/clean-code.md]
 reviewed: 2026-11-22
 ---
 # Rust workspace conventions
