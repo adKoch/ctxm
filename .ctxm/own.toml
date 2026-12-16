@@ -1,10 +1,9 @@
 version = 1
 
 [[own]]
-target = "CLAUDE.md"
-merge_type = "markdown-merge"
+target = "GEMINI.md"
 render = false
 
 [[own]]
-target = ".claude/rules/ctxm-project.md"
+target = ".gemini/rules/ctxm-project.md"
 render = false

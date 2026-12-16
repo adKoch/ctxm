@@ -1,5 +1,6 @@
-version = 8
-folders = [".claude/agents", ".claude/hooks", ".claude/rules", ".claude/skills", ".claude/skills/ctxm", "ctxm", "ctxm/outlines"]
+version = 9
+ctxm_version = "0.9.0"
+folders = [".gemini", ".gemini/agents", ".gemini/hooks", ".gemini/rules", ".gemini/skills", ".gemini/skills/ctxm", ".gemini/skills/public-repo", "ctxm", "ctxm/outlines"]
 
 [values]
 wiki_index = "wiki/pages/README.md"
@@ -9,252 +10,280 @@ wiki_path = "wiki"
 [[templates]]
 name = "release-planning"
 source = "local"
-version = "0.3.0"
-commit = "0550bfd2bc80a2071c8b5fdac25e35efcddac301"
+version = "0.4.1"
+commit = "8e657a3f416bb765664f0865bf6d17a8b8b1d60b"
+presets = ["gemini"]
 
 [[templates]]
 name = "rust"
 source = "local"
-version = "0.1.3"
-commit = "110fe3153610dc4aed3dc11c212c499e0bee1d55"
+version = "0.2.1"
+commit = "6bd067bc9c44517d1ef12f82a0c6663874f95e73"
+presets = ["gemini"]
 
 [[templates]]
 name = "cli"
 source = "local"
-version = "0.1.3"
-commit = "b6e09ece223b00e7b21d99af413d634f267fa5b3"
+version = "0.2.1"
+commit = "248662c9ba5d52d61e21fcfb734e8e48b4b4fbdc"
+presets = ["gemini"]
 
 [[templates]]
 name = "multi-component"
 source = "local"
-version = "0.1.3"
-commit = "4a37392d74e170d86c21e319f5da3f4811b78611"
+version = "0.2.1"
+commit = "b9a9e13091db76a73e517bcc7a93274bbd455238"
+presets = ["gemini"]
 
 [[templates]]
 name = "network-security"
 source = "local"
-version = "0.2.1"
-commit = "74e6f1c38961d3347c1602f3939e4e2c4d2f9cdc"
+version = "0.3.1"
+commit = "b8ea34836515ae9c8a4056513ef9f9008f4e0d57"
+presets = ["gemini"]
 
 [[templates]]
 name = "nix"
 source = "local"
-version = "0.1.0"
-commit = "f9c995c479be2515bc11ada8a026c4cfc0b4141b"
+version = "0.2.0"
+commit = "3b1154603ff4a894d50a87d51761568816a3d2d8"
+presets = ["gemini"]
 
 [[templates]]
 name = "web-ui"
 source = "local"
-version = "0.1.3"
-commit = "254b4870d5a1b010d0a84453e41526acc8a52947"
+version = "0.2.1"
+commit = "271fe02ecbb9d22eb2bac72fba167c69b06d4b17"
+presets = ["gemini"]
+
+[[templates]]
+name = "public-repo"
+source = "local"
+version = "0.2.0"
+commit = "0349b6608089069bad13da1c0144055492a1683a"
+presets = ["gemini"]
 
 [[files]]
-path = ".claude/agents/foundation-worker.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/agents/foundation-worker.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/agents/inspector.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/agents/inspector.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)", "public-repo(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/agents/librarian.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/agents/librarian.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/agents/planner.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/agents/planner.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/agents/problem-solver.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/agents/problem-solver.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/agents/release-tester.md"
-templates = ["release-planning"]
+path = ".gemini/agents/release-tester.md"
+templates = ["release-planning(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/agents/reviewer.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/agents/reviewer.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/agents/standard-worker.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/agents/standard-worker.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/hooks/ctxm-guard.sh"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/hooks/ctxm-guard.sh"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "replace"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/rules/clean-code.md"
-templates = ["rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/rules/clean-code.md"
+templates = ["rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/rules/cli.md"
-templates = ["cli"]
+path = ".gemini/rules/cli.md"
+templates = ["cli(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/rules/ctxm-project.md"
+path = ".gemini/rules/ctxm-project.md"
 templates = ["."]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/rules/multi-component.md"
-templates = ["multi-component"]
+path = ".gemini/rules/multi-component.md"
+templates = ["multi-component(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/rules/network-security.md"
-templates = ["network-security"]
+path = ".gemini/rules/network-security.md"
+templates = ["network-security(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/rules/nix.md"
-templates = ["nix"]
+path = ".gemini/rules/nix.md"
+templates = ["nix(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/rules/rust.md"
-templates = ["rust"]
+path = ".gemini/rules/public-repo.md"
+templates = ["public-repo(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/rules/web-ui.md"
-templates = ["web-ui"]
+path = ".gemini/rules/rust.md"
+templates = ["rust(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/settings.json"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/rules/web-ui.md"
+templates = ["web-ui(gemini)"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".gemini/settings.json"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "json-merge"
 executable = false
 base = false
 
 [[files]]
-path = ".claude/skills/ctxm/SKILL.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+path = ".gemini/skills/ctxm/SKILL.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".gemini/skills/public-repo/SKILL.md"
+templates = ["public-repo(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = ".gitignore"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "append-unique"
 executable = false
 base = true
 base_executable = false
 
 [[files]]
-path = "CLAUDE.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui", "."]
+path = "GEMINI.md"
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)", "public-repo(gemini)", "."]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/README.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/outlines/cli.md"
-templates = ["cli"]
+templates = ["cli(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/outlines/coding.md"
-templates = ["rust", "cli", "multi-component", "network-security", "web-ui"]
+templates = ["rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/outlines/multi-component.md"
-templates = ["multi-component"]
+templates = ["multi-component(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/outlines/network-security.md"
-templates = ["network-security"]
+templates = ["network-security(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/outlines/nix.md"
-templates = ["nix"]
+templates = ["nix(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/outlines/rust.md"
-templates = ["rust"]
+templates = ["rust(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/outlines/web-ui.md"
-templates = ["web-ui"]
+templates = ["web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false
 
 [[files]]
 path = "ctxm/planner-guide.md"
-templates = ["release-planning", "rust", "cli", "multi-component", "network-security", "web-ui"]
+templates = ["release-planning(gemini)", "rust(gemini)", "cli(gemini)", "multi-component(gemini)", "network-security(gemini)", "web-ui(gemini)"]
 merge_type = "markdown-merge"
 executable = false
 base = false

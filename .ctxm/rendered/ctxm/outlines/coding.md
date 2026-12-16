@@ -14,7 +14,7 @@ Assumed: a worker runs only the minimal tier; no budget above 5 minutes.
 Read by: workers, reviewer, release-tester, planner
 
 ## Code rules
-Must cover: the language's conventions and lint setup; limits tightened from `.claude/rules/clean-code.md`; where
+Must cover: the language's conventions and lint setup; limits tightened from `.gemini/rules/clean-code.md`; where
 logic ends and effects begin (this project's ports and adapters); the smells the inspector reads for.
 Assumed: logic is testable without effects; the rules file is the authority and the wiki points to it.
 Read by: workers, inspector, problem-solver

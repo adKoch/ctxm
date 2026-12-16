@@ -12,6 +12,8 @@ Part of a three-repo workflow set: **`ctxm`** (this repo) · [`ctxm-templates`](
 - **Multiple instances of one template per repo:** Apply the same template more than once in a single project differentiated by presets — for example, Claude Code and Antigravity configurations side by side — with scoped per-instance variables and shared-target merging.
 - **Local-first & offline:** Ships as a single statically linked binary with libgit2 and the Svelte Web UI (`ctxm serve`) embedded. No runtime dependencies, no daemon, and no cloud account required.
 
+![ctxm local Web UI showing a template library](docs/images/web-ui-library.png)
+
 ## Install
 
 ### Prebuilt static Linux binaries (GitHub Releases)
@@ -108,6 +110,15 @@ ctxm update
 # 5. Open the local Web UI (prints a loopback URL with a per-run token)
 ctxm serve
 ```
+
+## Repository map
+
+- `crates/` — Rust workspace (`core`, `cli`, `server`, and shared libraries).
+- `web/` — Embedded Svelte Web UI (`ctxm serve`).
+- `nix/` & `flake.nix` — Pinned toolchain, static musl builds, and dev shells.
+- `scripts/` — Format, check, audit, notices, install, and release scripts.
+- `docs/` — CLI reference, Web UI guide, packaging, release, and OpenAPI contract.
+- `GEMINI.md`, `.gemini/`, `.ctxm/`, `wiki/`, `records/`, `ctxm/` — Live dogfooded AI workflow managed by `ctxm` using [`ctxm-templates`](https://github.com/adKoch/ctxm-templates).
 
 ## Documentation
 
