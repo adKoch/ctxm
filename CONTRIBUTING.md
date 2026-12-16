@@ -2,6 +2,10 @@
 
 Thank you for your interest in contributing to `ctxm`.
 
+- **Questions & workflow discussions:** [GitHub Discussions](https://github.com/adKoch/ctxm/discussions)
+- **Bug reports & feature requests:** [GitHub Issues](https://github.com/adKoch/ctxm/issues)
+- **Security vulnerabilities:** see [SECURITY.md](SECURITY.md) (do not open a public issue)
+
 ## Development environment
 
 The toolchain (Rust, Node, Biome, ShellCheck, and build dependencies) is managed by Nix flakes. See [docs/setup.md](docs/setup.md) for full setup instructions.

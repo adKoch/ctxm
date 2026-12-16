@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a bug in the ctxm CLI, merge engine, or local Web UI
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: ctxm version
+      placeholder: Output of `ctxm --version`
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Commands, template snippet, or Web UI steps that trigger the issue.
+    validations:
+      required: false

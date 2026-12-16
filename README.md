@@ -2,6 +2,8 @@
 
 `ctxm` is a local-first library of reusable, combinable project files — agent instructions, coding rules, configs, scripts, or any text file — applied to projects with format-aware merging (Markdown, TOML, JSON, line-merge, replace), per-project history, and 3-way updates. A single static binary provides both the CLI and an embedded local Web UI.
 
+Part of a three-repo workflow set: **`ctxm`** (this repo) · [`ctxm-templates`](https://github.com/adKoch/ctxm-templates) (public template & preset library) · [`itil-mngr`](https://github.com/adKoch/itil-mngr) (local ITSM CLI for AI-assisted workflows).
+
 ## Key capabilities
 
 - **Composable templates & multi-template projects:** Combine fragments and link templates together, apply multiple templates to one project, and layer project-specific files on top via drafts.
@@ -117,4 +119,12 @@ ctxm serve
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
-- [License](LICENSE)
+
+## Discussions & issues
+
+- **Questions, workflow showcases & ideas:** [GitHub Discussions](https://github.com/adKoch/ctxm/discussions)
+- **Bug reports & feature requests:** [GitHub Issues](https://github.com/adKoch/ctxm/issues)
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).

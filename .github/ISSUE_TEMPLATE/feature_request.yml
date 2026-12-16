@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest an improvement to ctxm
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to see?
+      description: Describe the problem you are trying to solve and the proposed behavior.
+    validations:
+      required: true
